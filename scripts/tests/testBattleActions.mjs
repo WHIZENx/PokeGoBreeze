@@ -166,12 +166,45 @@ assert.match(
   /label="Export Battle"[\s\S]*onClick=\{\(\) => void exportBattle\(\)\}/,
   'Export Battle must generate the battle report.'
 );
-assert.match(
-  battlePage,
-  /const shareTimeline = async \(\) => \{\s*const pending = getTimelineReplayUrl\(\);[\s\S]*replayUrl: await getTimelineReplayUrl\(\)/,
-  'The PNG reference and Share Timeline must use the same replay URL.'
+const replayLinkBuilder = battlePage.slice(
+  battlePage.indexOf('const getTimelineReplayLink ='),
+  battlePage.indexOf('const getShareTimelineUrl =')
 );
-assert.match(battlePage, /APIService\.createReplayLink\(seed\)[\s\S]*new URL\(`\/r\/\$\{data\.data\.id\}`/);
+const shareTimeline = battlePage.slice(
+  battlePage.indexOf('const getShareTimelineUrl ='),
+  battlePage.indexOf('const copyFullReplayLink =')
+);
+const copyFullReplay = battlePage.slice(
+  battlePage.indexOf('const copyFullReplayLink ='),
+  battlePage.indexOf('const hydrateSeedPokemon =')
+);
+const exportBattle = battlePage.slice(
+  battlePage.indexOf('const exportBattle ='),
+  battlePage.indexOf('const clearData =')
+);
+assert.match(
+  replayLinkBuilder,
+  /encodeBattleTimelineSeed\(timelineState\)[\s\S]*url\.searchParams\.set\('seed', seed\)/,
+  'The replay URL must preserve the timeline state in its seed.'
+);
+assert.match(exportBattle, /replayUrl: getTimelineReplayLink\(\)\?\.url/, 'Export must embed the seed URL directly.');
+assert.doesNotMatch(
+  replayLinkBuilder + exportBattle,
+  /createReplayLink|getShareTimelineUrl/,
+  'Exporting must never request a stored replay link.'
+);
+assert.match(
+  shareTimeline,
+  /APIService\.createReplayLink\(seed\)[\s\S]*new URL\(`\/r\/\$\{data\.data\.id\}`[\s\S]*\.catch\([\s\S]*return url;[\s\S]*const replay = getTimelineReplayLink\(\);[\s\S]*getShareTimelineUrl\(replay\)/,
+  'Share Timeline must request a short replay link and fall back to the same seed URL on failure.'
+);
+assert.match(
+  copyFullReplay,
+  /const replay = getTimelineReplayLink\(\);[\s\S]*navigator\.clipboard\.writeText\(replay\.url\)/,
+  'Copy Full Replay Link must copy the seed URL directly.'
+);
+assert.doesNotMatch(copyFullReplay, /createReplayLink|getShareTimelineUrl/);
+assert.match(battlePage, /label="Copy Full Replay Link"\s*onClick=\{\(\) => void copyFullReplayLink\(\)\}/);
 assert.match(
   battlePage,
   /if \(signal\.aborted\) \{\s*return;\s*\}\s*setBattleReplay\(battle \? \{ battle, randomSeed \} : undefined\)/,

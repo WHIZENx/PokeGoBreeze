@@ -503,7 +503,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     }
   };
 
-  const getTimelineReplayUrl = () => {
+  const getTimelineReplayLink = () => {
     if (!battleReplay || !isNotEmpty(pokemonCurr.timeline)) {
       return undefined;
     }
@@ -523,6 +523,10 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const url = new URL(`/pvp/battle/${battleReplay.battle.league}/replay`, window.location.origin);
     const seed = encodeBattleTimelineSeed(timelineState);
     url.searchParams.set('seed', seed);
+    return { seed, url: url.toString() };
+  };
+
+  const getShareTimelineUrl = ({ seed, url }: { seed: string; url: string }) => {
     if (replayLinkRequest.current?.seed === seed) {
       return replayLinkRequest.current.pending;
     }
@@ -532,20 +536,21 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         if (replayLinkRequest.current?.pending === pending) {
           replayLinkRequest.current = undefined;
         }
-        return url.toString();
+        return url;
       });
     replayLinkRequest.current = { seed, pending };
     return pending;
   };
 
   const shareTimeline = async () => {
-    const pending = getTimelineReplayUrl();
-    if (!pending) {
+    const replay = getTimelineReplayLink();
+    if (!replay) {
       showSnackbar('Run the Battle Simulator before sharing its timeline.', 'warning');
       return;
     }
     stopTimeline();
     try {
+      const pending = getShareTimelineUrl(replay);
       if (isMobile && navigator.share) {
         await navigator.share({
           title: 'PokéGO Breeze PvP Timeline Replay',
@@ -567,6 +572,20 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         return;
       }
       showSnackbar('Unable to share the replay link. Try Share Timeline again.', 'warning');
+    }
+  };
+
+  const copyFullReplayLink = async () => {
+    const replay = getTimelineReplayLink();
+    if (!replay) {
+      return;
+    }
+    stopTimeline();
+    try {
+      await navigator.clipboard.writeText(replay.url);
+      showSnackbar('Full replay link copied.', 'success');
+    } catch {
+      showSnackbar('Unable to copy the full replay link.', 'warning');
     }
   };
 
@@ -762,7 +781,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       const opponentTeam = [pokemonObj, ...pokemonObjBench];
       await exportBattleReportImage({
         leagueName: getPokemonBattleLeagueName(league),
-        replayUrl: await getTimelineReplayUrl(),
+        replayUrl: getTimelineReplayLink()?.url,
         turnDurationSeconds: optionsData.combatOptions.turnDurationSeconds || 0.5,
         player: pokemonCurr,
         opponent: pokemonObj,
@@ -3510,6 +3529,12 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                         startIcon={<OndemandVideoIcon />}
                         label="Share Timeline"
                         onClick={() => void shareTimeline()}
+                      />
+                      <ButtonMui
+                        variant="outlined"
+                        startIcon={<ContentCopyIcon />}
+                        label="Copy Full Replay Link"
+                        onClick={() => void copyFullReplayLink()}
                       />
                     </div>
                   </div>
