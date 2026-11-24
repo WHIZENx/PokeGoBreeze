@@ -1,3 +1,5 @@
+export const defaultPokedexQuery = { match: false, releaseStatus: 'all', page: 1, limit: 40 } as const;
+
 export const serializePokedexSelection = <T>(
   selected: readonly T[],
   available: readonly T[],

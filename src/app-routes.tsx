@@ -43,7 +43,7 @@ export const appRoutes = [
   page(
     '/',
     () => import('./pages/Pokedex/Pokedex'),
-    (Page, { styleSheet }) => <Page styleSheet={styleSheet} />
+    (Page, { styleSheet, details }) => <Page styleSheet={styleSheet} preparedPage={details.pokedex} />
   ),
   staticPage('/news', () => import('./pages/News/News')),
   staticPage('/game-master-updates', gameMaster),

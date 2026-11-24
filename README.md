@@ -394,8 +394,8 @@ Displays the application error page for unmatched URLs. Runtime errors are handl
 - **Data consistency**: Accept supported processed-data schemas and consume mutually dependent sections from one source snapshot.
 - **Focused loading**: Minimize initial payloads by fetching only the sections required by the current route.
 - **Resilient navigation**: Keep the current page visible while the destination
-  module and shared data load. Pokémon Details, Move Details, and Pokémon PvP
-  Details also prepare their main API response before displaying the destination.
+  module and shared data load. The Pokédex prepares its first page, and Pokémon
+  Details, Move Details, and Pokémon PvP Details prepare their main API response.
   The header progress bar starts on pathname changes and hides as soon as the
   destination is displayed. Query changes within a page use its loading
   indicators. A direct entry shows the static header until React can display

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { serializePokedexSelection } from '../../src/utils/pokedex-query.ts';
+import { defaultPokedexQuery, serializePokedexSelection } from '../../src/utils/pokedex-query.ts';
 import { pokemonSearchOptionId } from '../../src/pages/Search/Pokemon/pokemon-search-navigation.ts';
 import { toolPokemonOptionId } from '../../src/components/Find/find-navigation.ts';
 import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../src/utils/pokemon-keyboard-navigation.ts';
@@ -226,9 +226,11 @@ assert.equal(
 );
 assert.match(
   pokedexSource,
-  /const POKEDEX_PAGE_SIZE = 40;[\s\S]*limit: POKEDEX_PAGE_SIZE/,
-  'Infinite Pokédex loading must add a bounded number of image-heavy cards per page.'
+  /APIService\.getPokedex\(\{\s*\.\.\.defaultPokedexQuery,[\s\S]*if \(url === preparedPageUrl\.current\) \{\s*return;/,
+  'The default request must reuse the prepared page without triggering a loading backdrop.'
 );
+assert.equal(defaultPokedexQuery.limit, 40, 'Infinite loading must add a bounded number of cards per page.');
+assert.match(pokedexSource, /useState<IPokemonHomeModel\[]>\(\(\) =>\s*\(props\.preparedPage\?\.data\?\.data/);
 assert.deepEqual(
   buildPokedexCardImageCandidates(undefined, 'profile.png', 'form.png', 'base.png'),
   ['profile.png', 'form.png', 'base.png'],

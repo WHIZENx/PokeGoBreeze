@@ -9,7 +9,8 @@ import APIService from '../../services/api.service';
 import { genList, regionList, versionList } from '../../utils/constants';
 import { Checkbox, FormControlLabel, ListItemText, Skeleton, Switch } from '@mui/material';
 import { IPokemonHomeModel, PokemonHomeModel } from '../../core/models/pokemon-home.model';
-import { isPokedexApiResponse, PokedexApiResponse } from '../../core/models/API/pokedex.model';
+import type { PokedexApiResponse } from '../../core/models/API/pokedex.model';
+import type { PreparedDetail } from '../../services/detail-route.service';
 import { useTitle } from '../../utils/hooks/useTitle';
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
 import { combineClasses, isEqual, isIncludeList, isNotEmpty, toNumber } from '../../utils/extension';
@@ -25,11 +26,10 @@ import ToggleType from '../../components/Commons/Buttons/ToggleType';
 import FormControlMui from '../../components/Commons/Forms/FormControlMui';
 import BackdropMui from '../../components/Commons/Backdrops/BackdropMui';
 import useSkipStalePageRequest from '../../utils/hooks/useSkipStalePageRequest';
-import { serializePokedexSelection } from '../../utils/pokedex-query';
+import { defaultPokedexQuery, serializePokedexSelection } from '../../utils/pokedex-query';
 
 const generationOptions = Object.values(genList).map((_, index) => index);
 const versionOptions = versionList.map((_, index) => index);
-const POKEDEX_PAGE_SIZE = 40;
 type ReleaseStatus = 'all' | 'released' | 'unreleased';
 
 interface IFilter {
@@ -48,7 +48,7 @@ interface IFilter {
 
 class Filter implements IFilter {
   isMatch = false;
-  releaseStatus: ReleaseStatus = 'all';
+  releaseStatus: ReleaseStatus = defaultPokedexQuery.releaseStatus;
   isShiny = false;
   gen: number[] = [];
   version: number[] = [];
@@ -81,7 +81,7 @@ class BtnSelect implements IBtnSelect {
   }
 }
 
-const Pokedex = (props: IStyleSheetData) => {
+const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<PokedexApiResponse> }) => {
   useTitle({
     title: 'PokéGO Breeze - Pokédex',
     description:
@@ -92,12 +92,15 @@ const Pokedex = (props: IStyleSheetData) => {
   const dispatch = useDispatch();
   const { iconData } = useIcon();
   const [selectTypes, setSelectTypes] = useState<string[]>([]);
-  const [listOfPokemon, setListOfPokemon] = useState<IPokemonHomeModel[]>([]);
+  const [listOfPokemon, setListOfPokemon] = useState<IPokemonHomeModel[]>(() =>
+    (props.preparedPage?.data?.data ?? []).map((item) => new PokemonHomeModel(item, item.assetForm))
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(1);
+  const [pages, setPages] = useState(props.preparedPage?.data?.meta.pages ?? 1);
+  const preparedPageUrl = useRef(props.preparedPage?.key);
   const latestRequestRef = useRef(0);
 
   const [filters, setFilters] = useState(Filter.setFilterGenAndVersion(generationOptions, versionOptions));
@@ -177,8 +180,6 @@ const Pokedex = (props: IStyleSheetData) => {
     if (skipStalePageRequest) {
       return;
     }
-    const requestId = ++latestRequestRef.current;
-    const controller = new AbortController();
     const pokemonType = isMega
       ? PokemonType.Mega
       : isGMax
@@ -193,28 +194,29 @@ const Pokedex = (props: IStyleSheetData) => {
         : isUltraBeast
           ? PokemonClass.UltraBeast
           : undefined;
+    const url = APIService.getPokedex({
+      ...defaultPokedexQuery,
+      q: debouncedSearch,
+      match: isMatch,
+      releaseStatus,
+      types: selectTypes.join(','),
+      generations: serializePokedexSelection(gen, generationOptions, (value) => value + 1),
+      versions: serializePokedexSelection(version, versionOptions, (value) => versionList[value]),
+      pokemonType,
+      pokemonClass,
+      page,
+    });
+    if (url === preparedPageUrl.current) {
+      return;
+    }
+    preparedPageUrl.current = undefined;
+    const requestId = ++latestRequestRef.current;
+    const controller = new AbortController();
     setIsLoading(true);
-    APIService.getFetchUrl<PokedexApiResponse>(
-      APIService.getPokedex({
-        q: debouncedSearch,
-        match: isMatch,
-        releaseStatus,
-        types: selectTypes.join(','),
-        generations: serializePokedexSelection(gen, generationOptions, (value) => value + 1),
-        versions: serializePokedexSelection(version, versionOptions, (value) => versionList[value]),
-        pokemonType,
-        pokemonClass,
-        page,
-        limit: POKEDEX_PAGE_SIZE,
-      }),
-      { signal: controller.signal }
-    )
-      .then(({ data }) => {
+    APIService.fetchPokedexPage(url, controller.signal)
+      .then((data) => {
         if (controller.signal.aborted || requestId !== latestRequestRef.current) {
           return;
-        }
-        if (!isPokedexApiResponse(data)) {
-          throw new Error('The Pokédex service returned an invalid response. Please try again.');
         }
         const rows = data.data.map((item) => new PokemonHomeModel(item, item.assetForm));
         setPages(data.meta.pages);
@@ -253,6 +255,17 @@ const Pokedex = (props: IStyleSheetData) => {
     dispatch,
     skipStalePageRequest,
   ]);
+
+  useEffect(() => {
+    if (props.preparedPage && 'error' in props.preparedPage) {
+      dispatch(
+        SpinnerActions.ShowSpinnerMsg.create({
+          message: getApiErrorMessage(props.preparedPage.error, 'Unable to load the Pokédex.'),
+          isError: true,
+        })
+      );
+    }
+  }, [dispatch, props.preparedPage]);
 
   useEffect(() => {
     const onScroll = (e: ScrollModifyEvent) => {
