@@ -412,7 +412,10 @@ assert.match(stats, /if \(!isLoading\) \{\s*lastLoadedStats\.current = computedS
 assert.match(stats, /isLoading\s*\? \(lastLoadedStats\.current \?\? computedStats\)\s*: computedStats/);
 assert.match(stats, /requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(\(\) => setIsPrimed\(true\)\)/);
 assert.match(pokemonPage, /<PokemonDetails[\s\S]*key=\{routeKey\}[\s\S]*statsSnapshotRef=\{statsSnapshotRef\}/);
-assert.match(form, /const statsPokemon = useMemo\([\s\S]*isCurrentPokemonLoaded[\s\S]*<Stats[\s\S]*statsSnapshotRef=\{props.statsSnapshotRef\}[\s\S]*isLoading=\{!statsPokemon\}/);
+assert.match(
+  form,
+  /const statsPokemon = useMemo\([\s\S]*isCurrentPokemonLoaded[\s\S]*<Stats[\s\S]*statsSnapshotRef=\{props.statsSnapshotRef\}[\s\S]*isLoading=\{!statsPokemon\}/
+);
 assert.match(statBar, /data-stat-loading=\{isLoading \|\| undefined\}/);
 assert.match(statBar, /aria-busy=\{isLoading\}/);
 assert.match(statBar, /variant=\{variant\}/);
@@ -494,16 +497,16 @@ assert.doesNotMatch(
 );
 assert.match(
   pokemonTable,
-  /tw-grid-cols-\[minmax\(max-content,1\.1fr\)_minmax\(max-content,0\.9fr\)\][\s\S]*xs:tw-grid-cols-\[minmax\(max-content,1\.15fr\)_minmax\(max-content,0\.85fr\)\]/,
-  'Body measurements must remain in one row without shrinking either column below its content.'
+  /tw-grid-cols-\[max-content_max-content\][\s\S]*bodyMeasurementClass,\s*'first-extra-col tw-w-pokemon-weight-compact sm:tw-w-pokemon-weight'[\s\S]*bodyMeasurementClass,\s*'tw-w-pokemon-height-compact sm:tw-w-pokemon-height'/,
+  'Weight and Height must keep their responsive widths and stay on one line during navigation.'
 );
 assert.match(
   pokemonTable,
-  /!tw-pl-0\.5 !tw-pr-3[\s\S]*sm:!tw-pl-2\.5 sm:!tw-pr-4/,
-  'The rightmost Height value must retain visible space from the table edge.'
+  /bodyMeasurementClass =\s*'[^']*tw-gap-1\.5 tw-whitespace-nowrap tw-px-1\.5[^']*sm:tw-gap-2 sm:tw-px-3'/,
+  'Both measurements must keep visible spacing between the label and value and equal horizontal padding.'
 );
 assert.equal(
-  pokemonTable.match(/max-xs:tw-text-body2/g)?.length,
+  pokemonTable.match(/max-sm:tw-text-body2/g)?.length,
   4,
   'Body measurement labels and values must use the compact typography token on narrow screens.'
 );
@@ -512,13 +515,9 @@ assert.equal(
   2,
   'Weight and Height values must use stable tabular numerals without expanding their grid tracks.'
 );
-assert.ok(
-  (pokemonTable.match(/tw-whitespace-nowrap/g)?.length ?? 0) >= 4,
-  'Body measurement labels and values must remain on one row for large form-specific values.'
-);
 assert.match(
   pokemonTableStyles,
-  /tw-min-w-\[110px\] sm:tw-min-w-\[180px\]/,
+  /tw-min-w-24 sm:tw-min-w-\[180px\]/,
   'Pokémon detail labels must release horizontal space on mobile while retaining the desktop column width.'
 );
 assert.match(

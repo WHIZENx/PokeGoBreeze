@@ -207,7 +207,11 @@ const PokemonDetails = (
   const [pokemonGoEvolutionChains, setPokemonGoEvolutionChains] = useState<IEvolutionChain[]>([]);
   const [pokemonGoForms, setPokemonGoForms] = useState<PokemonGoFormCatalogEntry[]>([]);
   const [moveRankings, setMoveRankings] = useState<PokemonMoveRanking[]>([]);
-  const [canonicalFormBundle, setCanonicalFormBundle] = useState<{ id: number; forms: PokemonForm[] }>();
+  const [canonicalFormBundle, setCanonicalFormBundle] = useState<{
+    id: number;
+    forms: PokemonForm[];
+    pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm'];
+  }>();
   const [releasedAlert, setReleasedAlert] = useState<ReleasedAlertSnapshot>();
 
   const [progress, setProgress] = useState(new PokemonProgress());
@@ -299,12 +303,13 @@ const PokemonDetails = (
       bundledPokemonGoForms: PokemonGoFormCatalogEntry[] = [],
       bundledPokemonGoAsset?: IAsset | null,
       bundledPokemonGoEvolutionChains: IEvolutionChain[] = [],
-      bundledFusionOptions: PokemonFusionOption[] = []
+      bundledFusionOptions: PokemonFusionOption[] = [],
+      pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm']
     ) => {
       const dataPokeList: IPokemonDetailInfo[] = [];
       const dataFormList: IPokemonFormDetail[][] = [];
       const soundCries: IFormSoundCry[] = [];
-      setCanonicalFormBundle({ id: specie.id, forms: varieties.flatMap(({ forms }) => forms) });
+      setCanonicalFormBundle({ id: specie.id, forms: varieties.flatMap(({ forms }) => forms), pokeApiBodyByForm });
       varieties.forEach(({ pokemon: pokeInfo, forms }) => {
         const pokeForm = forms.map((form) => PokemonFormDetail.setDetails(form));
         pokeInfo.isIncludeShadow = checkPokemonIncludeShadowForm(pokeInfo.name);
@@ -624,7 +629,8 @@ const PokemonDetails = (
           bundle.pokemonGo?.forms ?? [],
           bundle.pokemonGo?.asset,
           bundle.pokemonGo?.evolutionChains,
-          bundle.pokemonGo?.fusionOptions
+          bundle.pokemonGo?.fusionOptions,
+          bundle.pokeApiBodyByForm
         );
       };
       const handleError = (error: unknown) => {
@@ -1038,6 +1044,7 @@ const PokemonDetails = (
               ? {
                   num: currentDetails.id,
                   fullName: currentDetails.fullName || formName,
+                  form: currentDetails.form,
                   pokemonType: currentDetails.pokemonType,
                   gen: currentDetails.gen,
                   region: currentDetails.region,
@@ -1046,7 +1053,8 @@ const PokemonDetails = (
                   heightM: currentDetails.heightM,
                 }
               : undefined,
-            progress.isLoadedForms && Boolean(currentDetails)
+            progress.isLoadedForms && Boolean(currentDetails),
+            canonicalFormBundle?.id === currentPokemonId ? canonicalFormBundle?.pokeApiBodyByForm : undefined
           )}
         />
         <FormComponent
