@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { IStatsAtk, IStatsDef, IStatsProd, IStatsSta } from '../../../core/models/stats.model';
 import { useDispatch } from 'react-redux';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -85,8 +85,12 @@ const getGenderCardCount = (ratio: IPokemonGenderRatio | undefined) =>
   ratio && ratio.M !== 0 && ratio.F !== 0 ? 2 : 1;
 
 const FormComponent = (
-  props: IFormInfoComponent & { statsSnapshotRef: React.MutableRefObject<StatsSnapshot | undefined> }
+  props: IFormInfoComponent & {
+    statsSnapshotRef: React.MutableRefObject<StatsSnapshot | undefined>;
+    genderSkeletonCountRef: React.MutableRefObject<number>;
+  }
 ) => {
+  const { genderSkeletonCountRef } = props;
   const dispatch = useDispatch();
   const { routerAction } = useRouter();
   const { statsData } = useStats();
@@ -186,7 +190,6 @@ const FormComponent = (
         : selectedGenderRatio,
     [props.genderRate, selectedGenderRatio]
   );
-  const lastLoadedGenderSkeletonCount = useRef(2);
   const [readyGenderDisplay, setReadyGenderDisplay] = useState<GenderDisplaySnapshot>();
 
   useEffect(() => {
@@ -223,7 +226,6 @@ const FormComponent = (
     let active = true;
     Promise.all(candidateGroups.map(preloadFirstAvailableImage)).then(() => {
       if (active) {
-        lastLoadedGenderSkeletonCount.current = getGenderCardCount(nextGenderDisplay.ratio);
         setReadyGenderDisplay(nextGenderDisplay);
       }
     });
@@ -248,7 +250,12 @@ const FormComponent = (
     isCurrentPokemonLoaded && readyGenderDisplay?.pokemonId === props.defaultId ? readyGenderDisplay : undefined;
   const isGenderDisplayCurrentForm = Boolean(genderDisplay && genderDisplay.formId === searchingMainForm?.form?.id);
   const genderRatio = genderDisplay?.ratio;
-  const genderSkeletonCount = genderDisplay ? getGenderCardCount(genderRatio) : lastLoadedGenderSkeletonCount.current;
+  useLayoutEffect(() => {
+    if (genderDisplay) {
+      genderSkeletonCountRef.current = getGenderCardCount(genderDisplay.ratio);
+    }
+  }, [genderDisplay, genderSkeletonCountRef]);
+  const genderSkeletonCount = genderSkeletonCountRef.current;
   const genderTrackClass = 'tw-flex tw-flex-nowrap tw-gap-x-12.5 tw-overflow-x-auto';
   const genderDisplayClass = combineClasses(
     genderTrackClass,

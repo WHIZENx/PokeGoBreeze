@@ -102,7 +102,7 @@ if (
   failures.push('cached processed data sections are dispatched to Redux repeatedly');
 }
 assert.match(routesSource, /<Pokemon routeKey=\{location\.pathname\} preparedDetail=\{details\.pokemon\}/);
-assert.match(pokemonPageSource, /<PokemonDetails key=\{routeKey\} tableLayoutRef=\{tableLayoutRef\}/);
+assert.match(pokemonPageSource, /<PokemonDetails\s+key=\{routeKey\}\s+tableLayoutRef=\{tableLayoutRef\}/);
 assert.match(
   pokemonPageSource,
   /useState<OptionsPokemon>\(\(\) =>\s*getPokemonNavigation\(getPokemonIdByParam\(\)\)/,

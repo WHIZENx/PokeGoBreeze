@@ -147,8 +147,15 @@ type PokemonPageProps = IPokemonPage & { preparedDetail?: PreparedDetail<Pokemon
 const Pokemon = ({ routeKey, ...props }: PokemonPageProps & { routeKey?: string }) => {
   const tableLayoutRef = useRef<PokemonTableLayout>();
   const statsSnapshotRef = useRef<StatsSnapshot>();
+  const genderSkeletonCountRef = useRef(2);
   return (
-    <PokemonDetails key={routeKey} tableLayoutRef={tableLayoutRef} statsSnapshotRef={statsSnapshotRef} {...props} />
+    <PokemonDetails
+      key={routeKey}
+      tableLayoutRef={tableLayoutRef}
+      statsSnapshotRef={statsSnapshotRef}
+      genderSkeletonCountRef={genderSkeletonCountRef}
+      {...props}
+    />
   );
 };
 
@@ -156,6 +163,7 @@ const PokemonDetails = (
   props: PokemonPageProps & {
     tableLayoutRef: React.MutableRefObject<PokemonTableLayout | undefined>;
     statsSnapshotRef: React.MutableRefObject<StatsSnapshot | undefined>;
+    genderSkeletonCountRef: React.MutableRefObject<number>;
   }
 ) => {
   const { routerAction } = useRouter();
@@ -1059,6 +1067,7 @@ const PokemonDetails = (
         />
         <FormComponent
           statsSnapshotRef={props.statsSnapshotRef}
+          genderSkeletonCountRef={props.genderSkeletonCountRef}
           formList={formList}
           pokeData={pokeData}
           genderRate={data?.genderRate}

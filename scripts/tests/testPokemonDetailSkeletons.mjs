@@ -274,16 +274,23 @@ assert.match(form, /fallback: fallbackSprites === selectedSprites \? undefined :
 assert.match(form, /searchingMainForm\?\.defaultId === props\.defaultId/);
 assert.doesNotMatch(form, /searchingMainDetails\?\.id === props\.defaultId/);
 assert.match(form, /const getGenderCardCount = \(ratio: IPokemonGenderRatio \| undefined\)/);
-assert.match(form, /const lastLoadedGenderSkeletonCount = useRef\(2\)/);
+assert.match(
+  pokemonPage,
+  /const genderSkeletonCountRef = useRef\(2\);[\s\S]*<PokemonDetails\s+key=\{routeKey\}[\s\S]*genderSkeletonCountRef=\{genderSkeletonCountRef\}/,
+  'The last rendered Gender ratio card count must survive keyed Pokémon Details navigation.'
+);
+assert.match(pokemonPage, /<FormComponent[\s\S]*genderSkeletonCountRef=\{props\.genderSkeletonCountRef\}/);
 assert.match(form, /const \[readyGenderDisplay, setReadyGenderDisplay\] = useState<GenderDisplaySnapshot>/);
 assert.match(
   form,
-  /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)\.then\(\(\) => \{[\s\S]*lastLoadedGenderSkeletonCount\.current = getGenderCardCount\(nextGenderDisplay\.ratio\)[\s\S]*setReadyGenderDisplay\(nextGenderDisplay\)/
+  /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)\.then\(\(\) => \{[\s\S]*if \(active\) \{\s*setReadyGenderDisplay\(nextGenderDisplay\)/
 );
 assert.match(
   form,
-  /const genderSkeletonCount = genderDisplay[\s\S]*getGenderCardCount\(genderRatio\)[\s\S]*lastLoadedGenderSkeletonCount\.current/
+  /useLayoutEffect\(\(\) => \{\s*if \(genderDisplay\) \{\s*genderSkeletonCountRef\.current = getGenderCardCount\(genderDisplay\.ratio\)/,
+  'Only a rendered gender card count can become the placeholder count for the next route.'
 );
+assert.match(form, /const genderSkeletonCount = genderSkeletonCountRef\.current/);
 assert.match(form, /data-skeleton-count=\{genderSkeletonCount\}/);
 assert.match(form, /const genderTrackClass = 'tw-flex tw-flex-nowrap tw-gap-x-12\.5 tw-overflow-x-auto'/);
 assert.match(form, /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)/);
