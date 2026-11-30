@@ -1,4 +1,5 @@
-import React from 'react';
+import LabelBadge from '../../Badges/LabelBadge';
+import React, { type CSSProperties } from 'react';
 import { splitAndCapitalize } from '../../../../utils/utils';
 import { genRoman } from '../../../../utils/compute';
 import { IPokemonTableComponent } from '../../models/component.model';
@@ -12,19 +13,28 @@ const bodyMeasurementFormatter = new Intl.NumberFormat('en-US', {
 });
 
 const formatBodyMeasurement = (value: number, unit: 'kg' | 'm') => `${bodyMeasurementFormatter.format(value)} ${unit}`;
+const bodyMeasurementClass =
+  'tw-flex tw-h-full tw-items-center tw-gap-1.5 tw-whitespace-nowrap tw-px-1.5 tw-py-1.25 sm:tw-gap-2 sm:tw-px-3';
 
-const PokemonTable = (props: IPokemonTableComponent) => {
-  const reload = (element: JSX.Element, hasValue = false) => {
-    if (props.isLoadedForms) {
+export interface PokemonTableLayout {
+  width: number;
+  labelWidth: number;
+}
+
+const PokemonTable = ({ loadingLayout, ...props }: IPokemonTableComponent & { loadingLayout?: PokemonTableLayout }) => {
+  const loadingStyle: (CSSProperties & { '--pokemon-table-loading-label-width': string }) | undefined = loadingLayout
+    ? {
+        width: loadingLayout.width,
+        '--pokemon-table-loading-label-width': `${loadingLayout.labelWidth}px`,
+      }
+    : undefined;
+
+  const reload = (element: JSX.Element, hasValue = false, widthClass = '!tw-w-24') => {
+    if (props.isLoadedForms || hasValue) {
       return element;
     }
-    if (hasValue) {
-      return <div className="tw-opacity-60 tw-animate-pulse">{element}</div>;
-    }
     return (
-      <div className="slide-container tw-w-full !tw-h-full !tw-m-0 !tw-p-0">
-        <Skeleton variant="rectangular" animation="wave" className="!tw-w-full !tw-h-full !tw-m-0 !tw-p-0" />
-      </div>
+      <Skeleton variant="rounded" animation="wave" className={combineClasses('!tw-h-4 tw-max-w-full', widthClass)} />
     );
   };
 
@@ -37,8 +47,10 @@ const PokemonTable = (props: IPokemonTableComponent) => {
   return (
     <table
       data-testid="pokemon-info-table"
+      aria-busy={!props.isLoadedForms}
       data-body-weight-kg={props.weightKg ?? ''}
       data-body-height-m={props.heightM ?? ''}
+      style={loadingStyle}
       className={combineClasses('table-info table-desc tw-w-full', props.className)}
     >
       <thead />
@@ -75,7 +87,7 @@ const PokemonTable = (props: IPokemonTableComponent) => {
                   <b>Unknown</b>
                 ) : (
                   <>
-                    <b>{genRoman(props.gen)}</b> <span className="text-gen">{`(Gen ${toNumber(props.gen)})`}</span>
+                    <b>{genRoman(props.gen)}</b> <LabelBadge>Gen {toNumber(props.gen)}</LabelBadge>
                   </>
                 )}
               </h5>,
@@ -109,26 +121,45 @@ const PokemonTable = (props: IPokemonTableComponent) => {
             <h5 className="tw-flex">Body</h5>
           </td>
           <td colSpan={2} className="!tw-p-0">
-            <div className="tw-grid tw-grid-cols-[minmax(max-content,1.1fr)_minmax(max-content,0.9fr)] xs:tw-grid-cols-[minmax(max-content,1.15fr)_minmax(max-content,0.85fr)]">
-              <div className="first-extra-col tw-flex tw-h-full tw-min-w-0 tw-items-center tw-gap-0.5 tw-whitespace-nowrap !tw-px-0.5 xs:tw-gap-1 xs:!tw-px-1.5 sm:!tw-px-2.5">
-                <h6 className="max-xs:tw-text-body2">Weight:</h6>
+            <div className="tw-grid tw-grid-cols-[max-content_max-content]">
+              <div
+                className={combineClasses(
+                  bodyMeasurementClass,
+                  'first-extra-col tw-w-pokemon-weight-compact sm:tw-w-pokemon-weight'
+                )}
+              >
+                <h6 className="max-sm:tw-text-body2">Weight:</h6>
                 <div className="tw-min-w-0 tw-tabular-nums">
                   {reload(
-                    <h6 className="tw-whitespace-nowrap max-xs:tw-text-body2">
-                      {!isUndefined(props.weightKg) && formatBodyMeasurement(props.weightKg, 'kg')}
+                    <h6
+                      className="max-sm:tw-text-body2"
+                      title={props.weightFromPokeApi ? 'Weight from PokéAPI' : undefined}
+                    >
+                      {props.weightKg === null
+                        ? 'Unknown'
+                        : !isUndefined(props.weightKg) && formatBodyMeasurement(props.weightKg, 'kg')}
                     </h6>,
-                    !isUndefined(props.weightKg)
+                    !isUndefined(props.weightKg),
+                    '!tw-w-12 max-xs:!tw-w-10 sm:!tw-w-14'
                   )}
                 </div>
               </div>
-              <div className="tw-flex tw-h-full tw-min-w-0 tw-items-center tw-gap-0.5 tw-whitespace-nowrap !tw-pl-0.5 !tw-pr-3 xs:tw-gap-1 xs:!tw-pl-1.5 xs:!tw-pr-3 sm:!tw-pl-2.5 sm:!tw-pr-4">
-                <h6 className="max-xs:tw-text-body2">Height:</h6>
+              <div
+                className={combineClasses(bodyMeasurementClass, 'tw-w-pokemon-height-compact sm:tw-w-pokemon-height')}
+              >
+                <h6 className="max-sm:tw-text-body2">Height:</h6>
                 <div className="tw-min-w-0 tw-tabular-nums">
                   {reload(
-                    <h6 className="tw-whitespace-nowrap max-xs:tw-text-body2">
-                      {!isUndefined(props.heightM) && formatBodyMeasurement(props.heightM, 'm')}
+                    <h6
+                      className="max-sm:tw-text-body2"
+                      title={props.heightFromPokeApi ? 'Height from PokéAPI' : undefined}
+                    >
+                      {props.heightM === null
+                        ? 'Unknown'
+                        : !isUndefined(props.heightM) && formatBodyMeasurement(props.heightM, 'm')}
                     </h6>,
-                    !isUndefined(props.heightM)
+                    !isUndefined(props.heightM),
+                    '!tw-w-9 max-xs:!tw-w-8 sm:!tw-w-10'
                   )}
                 </div>
               </div>

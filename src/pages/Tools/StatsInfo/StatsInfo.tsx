@@ -1,3 +1,4 @@
+import PokemonLevel from '../../../components/Info/PokemonLevel';
 import { getApiErrorMessage } from '../../../services/api-error';
 import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,17 +14,8 @@ import { isNumber, toFloat, toFloatWithPadding, toNumber } from '../../../utils/
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
 import { ColumnType } from '../../../enums/type.enum';
 import { FloatPaddingOption } from '../../../utils/models/extension.model';
-import CircularProgressTable from '../../../components/Sprites/CircularProgress/CircularProgress';
 import CustomDataTable from '../../../components/Commons/Tables/CustomDataTable/CustomDataTable';
-import {
-  maxIv,
-  maxLevel,
-  maxPokemonLevel,
-  minCp,
-  minIv,
-  minLevel,
-  stepLevel,
-} from '../../../utils/helpers/options-context.helpers';
+import { maxIv, maxLevel, minCp, minIv, minLevel, stepLevel } from '../../../utils/helpers/options-context.helpers';
 import useSearch from '../../../composables/useSearch';
 import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import ButtonGroupLeague from '../../../components/Commons/Buttons/ButtonGroupLeague';
@@ -56,8 +48,7 @@ export const columnsStats = createDataRows<TableColumn<IBattleBaseStats>>(
     id: ColumnType.Level,
     name: 'Level',
     selector: (row) => toNumber(row.level),
-    cell: (row) =>
-      toNumber(row.level) > maxPokemonLevel() ? `${toNumber(row.level)} (Best Buddy)` : toNumber(row.level),
+    cell: (row) => <PokemonLevel level={toNumber(row.level)} />,
     sortable: true,
   },
   {
@@ -217,9 +208,6 @@ const StatsInfo = () => {
   ]);
 
   const clearStats = () => {
-    setIsLoading(true);
-    setStatsBattle([]);
-    setTotalRows(0);
     setPage(1);
     setSubmittedSearch(undefined);
     setSearchCP('');
@@ -377,6 +365,8 @@ const StatsInfo = () => {
         </div>
       </form>
       <CustomDataTable
+        persistTableHead
+        headerLoadingLabel={isLoading ? 'Loading IV rankings' : undefined}
         filteredEmptyState
         title={`Stat Battle for ${formatPokemonDisplayName(searchingToolCurrentDetails?.fullName)}`}
         columns={columnsStats}
@@ -394,8 +384,6 @@ const StatsInfo = () => {
         defaultSortFieldId={ColumnType.Ranking}
         striped
         highlightOnHover
-        progressPending={isLoading}
-        progressComponent={<CircularProgressTable />}
       />
     </div>
   );

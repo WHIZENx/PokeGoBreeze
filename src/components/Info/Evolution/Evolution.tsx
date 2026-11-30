@@ -1,3 +1,4 @@
+import LabelBadge from '../../Commons/Badges/LabelBadge';
 import { Skeleton } from '@mui/material';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import FemaleIcon from '@mui/icons-material/Female';
@@ -49,12 +50,13 @@ import IconType from '../../Sprites/Icon/Type/Type';
 import { formNormal, formStandard } from '../../../utils/helpers/options-context.helpers';
 import usePokemon from '../../../composables/usePokemon';
 import Tooltips from '../../Commons/Tooltips/Tooltips';
-import EvolutionPokemonDisplay from './EvolutionPokemonDisplay';
+import EvolutionPokemonDisplay, { EvolutionPokemonFrame } from './EvolutionPokemonDisplay';
 import { LinkToTop } from '../../Link/LinkToTop';
 import useDataStore from '../../../composables/useDataStore';
 import { Params } from '../../../utils/constants';
 
-const DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS = [1, 1, 1];
+const DEFAULT_EVOLUTION_SKELETON_CHAIN = [[undefined], [undefined], [undefined]];
+const EVOLUTION_SKELETON_ARROW_GAP = 12;
 const readyEvolutionAssetSetKeys = new Set<string>();
 
 interface IPokemonEvo {
@@ -68,6 +70,8 @@ interface IPokemonEvo {
   pokemonType: PokemonType;
   sprite: string;
 }
+
+export type EvolutionChainLayout = IPokemonEvo[][];
 
 interface PendingEvolutionIdentity {
   form: string;
@@ -119,6 +123,95 @@ class PokemonEvo implements IPokemonEvo {
   }
 }
 
+type EdgeLabelAnchor = 'source' | 'target' | 'middle';
+
+const getEvolutionEdgeDetailsClasses = (anchor: EdgeLabelAnchor, hasQuest: boolean) =>
+  `evo-arrow-details${anchor === 'middle' ? '' : ` evo-arrow-details--${anchor}`}${
+    hasQuest ? ' evo-arrow-details--with-requirements' : ' evo-arrow-details--simple'
+  }`;
+
+const getEvolutionNodeId = (stage: number, index: number, isSkeleton = false) =>
+  `evo-${isSkeleton ? 'skeleton-' : ''}${stage}-${index}`;
+
+const renderEvolutionConnector = (
+  stage: number,
+  index: number,
+  sourceIndex: number,
+  anchor: EdgeLabelAnchor,
+  details: React.ReactElement,
+  isSkeleton = false
+) => (
+  <Xarrow
+    key={sourceIndex}
+    labels={anchor === 'source' ? { start: details } : anchor === 'target' ? { end: details } : { middle: details }}
+    strokeWidth={2}
+    {...(isSkeleton ? { color: 'var(--text-secondary)' } : {})}
+    divContainerProps={
+      {
+        className: isSkeleton ? 'evolution-connector evolution-skeleton-connector' : 'evolution-connector',
+        'data-testid': isSkeleton ? 'evolution-skeleton-connector' : 'evolution-connector',
+      } as React.HTMLProps<HTMLDivElement>
+    }
+    SVGcanvasProps={
+      {
+        className: 'evolution-connector-canvas',
+        'data-testid': isSkeleton ? 'evolution-skeleton-connector-canvas' : 'evolution-connector-canvas',
+      } as React.SVGAttributes<SVGSVGElement>
+    }
+    path="grid"
+    gridBreak={anchor === 'source' ? '65%' : anchor === 'target' ? '35%' : '50%'}
+    startAnchor={{ position: 'right', offset: { x: isSkeleton ? EVOLUTION_SKELETON_ARROW_GAP : -8 } }}
+    endAnchor={{ position: 'left', offset: { x: isSkeleton ? -EVOLUTION_SKELETON_ARROW_GAP : 8 } }}
+    start={getEvolutionNodeId(stage - 1, sourceIndex, isSkeleton)}
+    end={getEvolutionNodeId(stage, index, isSkeleton)}
+  />
+);
+
+const evolutionStatusClasses =
+  'tw-flex tw-h-compact-label tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap';
+const evolutionStageClasses = 'img-form-gender-group li-evo !tw-w-auto tw-min-w-24 !tw-mr-0';
+
+const renderEvolutionStages = <T,>(
+  stages: T[][],
+  renderNode: (node: T, stageIndex: number, nodeIndex: number) => React.ReactNode,
+  isSkeleton = false
+) =>
+  stages.map((nodes, stageIndex) => (
+    <li
+      key={stageIndex}
+      className={evolutionStageClasses}
+      data-testid={isSkeleton ? 'evolution-skeleton-stage' : undefined}
+      data-skeleton-node-count={isSkeleton ? nodes.length : undefined}
+    >
+      <ul className="ul-evo tw-flex tw-flex-col">
+        {nodes.map((node, nodeIndex) => (
+          <li key={nodeIndex} className={evolutionStageClasses}>
+            {renderNode(node, stageIndex, nodeIndex)}
+          </li>
+        ))}
+      </ul>
+    </li>
+  ));
+
+const getEvolutionNodeLabels = (value: IPokemonEvo, form: string, stageCount: number) => {
+  const hasAlternateForm = isNotEmpty(form) && !isEqual(form, formNormal(), EqualMode.IgnoreCaseSensitive);
+  return {
+    name: splitAndCapitalize(
+      stageCount === 1 && hasAlternateForm && !value.formVaries
+        ? `${value.name}-${form.replaceAll('_', '-')}`
+        : value.name,
+      '-',
+      ' '
+    ),
+    formLabel:
+      stageCount > 1 && hasAlternateForm
+        ? value.formVaries
+          ? 'Pattern varies'
+          : splitAndCapitalize(form.replaceAll('_', '-'), '-', ' ')
+        : undefined,
+  };
+};
+
 const Evolution = (props: IEvolutionComponent) => {
   const { findPokemonByIdAndForm, getEvolutionParents, getPokemonById } = usePokemon();
   const params = useParams();
@@ -141,8 +234,8 @@ const Evolution = (props: IEvolutionComponent) => {
       : undefined
   );
   const [pendingCurrentPokemon, setPendingCurrentPokemon] = useState<PendingEvolutionIdentity>();
-  const requestedPokemonId = pendingCurrentPokemon?.id ?? toNumber(params.id, props.id);
-  const [arrEvoList, setArrEvoList] = useState<IPokemonEvo[][]>(() => initialSnapshot.current?.chain ?? []);
+  const requestedPokemonId = pendingCurrentPokemon?.id ?? toNumber(props.id, toNumber(params.id));
+  const [arrEvoList, setArrEvoList] = useState<EvolutionChainLayout>(() => initialSnapshot.current?.chain ?? []);
   const evolutionRequestKey = JSON.stringify([
     props.pokemonData?.id,
     props.pokemonData?.form,
@@ -160,7 +253,6 @@ const Evolution = (props: IEvolutionComponent) => {
   );
   const [evolutionMinHeight, setEvolutionMinHeight] = useState(0);
   const evolutionContainerRef = useRef<HTMLDivElement>(null);
-  const lastLoadedEvolutionStageCounts = useRef<number[]>([...DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS]);
   const evolutionAssetKeys = useMemo(
     () =>
       arrEvoList.flatMap((stage, stageIndex) =>
@@ -185,13 +277,13 @@ const Evolution = (props: IEvolutionComponent) => {
   );
   const canReuseResolvedEvolutionChain =
     canStartReusingResolvedEvolutionChain || (isReusingResolvedEvolutionChain && isRequestedPokemonInResolvedChain);
-  const hasEvolutionData =
-    (props.isLoadedForms && resolvedEvolutionRequest.requestKey === evolutionRequestKey) ||
-    canReuseResolvedEvolutionChain;
+  const hasRequestedPokemonDetails = props.pokemonData?.id === requestedPokemonId;
+  const hasResolvedEvolutionData =
+    props.isLoadedForms && hasRequestedPokemonDetails && resolvedEvolutionRequest.requestKey === evolutionRequestKey;
+  const hasEvolutionData = hasResolvedEvolutionData || canReuseResolvedEvolutionChain;
   const requestedEvolutionNodes = arrEvoList
     .flatMap((stage) => stage)
     .filter((pokemon) => pokemon.id === requestedPokemonId);
-  const hasRequestedPokemonDetails = props.pokemonData?.id === requestedPokemonId;
   const currentEvolutionIdentity = pendingCurrentPokemon
     ? pendingCurrentPokemon
     : requestedEvolutionNodes.length === 1
@@ -216,6 +308,13 @@ const Evolution = (props: IEvolutionComponent) => {
   const areEvolutionAssetsReady =
     (hasEvolutionData && areReportedEvolutionAssetsReady) || canReuseReadyEvolutionAssetSet;
 
+  const { evolutionSkeletonChainRef } = props;
+  useLayoutEffect(() => {
+    if (areEvolutionAssetsReady && arrEvoList.length) {
+      evolutionSkeletonChainRef.current = arrEvoList;
+    }
+  }, [areEvolutionAssetsReady, arrEvoList, evolutionSkeletonChainRef]);
+
   useEffect(() => {
     if (hasEvolutionData && areReportedEvolutionAssetsReady) {
       readyEvolutionAssetSetKeys.add(evolutionAssetSetKey);
@@ -229,12 +328,6 @@ const Evolution = (props: IEvolutionComponent) => {
     arrEvoList,
     resolvedEvolutionRequest,
   ]);
-
-  useEffect(() => {
-    if (areEvolutionAssetsReady && arrEvoList.length) {
-      lastLoadedEvolutionStageCounts.current = arrEvoList.map((stage) => Math.max(1, stage.length));
-    }
-  }, [areEvolutionAssetsReady, arrEvoList]);
 
   useEffect(() => {
     const resolvedForm = generateFormName(
@@ -398,15 +491,14 @@ const Evolution = (props: IEvolutionComponent) => {
     return result;
   };
 
-  const getEvoChainStore = (pokemon: Partial<IPokemonDetail>) => {
+  const buildEvolutionChain = (pokemon: Partial<IPokemonDetail>) => {
     const result: IPokemonEvo[][] = [];
     // Only explicit Pokémon GO branches prove a permanent evolution path.
     // PokeAPI species chains and numeric Pokédex ordering cannot establish it.
     getPrevEvoChainStore(pokemon.id, pokemon.form, result);
     getCurrEvoChainStore(pokemon, result);
     getNextEvoChainStore(pokemon.name, pokemon.evoList, result);
-    setArrEvoList(result);
-    setResolvedEvolutionRequest({ pokemonId: pokemon.id, requestKey: evolutionRequestKey });
+    return result;
   };
 
   const getSpecialEvoChain = (pokemon: Partial<IPokemonDetail>) => {
@@ -429,7 +521,8 @@ const Evolution = (props: IEvolutionComponent) => {
       if (props.pokemonData.pokemonType === PokemonType.GMax || isSpecialMegaFormType(props.pokemonData.pokemonType)) {
         getSpecialEvoChain(props.pokemonData);
       } else {
-        getEvoChainStore(props.pokemonData);
+        setArrEvoList(buildEvolutionChain(props.pokemonData));
+        setResolvedEvolutionRequest({ pokemonId: props.pokemonData.id, requestKey: evolutionRequestKey });
       }
     }
   }, [props.pokemonData, props.pokemonData?.pokemonType, props.isLoadedForms, requestedPokemonId]);
@@ -494,7 +587,7 @@ const Evolution = (props: IEvolutionComponent) => {
 
     let animationFrame = 0;
     const checkImages = () => {
-      const chain = container.querySelector<HTMLUListElement>('ul.evo-chain');
+      const chain = container.querySelector<HTMLUListElement>('[data-testid="evolution-chain"]');
       const nodes = chain ? Array.from(chain.querySelectorAll<HTMLElement>('[data-testid="evolution-node"]')) : [];
       const ready =
         Boolean(chain) &&
@@ -530,8 +623,11 @@ const Evolution = (props: IEvolutionComponent) => {
     };
   }, [evolutionAssetKeys.length, evolutionAssetSetKey]);
 
-  const getIncomingEvolutions = (target: IPokemonEvo, stage: number) =>
-    (arrEvoList[stage - 1] ?? []).flatMap((source, index) => {
+  const getIncomingEvolutions = (target: IPokemonEvo | undefined, sources: (IPokemonEvo | undefined)[]) =>
+    sources.flatMap((source, index) => {
+      if (!target || !source) {
+        return [];
+      }
       const pokemon = findPokemonByIdAndForm(source.id, source.dataForm);
       const branch = pokemon?.evoList?.find(
         (item) => item.evoToId === target.id && item.evoToForm.toUpperCase() === target.dataForm
@@ -539,17 +635,22 @@ const Evolution = (props: IEvolutionComponent) => {
       return branch ? [{ index, branch }] : [];
     });
 
-  const renderImageEvo = (value: IPokemonEvo, chain: IPokemonEvo[], evo: number, index: number, evoCount: number) => {
+  const getEvolutionEdges = (target: IPokemonEvo | undefined, stage: number, stages: (IPokemonEvo | undefined)[][]) => {
+    const sources = stages[stage - 1] ?? [];
+    const incoming = getIncomingEvolutions(target, sources);
+    const anchor: EdgeLabelAnchor =
+      incoming.length > 1 ? 'source' : stages[stage].length > 1 || sources.length > 1 ? 'target' : 'middle';
+    return { incoming, anchor };
+  };
+
+  const renderImageEvo = (value: IPokemonEvo, evo: number, index: number, evoCount: number) => {
     const form = getValueOrDefault(String, value.form, props.pokemonData?.form);
     const sex = isEqual(form, 'MALE', EqualMode.IgnoreCaseSensitive)
       ? TypeSex.Male
       : isEqual(form, 'FEMALE', EqualMode.IgnoreCaseSensitive)
         ? TypeSex.Female
         : undefined;
-    const isBranched = chain.length > 1 || (arrEvoList[evo - 1]?.length ?? 0) > 1;
-    const incomingEvolutions = evo > 0 ? getIncomingEvolutions(value, evo) : [];
-    const isConverging = incomingEvolutions.length > 1;
-    const edgeLabelAnchor = isConverging ? 'source' : isBranched ? 'target' : 'middle';
+    const { incoming: incomingEvolutions, anchor: edgeLabelAnchor } = getEvolutionEdges(value, evo, arrEvoList);
     const isCurrent =
       value.id === currentEvolutionIdentity?.id &&
       value.pokemonType === currentEvolutionIdentity?.pokemonType &&
@@ -557,7 +658,7 @@ const Evolution = (props: IEvolutionComponent) => {
     return (
       <Fragment>
         <span
-          id={`evo-${evo}-${index}`}
+          id={getEvolutionNodeId(evo, index)}
           data-testid="evolution-node"
           data-evolution-stage={evo}
           data-evolution-index={index}
@@ -567,16 +668,10 @@ const Evolution = (props: IEvolutionComponent) => {
           {evo > 0 &&
             incomingEvolutions.map(({ index: sourceIndex, branch: data }) => {
               const hasEvolutionQuest = isNotEmpty(Object.keys(data?.quest ?? new EvolutionQuest()));
-              const edgeLayer = chain.length - index;
+              const edgeLayer = arrEvoList[evo].length - index;
               const edgeDetails = (
                 <div
-                  className={`evo-arrow-details${
-                    edgeLabelAnchor === 'target'
-                      ? ' evo-arrow-details--target'
-                      : edgeLabelAnchor === 'source'
-                        ? ' evo-arrow-details--source'
-                        : ''
-                  }${hasEvolutionQuest ? ' evo-arrow-details--with-requirements' : ' evo-arrow-details--simple'}`}
+                  className={getEvolutionEdgeDetailsClasses(edgeLabelAnchor, hasEvolutionQuest)}
                   data-testid="evolution-edge"
                   data-evolution-source={`${evo - 1}:${sourceIndex}`}
                   data-evolution-target={`${evo}:${index}`}
@@ -873,37 +968,7 @@ const Evolution = (props: IEvolutionComponent) => {
                   )}
                 </div>
               );
-              return (
-                <Xarrow
-                  key={`evo-${evo}-${index}-from-${sourceIndex}`}
-                  labels={
-                    edgeLabelAnchor === 'source'
-                      ? { start: edgeDetails }
-                      : edgeLabelAnchor === 'target'
-                        ? { end: edgeDetails }
-                        : { middle: edgeDetails }
-                  }
-                  strokeWidth={2}
-                  divContainerProps={
-                    {
-                      className: 'evolution-connector',
-                      'data-testid': 'evolution-connector',
-                    } as React.HTMLProps<HTMLDivElement>
-                  }
-                  SVGcanvasProps={
-                    {
-                      className: 'evolution-connector-canvas',
-                      'data-testid': 'evolution-connector-canvas',
-                    } as React.SVGAttributes<SVGSVGElement>
-                  }
-                  path="grid"
-                  gridBreak={isConverging ? '65%' : isBranched ? '35%' : '50%'}
-                  startAnchor={{ position: 'right', offset: { x: -8 } }}
-                  endAnchor={{ position: 'left', offset: { x: 8 } }}
-                  start={`evo-${evo - 1}-${sourceIndex}`}
-                  end={`evo-${evo}-${index}`}
-                />
-              );
+              return renderEvolutionConnector(evo, index, sourceIndex, edgeLabelAnchor, edgeDetails);
             })}
           <EvolutionPokemonDisplay
             id={value.id}
@@ -912,67 +977,87 @@ const Evolution = (props: IEvolutionComponent) => {
             pokemonType={props.pokemonData?.pokemonType}
             stage={evoCount > 1 ? evo + 1 : undefined}
             formVaries={value.formVaries}
-            formLabel={
-              evoCount > 1 &&
-              (chain.length > 1 || (chain.length === 1 && !isEqual(form, formNormal()) && isNotEmpty(form))) &&
-              !isEqual(form, formNormal(), EqualMode.IgnoreCaseSensitive) &&
-              isNotEmpty(form)
-                ? value.formVaries
-                  ? 'Pattern varies'
-                  : splitAndCapitalize(form.replaceAll('_', '-'), '-', ' ')
-                : undefined
-            }
-            name={splitAndCapitalize(
-              evoCount === 1 && form && !value.formVaries && !isEqual(form, formNormal(), EqualMode.IgnoreCaseSensitive)
-                ? `${value.name}-${form.replaceAll('_', '-')}`
-                : value.name,
-              '-',
-              ' '
-            )}
+            {...getEvolutionNodeLabels(value, form, evoCount)}
           />
         </span>
-        <span
-          className="tw-flex tw-h-compact-label tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap"
-          data-testid="evolution-status-tags"
-        >
-          {value.isBaby && <span className="caption tw-text-error">(Baby)</span>}
+        <span className={evolutionStatusClasses} data-testid="evolution-status-tags">
+          {value.isBaby && <LabelBadge tone="success">Baby</LabelBadge>}
           {isCurrent && (
-            <span className="caption" data-testid="evolution-current-marker" data-evolution-current-id={value.id}>
+            <LabelBadge tone="info" data-testid="evolution-current-marker" data-evolution-current-id={value.id}>
               Current
-            </span>
+            </LabelBadge>
           )}
         </span>
       </Fragment>
     );
   };
 
-  const renderEvolutionSkeleton = () => (
-    <div
-      className="evo-chain tw-inline-flex tw-min-h-[196px] tw-items-start"
+  const skeletonChain =
+    evolutionSkeletonChainRef.current ??
+    (hasEvolutionData && arrEvoList.length ? arrEvoList : DEFAULT_EVOLUTION_SKELETON_CHAIN);
+  const renderEvolutionSkeleton = (stages: (IPokemonEvo | undefined)[][]) => (
+    <ul
+      className="ul-evo evo-chain tw-inline-flex"
       data-testid="evolution-chain-skeleton"
-      data-skeleton-stage-count={lastLoadedEvolutionStageCounts.current.length}
+      data-skeleton-stage-count={stages.length}
+      aria-hidden="true"
     >
-      {lastLoadedEvolutionStageCounts.current.map((nodeCount, stageIndex) => (
-        <div
-          key={stageIndex}
-          className="tw-flex tw-w-24 tw-flex-col tw-items-center"
-          data-testid="evolution-skeleton-stage"
-          data-skeleton-node-count={nodeCount}
-        >
-          {Array.from({ length: nodeCount }, (_, nodeIndex) => (
-            <div
-              key={nodeIndex}
-              className="tw-flex tw-h-evolution-node tw-w-24 tw-flex-col tw-items-center"
-              data-testid="evolution-skeleton-node"
-            >
-              <Skeleton data-skeleton-surface="page" variant="rounded" animation="wave" width={96} height={96} />
-              <Skeleton data-skeleton-surface="page" variant="text" animation="wave" className="!tw-mt-1 !tw-w-10" />
-              <Skeleton data-skeleton-surface="page" variant="text" animation="wave" className="!tw-w-20" />
+      {renderEvolutionStages(
+        stages,
+        (value, stageIndex, index) => {
+          const { incoming, anchor } = getEvolutionEdges(value, stageIndex, stages);
+          const labels = value ? getEvolutionNodeLabels(value, value.form, stages.length) : { name: 'Pokémon' };
+          return (
+            <div className="select-evo">
+              <span id={getEvolutionNodeId(stageIndex, index, true)} data-testid="evolution-skeleton-node">
+                {incoming.map(({ index: sourceIndex, branch }) => {
+                  const hasQuest = isNotEmpty(Object.keys(branch.quest ?? {}));
+                  return renderEvolutionConnector(
+                    stageIndex,
+                    index,
+                    sourceIndex,
+                    anchor,
+                    <div
+                      className={getEvolutionEdgeDetailsClasses(anchor, hasQuest)}
+                      data-testid="evolution-skeleton-edge"
+                      data-evolution-source={`${stageIndex - 1}:${sourceIndex}`}
+                      data-evolution-target={`${stageIndex}:${index}`}
+                    >
+                      <div className="evo-arrow-cost">
+                        <Skeleton
+                          variant="rounded"
+                          animation="wave"
+                          data-skeleton-surface="page"
+                          className="!tw-h-3 !tw-w-10"
+                        />
+                      </div>
+                      {hasQuest && (
+                        <div className="evo-arrow-requirements">
+                          <Skeleton
+                            variant="rounded"
+                            animation="wave"
+                            data-skeleton-surface="page"
+                            className="tw-mx-auto !tw-h-5 !tw-w-20"
+                          />
+                        </div>
+                      )}
+                    </div>,
+                    true
+                  );
+                })}
+                <EvolutionPokemonFrame
+                  id={value?.id}
+                  stage={stages.length > 1 ? stageIndex + 1 : undefined}
+                  {...labels}
+                />
+              </span>
+              <span className={evolutionStatusClasses} />
             </div>
-          ))}
-        </div>
-      ))}
-    </div>
+          );
+        },
+        true
+      )}
+    </ul>
   );
 
   return (
@@ -1190,50 +1275,44 @@ const Evolution = (props: IEvolutionComponent) => {
         }`}
         data-testid="evolution-container"
         data-evolution-assets-ready={areEvolutionAssetsReady}
+        aria-busy={!areEvolutionAssetsReady}
         style={{
           minHeight: areEvolutionAssetsReady ? evolutionMinHeight : undefined,
         }}
       >
-        {!areEvolutionAssetsReady && renderEvolutionSkeleton()}
+        {!areEvolutionAssetsReady && renderEvolutionSkeleton(skeletonChain)}
         <ul
           aria-hidden={!areEvolutionAssetsReady}
+          data-testid="evolution-chain"
           className={`ul-evo evo-chain tw-inline-flex ${areEvolutionAssetsReady ? 'tw-visible' : 'tw-invisible tw-absolute tw-left-0 tw-top-0'}`}
         >
-          {arrEvoList.map((values, evo) => (
-            <li key={evo} className="img-form-gender-group li-evo !tw-w-auto tw-min-w-24 !tw-mr-0">
-              <ul className="ul-evo tw-flex tw-flex-col">
-                {values.map((value, index) => (
-                  <li key={index} className="img-form-gender-group li-evo !tw-w-auto tw-min-w-24 !tw-mr-0">
-                    {value.formVaries ? (
-                      <Tooltips title="Vivillon pattern depends on the Scatterbug encounter">
-                        <div className="select-evo">{renderImageEvo(value, values, evo, index, arrEvoList.length)}</div>
-                      </Tooltips>
-                    ) : props.setSearchOption ? (
-                      <div
-                        className="select-evo"
-                        onClick={() => {
-                          selectPendingEvolution(value);
-                          props.setSearchOption?.({ id: value.id, form: value.form, pokemonType: value.pokemonType });
-                        }}
-                        title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
-                      >
-                        {renderImageEvo(value, values, evo, index, arrEvoList.length)}
-                      </div>
-                    ) : (
-                      <LinkToTop
-                        className="select-evo"
-                        funcOnClick={() => selectPendingEvolution(value)}
-                        to={`/pokemon/${value.id}${generateParamForm(value.form, value.pokemonType)}`}
-                        title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
-                      >
-                        {renderImageEvo(value, values, evo, index, arrEvoList.length)}
-                      </LinkToTop>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {renderEvolutionStages(arrEvoList, (value, evo, index) =>
+            value.formVaries ? (
+              <Tooltips title="Vivillon pattern depends on the Scatterbug encounter">
+                <div className="select-evo">{renderImageEvo(value, evo, index, arrEvoList.length)}</div>
+              </Tooltips>
+            ) : props.setSearchOption ? (
+              <div
+                className="select-evo"
+                onClick={() => {
+                  selectPendingEvolution(value);
+                  props.setSearchOption?.({ id: value.id, form: value.form, pokemonType: value.pokemonType });
+                }}
+                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+              >
+                {renderImageEvo(value, evo, index, arrEvoList.length)}
+              </div>
+            ) : (
+              <LinkToTop
+                className="select-evo"
+                funcOnClick={() => selectPendingEvolution(value)}
+                to={`/pokemon/${value.id}${generateParamForm(value.form, value.pokemonType)}`}
+                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+              >
+                {renderImageEvo(value, evo, index, arrEvoList.length)}
+              </LinkToTop>
+            )
+          )}
         </ul>
       </div>
     </Fragment>

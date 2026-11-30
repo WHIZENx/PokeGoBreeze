@@ -1,7 +1,3 @@
-.text-gen {
-  @apply tw-text-small;
-}
-
 .table-desc {
   @apply tw-w-full;
 }
@@ -12,17 +8,17 @@
 }
 
 .table-desc tbody tr td:first-child {
-  width: 25% !important;
+  width: var(--pokemon-table-loading-label-width, 25%) !important;
   text-align: start !important;
 
-  @apply tw-min-w-[110px] sm:tw-min-w-[180px];
+  @apply tw-min-w-24 sm:tw-min-w-[180px];
+}
+
+.table-desc tbody tr td:first-child h5 {
+  @apply max-sm:tw-text-body2;
 }
 
 .table-desc tbody tr:nth-child(odd) td,
 .table-desc tbody tr:nth-child(even) td {
   @apply tw-text-start;
-}
-
-.table-desc tbody tr td div.tw-h-full {
-  @apply tw-py-1.25 tw-px-2.5;
 }

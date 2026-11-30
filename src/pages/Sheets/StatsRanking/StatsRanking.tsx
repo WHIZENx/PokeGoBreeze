@@ -29,6 +29,7 @@ import { getValueOrDefault, isNullOrUndefined, toNumber } from '../../../utils/e
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 import type {
+  PokemonBundle,
   PokemonBundleVariety,
   PokemonGoFormCatalogEntry,
   PokemonMoveRanking,
@@ -43,7 +44,6 @@ import InputReleased from '../../../components/Commons/Inputs/InputReleased';
 import FormControlMui from '../../../components/Commons/Forms/FormControlMui';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import { usePreloadedImage } from '../../../utils/hooks/usePreloadedImage';
 import PokemonDetailHero from '../../../components/Info/PokemonDetailHero';
 import { getPokemonClassificationLabels } from '../../../components/Info/ClassificationBadge';
 import StableHeightSection from '../../../components/Layout/StableHeightSection';
@@ -155,6 +155,7 @@ interface StatsRankingPokemonBundle {
   moveRankings: PokemonMoveRanking[];
   pokemonGoForms: PokemonGoFormCatalogEntry[];
   varieties: PokemonBundleVariety[];
+  pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm'];
 }
 
 const getSortId = (statsType: string | null) => {
@@ -242,7 +243,6 @@ const StatsRanking = () => {
   const routeTarget = `${paramId}|${paramForm}|${paramFormType}|${paramStatsType}`;
   const selectedId = select?.num;
   const selectedBundle = selectedId && pokemonBundle?.id === selectedId ? pokemonBundle.data : undefined;
-  const selectedOfficialImage = selectedId ? APIService.getPokeOfficialArtwork(selectedId) : undefined;
   const selectedProfile =
     selectedId && selectedBundle
       ? buildPokemonDetailProfileImagePresentation({
@@ -256,15 +256,8 @@ const StatsRanking = () => {
           },
         })
       : undefined;
-  const selectedPreferredImage = selectedProfile?.preferredImage;
   const selectedImageCandidates = selectedProfile?.imageCandidates ?? [];
-  const { displayedUrl: selectedImage, isLoading: isSelectedImageLoading } = usePreloadedImage(
-    selectedImageCandidates,
-    APIService.getPokeSprite(),
-    [selectedPreferredImage, selectedProfile?.officialImage ?? selectedOfficialImage, selectedProfile?.hybridImage],
-    true
-  );
-  const showSelectedImageSkeleton = !selectedId || loading || !selectedBundle || isSelectedImageLoading;
+  const showSelectedImageSkeleton = !selectedId || loading || !selectedBundle;
   const profileModifier =
     select?.pokemonType === PokemonType.Shadow
       ? 'shadow'
@@ -314,6 +307,7 @@ const StatsRanking = () => {
           moveRankings: data.data.moveRankings ?? [],
           pokemonGoForms: data.data.pokemonGo?.forms ?? [],
           varieties: data.data.varieties,
+          pokeApiBodyByForm: data.data.pokeApiBodyByForm,
         };
         pokemonBundleCache.current.set(selectedId, bundle);
         setPokemonBundle({ id: selectedId, data: bundle });
@@ -518,13 +512,17 @@ const StatsRanking = () => {
   return (
     <div className="tw-pb-3 tw-relative poke-container tw-container tw-text-default">
       <PokemonDetailHero
-        imageSrc={selectedImage}
+        imageCandidates={selectedImageCandidates}
         isImageLoading={showSelectedImageSkeleton}
         imageTestId="stats-ranking-profile-image"
         imageSkeletonTestId="stats-ranking-profile-image-skeleton"
         profileModifier={profileModifier}
         classificationLabels={classificationLabels}
-        table={buildPokemonDetailHeroTable(select, !loading && Boolean(select))}
+        table={buildPokemonDetailHeroTable(
+          select,
+          !loading && Boolean(select && selectedBundle),
+          selectedBundle?.pokeApiBodyByForm
+        )}
       />
       <div className="pokemon-detail-sections tw-grid tw-gap-4 xl:tw-grid-cols-2">
         <section className="pokemon-detail-section" data-testid="stats-ranking-stats-section">

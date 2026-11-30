@@ -1,9 +1,18 @@
 import { getApiErrorMessage } from '../../services/api-error';
-import React, { Fragment, useCallback, useEffect, useState } from 'react';
+import React, {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import './FormSelect.scss';
 import '../Info/PokemonDetailLayout.scss';
 import APIService from '../../services/api.service';
-import type { PokemonBundleVariety, PokemonGoFormCatalogEntry } from '../../core/models/API/pokemon-bundle.model';
+import type { PokemonBundle, PokemonGoFormCatalogEntry } from '../../core/models/API/pokemon-bundle.model';
 import Tools from './Tools';
 
 import {
@@ -17,27 +26,26 @@ import {
 import TypeInfo from '../Sprites/Type/Type';
 import { FormControlLabel, Radio, Skeleton } from '@mui/material';
 import { useDispatch } from 'react-redux';
-import { IPokemonName, IPokemonSpecie, PokemonSpecie } from '../../core/models/pokemon.model';
+import { PokemonSpecie } from '../../core/models/pokemon.model';
 import {
   Form,
   IPokemonFormModify,
   PokemonFormModify,
   PokemonFormModifyModel,
   PokemonFormDetail,
-  PokemonForm,
   IPokemonFormDetail,
   PokemonSprite,
 } from '../../core/models/API/form.model';
-import { IPokemonDetailInfo, PokemonDetail, PokemonDetailInfo } from '../../core/models/API/info.model';
+import { PokemonDetail } from '../../core/models/API/info.model';
 import { IFormSelectComponent } from '../models/component.model';
 import { PokemonType, TypeRaid } from '../../enums/type.enum';
 import { SearchingActions } from '../../store/actions';
-import { combineClasses, getValueOrDefault, isEqual, isInclude, isNotEmpty, toNumber } from '../../utils/extension';
-import LoadGroup from '../Sprites/Loading/LoadingGroup';
+import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extension';
 import { ItemName } from '../../pages/News/enums/item-type.enum';
 import useSearch from '../../composables/useSearch';
 import usePokemon from '../../composables/usePokemon';
-import ButtonGroupForm from '../Commons/Buttons/ButtonGroupForm';
+import ButtonGroupForm, { FormOptionSkeletonRow } from '../Commons/Buttons/ButtonGroupForm';
+import { IButtonGroupFormComponent } from '../Commons/models/component.model';
 import { useSnackbar } from '../../contexts/snackbar.context';
 import {
   isImagePreloaded,
@@ -48,6 +56,86 @@ import {
 import { deduplicatePokemonFormSelections, pokemonGoFormIdentityKey } from '../../utils/pokemon-form-identity';
 import { isCanonicalSpeciesDefaultForm } from '../../utils/pokemon-detail-form';
 import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon-detail-profile-images';
+
+interface PokemonSelectorDetailsProps {
+  previous?: ReactNode;
+  next?: ReactNode;
+  profile?: ReactNode;
+  types?: ReactNode;
+  typeSkeletonCount?: number;
+  name?: ReactNode;
+  profileModifier?: string;
+  isProfileLoading?: boolean;
+  profileSkeletonTestId?: string;
+  forms?: Pick<IButtonGroupFormComponent, 'isLoaded' | 'forms' | 'id' | 'defaultId' | 'changeForm'>;
+}
+
+export const PokemonSelectorDetails = ({
+  previous,
+  next,
+  profile,
+  types,
+  typeSkeletonCount = 2,
+  name,
+  profileModifier = '',
+  isProfileLoading = true,
+  profileSkeletonTestId = 'tool-pokemon-profile-skeleton',
+  forms,
+}: PokemonSelectorDetailsProps) => (
+  <div className="tw-mx-auto tw-w-form tw-max-w-full">
+    <div className="tw-flex tw-items-start tw-justify-center">
+      <div className="tw-h-16 tw-w-16 tw-min-w-0">{previous}</div>
+      <span
+        aria-busy={isProfileLoading}
+        className={combineClasses(
+          'tw-inline-flex tw-h-pokemon-profile tw-w-pokemon-profile tw-shrink-0 tw-items-center tw-justify-center pokemon-profile-aura',
+          profileModifier ? `pokemon-profile-aura--${profileModifier}` : ''
+        )}
+        data-profile-modifier={profileModifier}
+      >
+        {profile ?? (
+          <Skeleton
+            variant="rounded"
+            animation="wave"
+            className="!tw-h-form-preview !tw-w-form-preview"
+            data-skeleton-surface="pokemon-image"
+            data-testid={profileSkeletonTestId}
+          />
+        )}
+      </span>
+      <div className="tw-h-16 tw-w-16 tw-min-w-0">{next}</div>
+    </div>
+    <div className="tw-mt-2 tw-h-16">
+      {types ?? (
+        <div className="tw-mt-2" aria-hidden="true" data-testid="tool-pokemon-types-skeleton">
+          <div className="type-list tw-inline-flex tw-flex-wrap tw-items-center">
+            {Array.from({ length: typeSkeletonCount }, (_, index) => (
+              <div key={index}>
+                <Skeleton variant="circular" animation="wave" className="!tw-h-9 !tw-w-9" />
+                <span className="caption">
+                  <Skeleton variant="text" animation="wave" className="tw-mx-auto !tw-w-9" />
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+    <h4>
+      <b>{name ?? <Skeleton variant="text" animation="wave" className="tw-mx-auto !tw-w-40" />}</b>
+    </h4>
+    <ButtonGroupForm
+      className="tw-my-1 tw-w-full"
+      height={180}
+      isLoaded={forms?.isLoaded ?? false}
+      forms={forms?.forms ?? []}
+      id={forms?.id}
+      defaultId={forms?.defaultId}
+      changeForm={(form) => forms?.changeForm(form)}
+      loading={<FormOptionSkeletonRow />}
+    />
+  </div>
+);
 
 const pokemonGoAssetSprites = (asset: PokemonGoFormCatalogEntry['asset']) => {
   const sprites = new PokemonSprite();
@@ -63,55 +151,58 @@ const pokemonGoAssetSprites = (asset: PokemonGoFormCatalogEntry['asset']) => {
   return sprites;
 };
 
-interface OptionsPokemon {
-  prev: IPokemonName | undefined;
-  current: IPokemonName | undefined;
-  next: IPokemonName | undefined;
-}
+// Reuse the selector data across Tools routes without retaining battle or evolution data.
+type ToolPokemonBundle = Pick<PokemonBundle, 'species'> & {
+  varietyForms: PokemonBundle['varieties'][number]['forms'][];
+  pokemonGoForms?: PokemonGoFormCatalogEntry[];
+};
+
+const recentToolPokemonBundles = new Map<number, ToolPokemonBundle>();
+const TOOL_POKEMON_CACHE_SIZE = 24;
+
+const cacheToolPokemonBundle = (id: number, bundle: PokemonBundle) => {
+  const selectorBundle = {
+    species: bundle.species,
+    varietyForms: bundle.varieties.map(({ forms }) => forms),
+    pokemonGoForms: bundle.pokemonGo?.forms,
+  };
+  recentToolPokemonBundles.set(id, selectorBundle);
+  if (recentToolPokemonBundles.size > TOOL_POKEMON_CACHE_SIZE) {
+    const oldestId = recentToolPokemonBundles.keys().next().value;
+    if (oldestId !== undefined) {
+      recentToolPokemonBundles.delete(oldestId);
+    }
+  }
+  return selectorBundle;
+};
+
+const toolFormIdentity = (selection: Partial<IPokemonFormModify>) =>
+  pokemonGoFormIdentityKey({
+    num: selection.defaultId ?? 0,
+    form: selection.pokemonGoForm || selection.form?.formName || selection.form?.name,
+    pokemonType: selection.form?.pokemonType,
+  });
 
 const FormSelect = (props: IFormSelectComponent) => {
   const dispatch = useDispatch();
-  const { searchingToolData, searchingToolCurrentData, searchingToolObjectData } = useSearch();
+  const { searchingToolCurrentData, searchingToolObjectData } = useSearch();
+  const savedSelection = props.isObjective ? searchingToolObjectData : searchingToolCurrentData;
+  const requestedPokemonId = toNumber(props.id);
   const { generatePokemonGoForms, getPokemonDetails, getPokemonNavigation, findPokemonById, retrieveMoves } =
     usePokemon();
-
-  const [pokeData, setPokeData] = useState<IPokemonDetailInfo[]>([]);
-  const [formList, setFormList] = useState<IPokemonFormModify[][]>([]);
 
   const [typePoke, setTypePoke] = useState(props.isRaid ? TypeRaid.Boss : TypeRaid.Pokemon);
   const [isRaid, setIsRaid] = useState(props.isRaid);
   const [tier, setTier] = useState(toNumber(props.tier, 1));
 
-  const [data, setData] = useState<IPokemonSpecie>();
-  const [dataStorePokemon, setDataStorePokemon] = useState<OptionsPokemon>();
-
-  const [currentForm, setCurrentForm] = useState<IPokemonFormModify>();
-  const [profileBundle, setProfileBundle] = useState<{
-    id: number;
-    canonicalForms: PokemonForm[];
-    pokemonGoForms: PokemonGoFormCatalogEntry[];
-  }>();
-  const isBattleModifierForm = isSpecialFormType(currentForm?.form.pokemonType);
-
   const { showSnackbar } = useSnackbar();
 
-  const fetchMap = useCallback(
-    (specie: IPokemonSpecie, varieties: PokemonBundleVariety[], pokemonGoForms: PokemonGoFormCatalogEntry[] = []) => {
-      setFormList([]);
-      setPokeData([]);
-      setProfileBundle({
-        id: specie.id,
-        canonicalForms: varieties.flatMap(({ forms }) => forms),
-        pokemonGoForms,
-      });
-      const dataPokeList: IPokemonDetailInfo[] = [];
-      const dataFormList: IPokemonFormDetail[][] = [];
-      varieties.forEach(({ pokemon: pokeInfo, forms }) => {
-        const pokeForm = forms.map((form) => PokemonFormDetail.setDetails(form));
-        const pokeDetail = PokemonDetailInfo.setDetails(pokeInfo);
-        dataPokeList.push(pokeDetail);
-        dataFormList.push(pokeForm);
-      });
+  const mapBundle = useCallback(
+    ({ species, varietyForms, pokemonGoForms = [] }: ToolPokemonBundle) => {
+      const specie = PokemonSpecie.create(species);
+      const dataFormList: IPokemonFormDetail[][] = varietyForms.map((forms) =>
+        forms.map((form) => PokemonFormDetail.setDetails(form))
+      );
 
       const pokemon = findPokemonById(specie.id);
       const isShadow = Boolean(
@@ -191,36 +282,27 @@ const FormSelect = (props: IFormSelectComponent) => {
         )
         .filter(isNotEmpty);
 
-      setPokeData(dataPokeList);
-      setFormList(selectableFormList);
+      const flatForms = selectableFormList.flat();
+      const savedForm = savedSelection?.form;
+      const savedIdentity = savedForm?.defaultId === specie.id ? toolFormIdentity(savedForm) : undefined;
+      const currentForm =
+        (savedIdentity && flatForms.find((item) => toolFormIdentity(item) === savedIdentity)) ||
+        flatForms.find((item) => item.form.isDefault && item.form.id === specie.id) ||
+        flatForms.find((item) => item.form.id === specie.id) ||
+        flatForms.find((item) => item.form.isDefault);
 
-      const flatForms = selectableFormList.flatMap((value) => value);
-      const defaultForm = flatForms.filter((item) => item.form.isDefault);
-      let currentForm = defaultForm.find((item) => item.form.id === specie.id);
-      if (searchingToolData) {
-        const targetFormName = props.isObjective
-          ? searchingToolObjectData?.form?.form?.formName
-          : searchingToolCurrentData?.form?.form?.formName;
-        const defaultFormSearch = flatForms.find((item) => isEqual(item.form.formName, targetFormName));
-        currentForm = defaultFormSearch ?? defaultForm.find((item) => item.form.id === specie.id);
-      }
-      if (!currentForm) {
-        currentForm = flatForms.find((item) => item.form.id === specie.id);
-      }
-      if (!currentForm && isNotEmpty(defaultForm)) {
-        currentForm = defaultForm.at(0);
-      }
-      if (currentForm) {
-        setCurrentForm(currentForm);
-      }
-      if (props.setForm) {
-        props.setForm(currentForm);
-      }
-
-      setData(specie);
+      return {
+        formList: selectableFormList,
+        currentForm,
+        profileBundle: {
+          id: specie.id,
+          canonicalForms: varietyForms.flat(),
+          pokemonGoForms,
+        },
+      };
     },
     [
-      searchingToolData,
+      savedSelection?.form,
       props.excludedPokemonTypes,
       props.includePokemonGoBattleModifiers,
       props.pokemonFilter,
@@ -228,84 +310,101 @@ const FormSelect = (props: IFormSelectComponent) => {
     ]
   );
 
-  const queryPokemon = useCallback(
-    (id: number, signal: AbortSignal) => {
-      APIService.getPokemonBundle(id, { signal })
-        .then((res) => {
-          if (!signal.aborted && res.data.data) {
-            const result = PokemonSpecie.create(res.data.data.species);
-            fetchMap(result, res.data.data.varieties, res.data.data.pokemonGo?.forms);
-          }
-        })
-        .catch((error: unknown) => {
-          if (!signal.aborted && !APIService.isCancel(error)) {
-            showSnackbar(getApiErrorMessage(error, 'Unable to load this Pokémon.'), 'error');
-          }
-        });
-    },
-    [fetchMap, showSnackbar]
+  const [selector, setSelector] = useState(() => {
+    const cached = recentToolPokemonBundles.get(requestedPokemonId);
+    return cached ? mapBundle(cached) : undefined;
+  });
+  const dataStorePokemon = useMemo(
+    () => getPokemonNavigation(requestedPokemonId),
+    [getPokemonNavigation, requestedPokemonId]
   );
+  const selected = selector?.profileBundle.id === requestedPokemonId ? selector : undefined;
+  const { currentForm, profileBundle } = selected ?? {};
+  const currentTypeCount = currentForm?.form.types?.length;
+  const previousTypeCount = useRef<number>();
+
+  useLayoutEffect(() => {
+    if (currentTypeCount) {
+      previousTypeCount.current = currentTypeCount;
+    }
+  }, [currentTypeCount]);
+
+  const isBattleModifierForm = isSpecialFormType(currentForm?.form.pokemonType);
+  const pokemonDetails = useMemo(() => {
+    if (!currentForm) {
+      return undefined;
+    }
+    const formName = getValueOrDefault(
+      String,
+      currentForm.form.name,
+      currentForm.form.formName,
+      currentForm.defaultName
+    );
+    const details = getPokemonDetails(
+      requestedPokemonId,
+      formName,
+      currentForm.form.pokemonType,
+      isCanonicalSpeciesDefaultForm(currentForm, requestedPokemonId)
+    );
+    details.pokemonType = currentForm.form.pokemonType ?? PokemonType.Normal;
+    return PokemonDetail.setData(details);
+  }, [currentForm, getPokemonDetails, requestedPokemonId]);
 
   useEffect(() => {
-    if (props.setName) {
-      props.setName(
-        currentForm ? splitAndCapitalize(currentForm.form.name, '-', ' ') : getValueOrDefault(String, props.name)
-      );
+    if (requestedPokemonId <= 0 || selected) {
+      return;
     }
+    const cached = recentToolPokemonBundles.get(requestedPokemonId);
+    if (cached) {
+      setSelector(mapBundle(cached));
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    APIService.getPokemonBundle(requestedPokemonId, { signal })
+      .then(({ data }) => {
+        if (!signal.aborted && data.data) {
+          setSelector(mapBundle(cacheToolPokemonBundle(requestedPokemonId, data.data)));
+        }
+      })
+      .catch((error: unknown) => {
+        if (!signal.aborted && !APIService.isCancel(error)) {
+          showSnackbar(getApiErrorMessage(error, 'Unable to load this Pokémon.'), 'error');
+        }
+      });
+    return () => controller.abort();
+  }, [requestedPokemonId, selected, mapBundle, showSnackbar]);
+
+  useEffect(() => {
+    props.setName?.(
+      currentForm ? splitAndCapitalize(currentForm.form.name, '-', ' ') : getValueOrDefault(String, props.name)
+    );
   }, [props.setName, props.name, currentForm]);
 
   useEffect(() => {
-    const id = toNumber(props.id);
-    if (id > 0 && toNumber(data?.id) !== id) {
-      clearData();
-      const controller = new AbortController();
-      queryPokemon(id, controller.signal);
-      return () => controller.abort();
-    }
-  }, [props.id, data?.id, queryPokemon]);
+    props.setForm?.(currentForm);
+  }, [currentForm, props.setForm]);
 
   useEffect(() => {
-    const id = toNumber(props.id);
+    if (!currentForm || !pokemonDetails) {
+      return;
+    }
     if (
-      currentForm &&
-      toNumber(data?.id) > 0 &&
-      id > 0 &&
-      (searchingToolObjectData?.pokemon?.id !== id ||
-        !isEqual(searchingToolObjectData?.form?.form?.formName, currentForm.form.formName))
+      savedSelection?.pokemon?.id === requestedPokemonId &&
+      savedSelection.form &&
+      toolFormIdentity(savedSelection.form) === toolFormIdentity(currentForm)
     ) {
-      const formName = getValueOrDefault(
-        String,
-        currentForm.form.name,
-        currentForm.form.formName,
-        currentForm.defaultName
-      );
-      const details = getPokemonDetails(
-        id,
-        formName,
-        currentForm.form.pokemonType,
-        isCanonicalSpeciesDefaultForm(currentForm, id)
-      );
-      details.pokemonType = currentForm.form.pokemonType ?? PokemonType.Normal;
-      const pokemonDetails = PokemonDetail.setData(details);
-      if (props.isObjective) {
-        dispatch(SearchingActions.SetToolObjectPokemonDetails.create(pokemonDetails));
-        dispatch(SearchingActions.SetToolObjectPokemonForm.create(currentForm));
-      } else {
-        dispatch(SearchingActions.SetToolPokemonDetails.create(pokemonDetails));
-        dispatch(SearchingActions.SetToolPokemonForm.create(currentForm));
-      }
+      return;
     }
-  }, [currentForm, props.isObjective, dispatch, getPokemonDetails]);
-
-  useEffect(() => {
-    const id = toNumber(props.id);
-    if (id > 0) {
-      const navigation = getPokemonNavigation(id);
-      if (navigation.current) {
-        setDataStorePokemon(navigation);
-      }
+    if (props.isObjective) {
+      dispatch(SearchingActions.SetToolObjectPokemonDetails.create(pokemonDetails));
+      dispatch(SearchingActions.SetToolObjectPokemonForm.create(currentForm));
+    } else {
+      dispatch(SearchingActions.SetToolPokemonDetails.create(pokemonDetails));
+      dispatch(SearchingActions.SetToolPokemonForm.create(currentForm));
     }
-  }, [getPokemonNavigation, props.id]);
+  }, [currentForm, requestedPokemonId, props.isObjective, dispatch, pokemonDetails]);
 
   useEffect(() => {
     [dataStorePokemon?.prev?.id, dataStorePokemon?.next?.id].forEach((id) => {
@@ -315,31 +414,12 @@ const FormSelect = (props: IFormSelectComponent) => {
     });
   }, [dataStorePokemon?.next?.id, dataStorePokemon?.prev?.id]);
 
-  const clearData = () => {
-    setCurrentForm(undefined);
-    setFormList([]);
-    setPokeData([]);
-    if (props.onClearStats) {
-      props.onClearStats();
-    }
-    if (props.setForm) {
-      props.setForm(undefined);
-    }
-  };
-
   const changeForm = (value: IPokemonFormModify) => {
-    if (value.form.id === currentForm?.form.id) {
+    if (!selected || value.form.id === currentForm?.form.id) {
       return;
     }
-    setCurrentForm(value);
-    dispatch(
-      props.isObjective
-        ? SearchingActions.SetToolObjectPokemonForm.create(value)
-        : SearchingActions.SetToolPokemonForm.create(value)
-    );
+    setSelector({ ...selected, currentForm: value });
     props.onClearStats?.();
-    props.setName?.(splitAndCapitalize(value.form.name, '-', ' '));
-    props.setForm?.(value);
   };
 
   const onSetTier = (tier: number) => {
@@ -373,7 +453,6 @@ const FormSelect = (props: IFormSelectComponent) => {
     props.onClearStats?.(true);
   }, [isBattleModifierForm, isRaid, props.setRaid, props.onClearStats]);
 
-  const requestedPokemonId = toNumber(props.id);
   const requestedOfficialImage = requestedPokemonId ? APIService.getPokeOfficialArtwork(requestedPokemonId) : undefined;
   const currentPokemonId = dataStorePokemon?.current?.id;
   const isSelectedNavigationCurrent = Boolean(requestedPokemonId > 0 && currentPokemonId === requestedPokemonId);
@@ -406,8 +485,14 @@ const FormSelect = (props: IFormSelectComponent) => {
     [selectedPreferredImage, cacheableSelectedOfficialImage, selectedProfile?.hybridImage],
     true
   );
+  const savedForm = savedSelection?.form;
+  const canUseNavigationArtwork =
+    savedForm?.defaultId !== requestedPokemonId ||
+    (isCanonicalSpeciesDefaultForm(savedForm, requestedPokemonId) && !isSpecialFormType(savedForm.form?.pokemonType));
   const cachedNavigationImage =
-    !isSelectedProfileReady && isImagePreloaded(requestedOfficialImage) ? requestedOfficialImage : undefined;
+    !isSelectedProfileReady && canUseNavigationArtwork && isImagePreloaded(requestedOfficialImage)
+      ? requestedOfficialImage
+      : undefined;
   const displayedSelectedImage = cachedNavigationImage ?? selectedImage;
   const showSelectedImageSkeleton = cachedNavigationImage
     ? false
@@ -421,93 +506,82 @@ const FormSelect = (props: IFormSelectComponent) => {
 
   return (
     <Fragment>
-      <div className="tw-inline-block tw-w-16 tw-h-16">
-        {dataStorePokemon?.prev && (
-          <div className="tw-cursor-pointer" onClick={() => props.onSetPrev?.()}>
-            <div>
-              <img
-                height={64}
-                alt="Image Pokemon"
-                src={APIService.getPokeOfficialArtwork(dataStorePokemon.prev.id)}
-                onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.prev?.id);
-                }}
-              />
+      <PokemonSelectorDetails
+        previous={
+          dataStorePokemon?.prev && (
+            <div className="tw-cursor-pointer" onClick={() => props.onSetPrev?.()}>
+              <div>
+                <img
+                  height={64}
+                  alt="Image Pokemon"
+                  src={APIService.getPokeOfficialArtwork(dataStorePokemon.prev.id)}
+                  onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.prev?.id);
+                  }}
+                />
+              </div>
+              <span>
+                <b>
+                  <span className="text-navigator">{'<'}</span> <span>#{dataStorePokemon.prev.id}</span>
+                </b>
+              </span>
             </div>
-            <span>
-              <b>
-                <span className="text-navigator">{'<'}</span> <span>#{dataStorePokemon.prev.id}</span>
-              </b>
-            </span>
-          </div>
-        )}
-      </div>
-      <span
-        aria-busy={showSelectedImageSkeleton}
-        className={combineClasses(
-          'tw-inline-flex tw-h-[216px] tw-w-[216px] tw-shrink-0 tw-align-middle tw-items-center tw-justify-center pokemon-profile-aura',
-          profileModifier ? `pokemon-profile-aura--${profileModifier}` : ''
-        )}
-        data-profile-modifier={profileModifier}
-      >
-        {showSelectedImageSkeleton ? (
-          <Skeleton
-            variant="rounded"
-            animation="wave"
-            className="!tw-h-form-preview !tw-w-form-preview"
-            data-skeleton-surface="pokemon-image"
-            data-testid="selected-pokemon-image-skeleton"
-          />
-        ) : (
-          <img
-            className="tw-h-form-preview tw-w-form-preview tw-object-contain tw-p-2"
-            alt="Image Pokemon"
-            src={displayedSelectedImage}
-          />
-        )}
-      </span>
-      <div className="tw-inline-block tw-w-16 tw-h-16">
-        {dataStorePokemon?.next && (
-          <div className="tw-cursor-pointer" onClick={() => props.onSetNext?.()}>
-            <div>
-              <img
-                height={64}
-                alt="Image Pokemon"
-                src={APIService.getPokeOfficialArtwork(dataStorePokemon.next.id)}
-                onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.next?.id);
-                }}
-              />
+          )
+        }
+        next={
+          dataStorePokemon?.next && (
+            <div className="tw-cursor-pointer" onClick={() => props.onSetNext?.()}>
+              <div>
+                <img
+                  height={64}
+                  alt="Image Pokemon"
+                  src={APIService.getPokeOfficialArtwork(dataStorePokemon.next.id)}
+                  onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.next?.id);
+                  }}
+                />
+              </div>
+              <span>
+                <b>
+                  <span>#{dataStorePokemon.next.id}</span> <span className="text-navigator">{'>'}</span>
+                </b>
+              </span>
             </div>
-            <span>
-              <b>
-                <span>#{dataStorePokemon.next.id}</span> <span className="text-navigator">{'>'}</span>
-              </b>
-            </span>
-          </div>
-        )}
-      </div>
-      <div className="tw-mt-2 tw-h-16">{currentForm?.defaultId && <TypeInfo arr={currentForm.form.types} />}</div>
-      <h4>
-        <b>
-          {dataStorePokemon?.current?.id && <>{`#${dataStorePokemon.current.id} `}</>}
-          {currentForm ? splitAndCapitalize(convertSexName(currentForm.form.name), '-', ' ') : props.name}
-        </b>
-      </h4>
-      <ButtonGroupForm
-        className="tw-mx-auto tw-my-1"
-        width={350}
-        height={180}
-        isLoaded={toNumber(currentForm?.defaultId) > 0 && isNotEmpty(pokeData) && isNotEmpty(formList)}
-        forms={formList}
-        id={currentForm?.form.id}
-        defaultId={currentForm?.defaultId}
-        changeForm={changeForm}
-        loading={<LoadGroup isShow isVertical isHideAttr size={40} />}
+          )
+        }
+        profile={
+          showSelectedImageSkeleton ? undefined : (
+            <img
+              className="tw-h-form-preview tw-w-form-preview tw-object-contain tw-p-2"
+              alt="Image Pokemon"
+              src={displayedSelectedImage}
+            />
+          )
+        }
+        profileModifier={profileModifier}
+        isProfileLoading={showSelectedImageSkeleton}
+        profileSkeletonTestId="selected-pokemon-image-skeleton"
+        types={currentForm?.defaultId ? <TypeInfo arr={currentForm.form.types} /> : undefined}
+        typeSkeletonCount={previousTypeCount.current}
+        name={
+          currentForm || props.name || dataStorePokemon?.current?.id ? (
+            <>
+              {dataStorePokemon?.current?.id && <>{`#${dataStorePokemon.current.id} `}</>}
+              {currentForm ? splitAndCapitalize(convertSexName(currentForm.form.name), '-', ' ') : props.name}
+            </>
+          ) : undefined
+        }
+        forms={{
+          isLoaded: Boolean(currentForm && isNotEmpty(selected?.formList)),
+          forms: selected?.formList ?? [],
+          id: currentForm?.form.id,
+          defaultId: currentForm?.defaultId,
+          changeForm,
+        }}
       />
       {!props.isHide && (
         <div className="tw-flex tw-justify-center tw-text-center">
@@ -556,11 +630,11 @@ const FormSelect = (props: IFormSelectComponent) => {
         isRaid={isRaid}
         tier={tier}
         setTier={onSetTier}
-        id={dataStorePokemon?.current?.id}
-        dataPoke={pokeData}
+        form={currentForm}
+        pokemon={pokemonDetails}
+        isLoading={!selected}
         onSetStats={props.onHandleSetStats}
         onClearStats={props.onClearStats}
-        isObjective={props.isObjective}
       />
     </Fragment>
   );

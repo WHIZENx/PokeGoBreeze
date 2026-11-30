@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import { getApiErrorMessage } from '../../services/api-error';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -1207,7 +1208,11 @@ const GameMasterUpdates = () => {
                 <ButtonMui
                   variant={section ? 'outlined' : 'contained'}
                   startIcon={<SystemUpdateAltIcon />}
-                  label={`All updates (${response.summary.total.toLocaleString()})`}
+                  label={
+                    <span>
+                      All updates <LabelBadge>{response.summary.total.toLocaleString()}</LabelBadge>
+                    </span>
+                  }
                   onClick={() => setSection('')}
                 />
                 {response.summary.sections.map((item) => (
@@ -1215,7 +1220,11 @@ const GameMasterUpdates = () => {
                     key={item.key}
                     variant={section === item.key ? 'contained' : 'outlined'}
                     startIcon={sectionConfig[item.key].icon}
-                    label={`${item.label} (${item.total.toLocaleString()})`}
+                    label={
+                      <span>
+                        {item.label} <LabelBadge>{item.total.toLocaleString()}</LabelBadge>
+                      </span>
+                    }
                     onClick={() => setSection(item.key)}
                   />
                 ))}

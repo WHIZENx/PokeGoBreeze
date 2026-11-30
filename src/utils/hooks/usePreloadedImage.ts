@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 const loadedImageUrls = new Set<string>();
 const loadingImageUrls = new Map<string, Promise<boolean>>();
+const orderedFallbacks = new Map<string, string>();
+const MAX_ORDERED_FALLBACKS = 128;
 
 const normalizeImageUrl = (url: string) => {
   if (typeof window === 'undefined') {
@@ -51,6 +53,19 @@ const uniqueUrls = (candidates: Array<string | null | undefined>) => [
   ...new Set(candidates.filter((candidate): candidate is string => Boolean(candidate))),
 ];
 
+const getCachedOrderedImage = (candidateUrls: string[], candidateKey: string) =>
+  isImagePreloaded(candidateUrls[0]) ? candidateUrls[0] : orderedFallbacks.get(candidateKey);
+
+const rememberOrderedFallback = (candidateKey: string, url: string) => {
+  orderedFallbacks.set(candidateKey, url);
+  if (orderedFallbacks.size > MAX_ORDERED_FALLBACKS) {
+    const oldestKey = orderedFallbacks.keys().next().value;
+    if (oldestKey !== undefined) {
+      orderedFallbacks.delete(oldestKey);
+    }
+  }
+};
+
 export const preloadFirstAvailableImage = async (candidates: Array<string | null | undefined>) => {
   for (const url of uniqueUrls(candidates)) {
     if (await loadImageOnce(url)) {
@@ -73,9 +88,7 @@ export const usePreloadedImage = (
   const cacheCandidateUrls = useMemo(() => JSON.parse(cacheCandidateKey) as string[], [cacheCandidateKey]);
   const urls = useMemo(() => uniqueUrls([...candidateUrls, fallback]), [candidateUrls, fallback]);
   const cachedCandidate = enforceCandidateOrder
-    ? candidateUrls[0] && isImagePreloaded(candidateUrls[0])
-      ? candidateUrls[0]
-      : undefined
+    ? getCachedOrderedImage(candidateUrls, candidateKey)
     : cacheCandidateUrls.find(isImagePreloaded);
   const [imageState, setImageState] = useState({
     imageKey,
@@ -87,9 +100,7 @@ export const usePreloadedImage = (
     let active = true;
     let candidateIndex = 0;
     const cachedUrl = enforceCandidateOrder
-      ? candidateUrls[0] && isImagePreloaded(candidateUrls[0])
-        ? candidateUrls[0]
-        : undefined
+      ? getCachedOrderedImage(candidateUrls, candidateKey)
       : cacheCandidateUrls.find(isImagePreloaded);
     setImageState((current) => ({
       imageKey,
@@ -114,6 +125,9 @@ export const usePreloadedImage = (
 
       if (await loadImageOnce(url)) {
         if (active) {
+          if (enforceCandidateOrder && url !== candidateUrls[0] && candidateUrls.includes(url) && url !== fallback) {
+            rememberOrderedFallback(candidateKey, url);
+          }
           setImageState({ imageKey, displayedUrl: url, isLoading: false });
         }
         return;
@@ -127,19 +141,13 @@ export const usePreloadedImage = (
     return () => {
       active = false;
     };
-  }, [cacheCandidateUrls, candidateUrls, enforceCandidateOrder, fallback, imageKey, urls]);
-
-  const currentCachedCandidate = enforceCandidateOrder
-    ? candidateUrls[0] && isImagePreloaded(candidateUrls[0])
-      ? candidateUrls[0]
-      : undefined
-    : cacheCandidateUrls.find(isImagePreloaded);
+  }, [cacheCandidateUrls, candidateKey, candidateUrls, enforceCandidateOrder, fallback, imageKey, urls]);
   const candidateChanged = imageState.imageKey !== imageKey;
 
   return {
     displayedUrl: candidateChanged
-      ? (currentCachedCandidate ?? (candidateUrls.length === 0 ? fallback : imageState.displayedUrl))
+      ? (cachedCandidate ?? (candidateUrls.length === 0 ? fallback : imageState.displayedUrl))
       : imageState.displayedUrl,
-    isLoading: candidateChanged ? candidateUrls.length > 0 && !currentCachedCandidate : imageState.isLoading,
+    isLoading: candidateChanged ? candidateUrls.length > 0 && !cachedCandidate : imageState.isLoading,
   };
 };

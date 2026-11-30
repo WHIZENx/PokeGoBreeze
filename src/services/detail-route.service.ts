@@ -1,12 +1,14 @@
 import { matchPath } from 'react-router-dom';
 import APIService from './api.service';
 import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
+import type { PokedexApiResponse } from '../core/models/API/pokedex.model';
 import type { PvpPokemonApiResponse } from '../core/models/API/pvp-pokemon.model';
 import type { ICombat } from '../core/models/combat.model';
 import type { IPokemonTopMove } from '../utils/models/pokemon-top-move.model';
 import type { IPokemonData } from '../core/models/pokemon.model';
 import { toNumber } from '../utils/extension';
 import { Params } from '../utils/constants';
+import { defaultPokedexQuery } from '../utils/pokedex-query';
 import {
   defaultDamageConst,
   defaultDamageMultiply,
@@ -44,6 +46,7 @@ export const resolvePokemonRouteId = (key: string, pokemon: IPokemonData[]) => {
 };
 
 export type RouteDetails = {
+  pokedex?: PreparedDetail<PokedexApiResponse>;
   pokemon?: PreparedDetail<PokemonBundle>;
   move?: PreparedDetail<MoveApiResponse>;
   pvp?: PreparedDetail<PvpPokemonApiResponse>;
@@ -78,6 +81,10 @@ export async function prepareRouteDetails(
   }
   if (previousPath === location.pathname) {
     return {};
+  }
+  if (location.pathname === '/') {
+    const url = APIService.getPokedex(defaultPokedexQuery);
+    return { pokedex: await prepareDetail(url, APIService.fetchPokedexPage(url, signal)) };
   }
   const pokemon = matchPath('/pokemon/:id', location.pathname);
   if (pokemon?.params.id) {

@@ -1,5 +1,5 @@
-import { Badge } from '@mui/material';
-import { useEffect, useMemo, useRef } from 'react';
+import { Badge, Skeleton } from '@mui/material';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { PokemonType } from '../../../enums/type.enum';
 import APIService from '../../../services/api.service';
 import useAssets from '../../../composables/useAssets';
@@ -104,12 +104,69 @@ const EvolutionPokemonDisplay = ({
       {imageContent}
     </PokemonIconType>
   );
+  return (
+    <EvolutionPokemonFrame
+      id={id}
+      name={name}
+      image={image}
+      stage={stage}
+      formLabel={formLabel}
+      pokemonType={pokemonType}
+    />
+  );
+};
+
+interface EvolutionPokemonFrameProps {
+  id?: number;
+  name: string;
+  image?: ReactNode;
+  stage?: number;
+  formLabel?: string;
+  pokemonType?: PokemonType;
+}
+
+export const EvolutionPokemonFrame = ({
+  id,
+  name,
+  image,
+  stage,
+  formLabel,
+  pokemonType,
+}: EvolutionPokemonFrameProps) => {
+  const isLoading = !image;
+  const skeletonLabel = (label: ReactNode) => (
+    <span className="tw-relative">
+      <span className="tw-invisible">{label}</span>
+      <Skeleton
+        component="span"
+        variant="rounded"
+        data-skeleton-surface="page"
+        className="!tw-absolute !tw-inset-x-0 !tw-top-1/2 !tw-h-3 -tw-translate-y-1/2"
+        animation="wave"
+      />
+    </span>
+  );
+  const portrait = image ?? (
+    <Skeleton variant="rounded" animation="wave" data-skeleton-surface="page" className="!tw-h-24 !tw-w-24" />
+  );
   const stageImage = stage ? (
-    <Badge color="primary" overlap="circular" badgeContent={stage} className="tw-w-24">
-      {image}
+    <Badge
+      color="primary"
+      overlap="circular"
+      badgeContent={
+        isLoading ? (
+          <Skeleton variant="circular" animation="wave" data-skeleton-surface="page" className="!tw-h-5 !tw-w-5" />
+        ) : (
+          stage
+        )
+      }
+      className="tw-w-24"
+      slotProps={isLoading ? { badge: { className: '!tw-bg-transparent' } } : undefined}
+    >
+      {portrait}
     </Badge>
   ) : (
-    <span className="img-evo-container">{image}</span>
+    <span className="img-evo-container">{portrait}</span>
   );
 
   return (
@@ -118,10 +175,11 @@ const EvolutionPokemonDisplay = ({
         <Badge
           color={pokemonType === PokemonType.Purified ? 'info' : 'secondary'}
           overlap="circular"
-          badgeContent={formLabel}
+          badgeContent={isLoading ? skeletonLabel(formLabel) : formLabel}
           anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
           className="evolution-form-badge"
-          title={formLabel}
+          title={isLoading ? undefined : formLabel}
+          slotProps={isLoading ? { badge: { className: '!tw-bg-transparent' } } : undefined}
         >
           {stageImage}
         </Badge>
@@ -129,10 +187,10 @@ const EvolutionPokemonDisplay = ({
         stageImage
       )}
       <span className="tw-block">
-        <b className="tw-text-default">#{id}</b>
+        {isLoading ? skeletonLabel(<b>#{id ?? '000'}</b>) : <b className="tw-text-default">#{id}</b>}
       </span>
-      <span className="tw-block tw-whitespace-nowrap" data-testid="evolution-pokemon-name">
-        <b className="link-title">{name}</b>
+      <span className="tw-block tw-whitespace-nowrap" data-testid={isLoading ? undefined : 'evolution-pokemon-name'}>
+        {isLoading ? skeletonLabel(<b>{name}</b>) : <b className="link-title">{name}</b>}
       </span>
     </>
   );

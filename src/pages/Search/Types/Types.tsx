@@ -21,7 +21,6 @@ import { ItemName } from '../../News/enums/item-type.enum';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import IconType from '../../../components/Sprites/Icon/Type/Type';
 import { IStyleSheetData } from '../../models/page.model';
-import CircularProgressTable from '../../../components/Sprites/CircularProgress/CircularProgress';
 import CustomDataTable from '../../../components/Commons/Tables/CustomDataTable/CustomDataTable';
 import { useTitle } from '../../../utils/hooks/useTitle';
 import { TitleSEOProps } from '../../../utils/models/hook.model';
@@ -181,6 +180,8 @@ const columnMaxMove = createDataRows<TableColumnModify<ICombat>>(
   }
 );
 
+const TYPE_RESULTS_PER_PAGE = 25;
+
 type TypeResultKind = 'pokemon-single' | 'pokemon-dual' | 'fast' | 'charged' | 'max';
 
 interface TypeCounts {
@@ -236,7 +237,7 @@ const useTypeResult = <T,>(kind: TypeResultKind, type: string, released: boolean
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ field: 'name', order: 'asc' as 'asc' | 'desc' });
-  const [loading, setLoading] = useState(enabled);
+  const [loading, setLoading] = useState(true);
   const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
   const latestRequestRef = useRef(0);
 
@@ -261,7 +262,7 @@ const useTypeResult = <T,>(kind: TypeResultKind, type: string, released: boolean
         released,
         q: search.trim(),
         page,
-        limit: 50,
+        limit: TYPE_RESULTS_PER_PAGE,
         sort: sort.field,
         order: sort.order,
       }),
@@ -422,13 +423,14 @@ const SearchTypes = (props: IStyleSheetData) => {
               label: 'Single Type',
               children: (
                 <CustomDataTable
+                  persistTableHead
                   customColumns={columnPokemon}
                   data={singlePokemon.data}
                   pagination
                   paginationServer
                   paginationTotalRows={singlePokemon.total}
                   paginationResetDefaultPage={singlePokemon.resetPaginationToggle}
-                  paginationPerPage={50}
+                  paginationPerPage={TYPE_RESULTS_PER_PAGE}
                   paginationComponentOptions={{ noRowsPerPage: true }}
                   onChangePage={singlePokemon.setPage}
                   sortServer
@@ -436,8 +438,7 @@ const SearchTypes = (props: IStyleSheetData) => {
                   defaultSortFieldId={ColumnType.Name}
                   highlightOnHover
                   striped
-                  progressPending={singlePokemon.loading}
-                  progressComponent={<CircularProgressTable />}
+                  headerLoadingLabel={singlePokemon.loading ? 'Loading single-type Pokémon' : undefined}
                   isShowSearch
                   inputPlaceholder="Search Pokémon Name or ID"
                   onSearchTermChange={singlePokemon.setSearch}
@@ -449,13 +450,14 @@ const SearchTypes = (props: IStyleSheetData) => {
               label: 'Dual Type',
               children: (
                 <CustomDataTable
+                  persistTableHead
                   customColumns={columnPokemon}
                   data={dualPokemon.data}
                   pagination
                   paginationServer
                   paginationTotalRows={dualPokemon.total}
                   paginationResetDefaultPage={dualPokemon.resetPaginationToggle}
-                  paginationPerPage={50}
+                  paginationPerPage={TYPE_RESULTS_PER_PAGE}
                   paginationComponentOptions={{ noRowsPerPage: true }}
                   onChangePage={dualPokemon.setPage}
                   sortServer
@@ -463,8 +465,7 @@ const SearchTypes = (props: IStyleSheetData) => {
                   defaultSortFieldId={ColumnType.Name}
                   highlightOnHover
                   striped
-                  progressPending={dualPokemon.loading}
-                  progressComponent={<CircularProgressTable />}
+                  headerLoadingLabel={dualPokemon.loading ? 'Loading dual-type Pokémon' : undefined}
                   isShowSearch
                   inputPlaceholder="Search Pokémon Name or ID"
                   onSearchTermChange={dualPokemon.setSearch}
@@ -476,13 +477,14 @@ const SearchTypes = (props: IStyleSheetData) => {
               label: 'Fast Moves',
               children: (
                 <CustomDataTable
+                  persistTableHead
                   customColumns={columnMove}
                   data={fastMoves.data}
                   pagination
                   paginationServer
                   paginationTotalRows={fastMoves.total}
                   paginationResetDefaultPage={fastMoves.resetPaginationToggle}
-                  paginationPerPage={50}
+                  paginationPerPage={TYPE_RESULTS_PER_PAGE}
                   paginationComponentOptions={{ noRowsPerPage: true }}
                   onChangePage={fastMoves.setPage}
                   sortServer
@@ -490,8 +492,7 @@ const SearchTypes = (props: IStyleSheetData) => {
                   defaultSortFieldId={ColumnType.Name}
                   highlightOnHover
                   striped
-                  progressPending={fastMoves.loading}
-                  progressComponent={<CircularProgressTable />}
+                  headerLoadingLabel={fastMoves.loading ? 'Loading Fast Moves' : undefined}
                   isShowSearch
                   inputPlaceholder="Search Move Name or ID"
                   onSearchTermChange={fastMoves.setSearch}
@@ -503,13 +504,14 @@ const SearchTypes = (props: IStyleSheetData) => {
               label: 'Charged Moves',
               children: (
                 <CustomDataTable
+                  persistTableHead
                   customColumns={columnMove}
                   data={chargedMoves.data}
                   pagination
                   paginationServer
                   paginationTotalRows={chargedMoves.total}
                   paginationResetDefaultPage={chargedMoves.resetPaginationToggle}
-                  paginationPerPage={50}
+                  paginationPerPage={TYPE_RESULTS_PER_PAGE}
                   paginationComponentOptions={{ noRowsPerPage: true }}
                   onChangePage={chargedMoves.setPage}
                   sortServer
@@ -517,8 +519,7 @@ const SearchTypes = (props: IStyleSheetData) => {
                   defaultSortFieldId={ColumnType.Name}
                   highlightOnHover
                   striped
-                  progressPending={chargedMoves.loading}
-                  progressComponent={<CircularProgressTable />}
+                  headerLoadingLabel={chargedMoves.loading ? 'Loading Charged Moves' : undefined}
                   isShowSearch
                   inputPlaceholder="Search Move Name or ID"
                   onSearchTermChange={chargedMoves.setSearch}
@@ -530,13 +531,14 @@ const SearchTypes = (props: IStyleSheetData) => {
               label: 'Max Moves',
               children: (
                 <CustomDataTable
+                  persistTableHead
                   customColumns={columnMaxMove}
                   data={maxMoves.data}
                   pagination
                   paginationServer
                   paginationTotalRows={maxMoves.total}
                   paginationResetDefaultPage={maxMoves.resetPaginationToggle}
-                  paginationPerPage={50}
+                  paginationPerPage={TYPE_RESULTS_PER_PAGE}
                   paginationComponentOptions={{ noRowsPerPage: true }}
                   onChangePage={maxMoves.setPage}
                   sortServer
@@ -544,8 +546,7 @@ const SearchTypes = (props: IStyleSheetData) => {
                   defaultSortFieldId={ColumnType.Name}
                   highlightOnHover
                   striped
-                  progressPending={maxMoves.loading}
-                  progressComponent={<CircularProgressTable />}
+                  headerLoadingLabel={maxMoves.loading ? 'Loading Max Moves' : undefined}
                   isShowSearch
                   inputPlaceholder="Search Max Move Name or ID"
                   onSearchTermChange={maxMoves.setSearch}

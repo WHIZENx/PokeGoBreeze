@@ -65,20 +65,33 @@ const darkThemeVariables = variables.slice(variables.indexOf(':root[data-theme=#
 assert.match(evolution, /minHeight: areEvolutionAssetsReady \? evolutionMinHeight : undefined/);
 assert.match(evolution, /chain\.dataset\.testid === 'evolution-chain-skeleton'/);
 assert.match(evolution, /data-testid="evolution-chain-skeleton"/);
-assert.match(evolution, /const DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS = \[1, 1, 1\]/);
-assert.match(evolution, /const lastLoadedEvolutionStageCounts = useRef<number\[]>/);
+assert.match(evolution, /const DEFAULT_EVOLUTION_SKELETON_CHAIN = \[\[undefined\], \[undefined\], \[undefined\]\]/);
 assert.match(
   evolution,
-  /if \(areEvolutionAssetsReady && arrEvoList\.length\)[\s\S]*arrEvoList\.map\(\(stage\) => Math\.max\(1, stage\.length\)\)/
+  /useLayoutEffect\(\(\) => \{\s*if \(areEvolutionAssetsReady && arrEvoList\.length\) \{\s*evolutionSkeletonChainRef\.current = arrEvoList;/,
+  'Only a displayed chain can become the next loading layout.'
 );
-assert.match(evolution, /evo-chain tw-inline-flex tw-min-h-\[196px\] tw-items-start/);
-assert.match(evolution, /data-skeleton-stage-count=\{lastLoadedEvolutionStageCounts\.current\.length\}/);
-assert.match(evolution, /lastLoadedEvolutionStageCounts\.current\.map\(\(nodeCount, stageIndex\)/);
-assert.match(evolution, /data-testid="evolution-skeleton-stage"/);
-assert.match(evolution, /data-skeleton-node-count=\{nodeCount\}/);
-assert.match(evolution, /Array\.from\(\{ length: nodeCount \}/);
+assert.match(
+  evolution,
+  /const skeletonChain =\s*evolutionSkeletonChainRef\.current \?\?\s*\(hasEvolutionData && arrEvoList\.length \? arrEvoList : DEFAULT_EVOLUTION_SKELETON_CHAIN\)/,
+  'Keep the previous chain throughout loading, even after the destination graph resolves.'
+);
+assert.match(
+  pokemonPage,
+  /const evolutionSkeletonChainRef = useRef<EvolutionChainLayout>\(\);[\s\S]*?<PokemonDetails\s+key=\{routeKey\}[\s\S]*?evolutionSkeletonChainRef=\{evolutionSkeletonChainRef\}/,
+  'Keep the displayed chain snapshot across Pokémon Details remounts.'
+);
+assert.match(evolution, /data-skeleton-stage-count=\{stages\.length\}/);
+assert.match(evolution, /data-testid=\{isSkeleton \? 'evolution-skeleton-stage' : undefined\}/);
+assert.match(evolution, /data-skeleton-node-count=\{isSkeleton \? nodes\.length : undefined\}/);
 assert.match(evolution, /data-testid="evolution-skeleton-node"/);
-assert.match(evolution, /tw-h-evolution-node/);
+assert.match(
+  evolution,
+  /getEvolutionEdges\(value, stageIndex, stages\)[\s\S]*renderEvolutionConnector\(\s*stageIndex,\s*index,\s*sourceIndex,\s*anchor,/
+);
+assert.match(evolution, /renderEvolutionStages\(arrEvoList,/);
+assert.match(evolution, /<EvolutionPokemonFrame/);
+assert.match(evolution, /data-testid="evolution-skeleton-edge"/);
 assert.match(evolution, /const areEvolutionAssetsReady =/);
 assert.match(evolution, /const readyEvolutionAssetSetKeys = new Set<string>\(\)/);
 assert.match(evolution, /isRequestedPokemonInResolvedChain && readyEvolutionAssetSetKeys\.has\(evolutionAssetSetKey\)/);
@@ -93,7 +106,7 @@ assert.match(
 );
 assert.match(
   evolution,
-  /const hasEvolutionData =[\s\S]*props\.isLoadedForms && resolvedEvolutionRequest\.requestKey === evolutionRequestKey[\s\S]*canReuseResolvedEvolutionChain/
+  /const hasResolvedEvolutionData =[\s\S]*props\.isLoadedForms && hasRequestedPokemonDetails && resolvedEvolutionRequest\.requestKey === evolutionRequestKey[\s\S]*const hasEvolutionData =\s*hasResolvedEvolutionData \|\| canReuseResolvedEvolutionChain/
 );
 assert.match(
   evolution,
@@ -101,7 +114,7 @@ assert.match(
 );
 assert.match(
   evolution,
-  /const requestedPokemonId = pendingCurrentPokemon\?\.id \?\? toNumber\(params\.id, props\.id\)/
+  /const requestedPokemonId = pendingCurrentPokemon\?\.id \?\? toNumber\(props\.id, toNumber\(params\.id\)\)/
 );
 assert.match(
   evolution,
@@ -249,7 +262,7 @@ assert.equal(
   'Every Gender Ratio placeholder must use the same surface as Sound Pokémon.'
 );
 assert.ok(
-  (evolution.match(/data-skeleton-surface="page"/g)?.length ?? 0) >= 3,
+  (`${evolution}${evolutionPokemonDisplay}`.match(/data-skeleton-surface="page"/g)?.length ?? 0) >= 5,
   'Every Evolution placeholder shape must use the page skeleton surface.'
 );
 assert.ok(
@@ -274,16 +287,23 @@ assert.match(form, /fallback: fallbackSprites === selectedSprites \? undefined :
 assert.match(form, /searchingMainForm\?\.defaultId === props\.defaultId/);
 assert.doesNotMatch(form, /searchingMainDetails\?\.id === props\.defaultId/);
 assert.match(form, /const getGenderCardCount = \(ratio: IPokemonGenderRatio \| undefined\)/);
-assert.match(form, /const lastLoadedGenderSkeletonCount = useRef\(2\)/);
+assert.match(
+  pokemonPage,
+  /const genderSkeletonCountRef = useRef\(2\);[\s\S]*<PokemonDetails\s+key=\{routeKey\}[\s\S]*genderSkeletonCountRef=\{genderSkeletonCountRef\}/,
+  'The last rendered Gender ratio card count must survive keyed Pokémon Details navigation.'
+);
+assert.match(pokemonPage, /<FormComponent[\s\S]*genderSkeletonCountRef=\{props\.genderSkeletonCountRef\}/);
 assert.match(form, /const \[readyGenderDisplay, setReadyGenderDisplay\] = useState<GenderDisplaySnapshot>/);
 assert.match(
   form,
-  /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)\.then\(\(\) => \{[\s\S]*lastLoadedGenderSkeletonCount\.current = getGenderCardCount\(nextGenderDisplay\.ratio\)[\s\S]*setReadyGenderDisplay\(nextGenderDisplay\)/
+  /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)\.then\(\(\) => \{[\s\S]*if \(active\) \{\s*setReadyGenderDisplay\(nextGenderDisplay\)/
 );
 assert.match(
   form,
-  /const genderSkeletonCount = genderDisplay[\s\S]*getGenderCardCount\(genderRatio\)[\s\S]*lastLoadedGenderSkeletonCount\.current/
+  /useLayoutEffect\(\(\) => \{\s*if \(genderDisplay\) \{\s*genderSkeletonCountRef\.current = getGenderCardCount\(genderDisplay\.ratio\)/,
+  'Only a rendered gender card count can become the placeholder count for the next route.'
 );
+assert.match(form, /const genderSkeletonCount = genderSkeletonCountRef\.current/);
 assert.match(form, /data-skeleton-count=\{genderSkeletonCount\}/);
 assert.match(form, /const genderTrackClass = 'tw-flex tw-flex-nowrap tw-gap-x-12\.5 tw-overflow-x-auto'/);
 assert.match(form, /Promise\.all\(candidateGroups\.map\(preloadFirstAvailableImage\)\)/);
@@ -401,15 +421,21 @@ assert.match(gender, /tw-flex-none" data-testid="gender-ratio-skeleton"/);
 assert.match(gender, /ratio-gender !tw-m-0 tw-whitespace-nowrap/);
 assert.match(form, /className="tw-min-h-selection-button"/);
 assert.match(form, /isLoading=\{!isCurrentPokemonLoaded\}/);
-assert.match(stats, /aria-busy=\{props\.isLoading\}/);
+assert.match(stats, /aria-busy=\{isLoading\}/);
 assert.match(stats, /Loading stats…/);
 assert.match(stats, /className="tw-h-4 tw-text-right/);
-assert.match(stats, /isLoading=\{props\.isLoading\}/);
+assert.match(stats, /isLoading=\{isLoading\}/);
 assert.doesNotMatch(stats, /pokemon-stat-skeleton/);
 assert.doesNotMatch(stats, /<Skeleton/);
-assert.match(stats, /const lastLoadedStats = useRef\(computedStats\)/);
-assert.match(stats, /props\.isLoading\s*\? lastLoadedStats\.current\s*: computedStats/);
-assert.doesNotMatch(stats, /useState/);
+assert.match(stats, /const lastLoadedStats = props\.statsSnapshotRef \?\? localStatsSnapshotRef/);
+assert.match(stats, /if \(!isLoading\) \{\s*lastLoadedStats\.current = computedStats/);
+assert.match(stats, /isLoading\s*\? \(lastLoadedStats\.current \?\? computedStats\)\s*: computedStats/);
+assert.match(stats, /requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(\(\) => setIsPrimed\(true\)\)/);
+assert.match(pokemonPage, /<PokemonDetails[\s\S]*key=\{routeKey\}[\s\S]*statsSnapshotRef=\{statsSnapshotRef\}/);
+assert.match(
+  form,
+  /const statsPokemon = useMemo\([\s\S]*isCurrentPokemonLoaded[\s\S]*<Stats[\s\S]*statsSnapshotRef=\{props.statsSnapshotRef\}[\s\S]*isLoading=\{!statsPokemon\}/
+);
 assert.match(statBar, /data-stat-loading=\{isLoading \|\| undefined\}/);
 assert.match(statBar, /aria-busy=\{isLoading\}/);
 assert.match(statBar, /variant=\{variant\}/);
@@ -491,16 +517,16 @@ assert.doesNotMatch(
 );
 assert.match(
   pokemonTable,
-  /tw-grid-cols-\[minmax\(max-content,1\.1fr\)_minmax\(max-content,0\.9fr\)\][\s\S]*xs:tw-grid-cols-\[minmax\(max-content,1\.15fr\)_minmax\(max-content,0\.85fr\)\]/,
-  'Body measurements must remain in one row without shrinking either column below its content.'
+  /tw-grid-cols-\[max-content_max-content\][\s\S]*bodyMeasurementClass,\s*'first-extra-col tw-w-pokemon-weight-compact sm:tw-w-pokemon-weight'[\s\S]*bodyMeasurementClass,\s*'tw-w-pokemon-height-compact sm:tw-w-pokemon-height'/,
+  'Weight and Height must keep their responsive widths and stay on one line during navigation.'
 );
 assert.match(
   pokemonTable,
-  /!tw-pl-0\.5 !tw-pr-3[\s\S]*sm:!tw-pl-2\.5 sm:!tw-pr-4/,
-  'The rightmost Height value must retain visible space from the table edge.'
+  /bodyMeasurementClass =\s*'[^']*tw-gap-1\.5 tw-whitespace-nowrap tw-px-1\.5[^']*sm:tw-gap-2 sm:tw-px-3'/,
+  'Both measurements must keep visible spacing between the label and value and equal horizontal padding.'
 );
 assert.equal(
-  pokemonTable.match(/max-xs:tw-text-body2/g)?.length,
+  pokemonTable.match(/max-sm:tw-text-body2/g)?.length,
   4,
   'Body measurement labels and values must use the compact typography token on narrow screens.'
 );
@@ -509,18 +535,19 @@ assert.equal(
   2,
   'Weight and Height values must use stable tabular numerals without expanding their grid tracks.'
 );
-assert.ok(
-  (pokemonTable.match(/tw-whitespace-nowrap/g)?.length ?? 0) >= 4,
-  'Body measurement labels and values must remain on one row for large form-specific values.'
-);
 assert.match(
   pokemonTableStyles,
-  /tw-min-w-\[110px\] sm:tw-min-w-\[180px\]/,
+  /tw-min-w-24 sm:tw-min-w-\[180px\]/,
   'Pokémon detail labels must release horizontal space on mobile while retaining the desktop column width.'
 );
 assert.match(
   form,
-  /data-skeleton-surface="page"[\s\S]*variant="rectangular"[\s\S]*height=\{142\}[\s\S]*width=\{90\}/,
+  /loading=\{<FormOptionSkeletonRow \/>\}/,
+  'Form varieties must use the shared row of form skeletons.'
+);
+assert.match(
+  buttonGroupForm,
+  /data-skeleton-surface="page"[\s\S]*variant="rectangular"[\s\S]*tw-w-22\.5 tw-min-h-selection-button tw-shrink-0/,
   'Form varieties placeholders must use the same surface as Sound Pokémon without changing card dimensions.'
 );
 assert.match(
@@ -554,6 +581,22 @@ assert.match(
   /\.pokemon-detail-section[\s\S]*tw-rounded-2xl[\s\S]*var\(--background-paper\)/
 );
 assert.match(pokemonDetailLayoutStyles, /\.pokemon-detail-table[\s\S]*@apply tw-h-pokemon-profile/);
+assert.match(
+  pokemonDetailHero,
+  /const loadingLayout = table\.isLoadedForms \? undefined : retainedTableLayoutRef\.current;[\s\S]*retainedTableLayoutRef\.current = \{ width, labelWidth \};[\s\S]*loadingLayout=\{loadingLayout\}/,
+  'The metadata skeleton must retain the last measured table and label widths until the new data is ready.'
+);
+assert.match(pokemonTable, /width: loadingLayout\.width,[\s\S]*'--pokemon-table-loading-label-width':/);
+assert.match(
+  pokemonTableStyles,
+  /width: var\(--pokemon-table-loading-label-width, 25%\) !important/,
+  'The first column must use its measured width while the metadata skeleton is visible.'
+);
+assert.match(
+  pokemonTable,
+  /widthClass = '!tw-w-24'[\s\S]*className=\{combineClasses\('!tw-h-4 tw-max-w-full', widthClass\)\}/,
+  'Metadata placeholders must contribute width and height before table values arrive.'
+);
 assert.doesNotMatch(
   pokemonDetailLayoutStyles,
   /\.pokemon-detail-table\s*\{[^}]*max-width:\s*500px/,

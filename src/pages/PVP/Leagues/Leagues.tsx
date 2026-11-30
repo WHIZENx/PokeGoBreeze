@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import { getApiErrorMessage } from '../../../services/api-error';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
@@ -551,7 +552,16 @@ const Leagues = () => {
             }}
             menuItems={Object.keys(leaguesData.season.rewards.rank).map((value) => ({
               value: value,
-              label: `Rank ${value} ${toNumber(value) > 20 ? `(${rankName(toNumber(value))})` : ''}`,
+              label: (
+                <>
+                  Rank {value}
+                  {rankName(toNumber(value)) && (
+                    <LabelBadge tone="accent" className="tw-ml-1">
+                      {rankName(toNumber(value))}
+                    </LabelBadge>
+                  )}
+                </>
+              ),
             }))}
           />
         </div>
@@ -784,7 +794,7 @@ const Leagues = () => {
                     </div>
                   )}
                 </span>
-                Rank {rank} {rank > 20 && `(${rankName(rank)})`}
+                Rank {rank} {rankName(rank) && <LabelBadge tone="accent">{rankName(rank)}</LabelBadge>}
               </div>
               <div className="reward-info">
                 {showData.track === LeagueRewardType.Free ? (

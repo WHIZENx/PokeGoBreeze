@@ -1,4 +1,6 @@
+import LabelBadge from '../Badges/LabelBadge';
 import React, { Fragment, useEffect, useRef } from 'react';
+import { Skeleton } from '@mui/material';
 import { IButtonGroupFormComponent } from '../models/component.model';
 import { combineClasses, toNumber } from '../../../utils/extension';
 import { formNormal } from '../../../utils/helpers/options-context.helpers';
@@ -6,6 +8,20 @@ import { capitalize, splitAndCapitalize } from '../../../utils/utils';
 import PokemonIconType from '../../Sprites/PokemonIconType/PokemonIconType';
 import PokemonTableIcon from '../../Sprites/PokemonTableIcon/PokemonTableIcon';
 import ButtonMui from './ButtonMui';
+
+export const FormOptionSkeletonRow = () => (
+  <div aria-hidden="true" className="tw-flex tw-gap-2 tw-overflow-hidden">
+    {Array.from({ length: 12 }, (_, index) => (
+      <Skeleton
+        key={index}
+        data-skeleton-surface="page"
+        variant="rectangular"
+        animation="wave"
+        className="tw-w-22.5 tw-min-h-selection-button tw-shrink-0"
+      />
+    ))}
+  </div>
+);
 
 const ButtonGroupForm = (props: IButtonGroupFormComponent) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -103,19 +119,17 @@ const ButtonGroupForm = (props: IButtonGroupFormComponent) => {
                           ? capitalize(formNormal())
                           : splitAndCapitalize(value.form.formName, '-', ' ')}
                       </p>
-                      <div className="tw-flex tw-flex-col">
+                      <div className="tw-flex tw-justify-center">
                         {toNumber(value.form.id) > 0 && value.form.id === props.defaultId && (
-                          <b>
-                            <small>(Default)</small>
-                          </b>
+                          <LabelBadge>Default</LabelBadge>
                         )}
                         {toNumber(value.form.id) <= 0 && (
-                          <small
-                            className="tw-text-secondary"
-                            title="Defined in Pokémon GO data; this does not confirm release in the game."
+                          <LabelBadge
+                            tone="accent"
+                            title="Defined in Pokémon GO data. See release status for availability."
                           >
-                            * GO-specific form
-                          </small>
+                            GO Form
+                          </LabelBadge>
                         )}
                       </div>
                     </div>

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { StyleSheetManager } from 'styled-components';
@@ -12,8 +13,12 @@ import { IncludeMode } from '../../../../utils/enums/string.enum';
 import DialogMui from '../../Dialogs/Dialogs';
 import CustomDataTablePagination from './CustomDataTablePagination';
 import TableEmptyState from '../TableEmptyState';
+import TableLoadingProgress from '../TableLoadingProgress';
 
-const CustomDataTable = <T,>(props: ICustomDataTableProps<T>) => {
+const CustomDataTable = <T,>({ headerLoadingLabel, ...props }: ICustomDataTableProps<T>) => {
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [tableHead, setTableHead] = useState<HTMLDivElement | null>(null);
+  const isHeaderLoading = Boolean(headerLoadingLabel);
   const [searchTerm, setSearchTerm] = useState('');
   const [pokemonListFilter, setPokemonListFilter] = useState<T[]>([]);
   const [sortReset, setSortReset] = useState<{
@@ -25,6 +30,10 @@ const CustomDataTable = <T,>(props: ICustomDataTableProps<T>) => {
   const lastSortedColumnRef = useRef<Parameters<NonNullable<typeof props.onSort>>[0]>();
 
   const [showOption, setShowOption] = useState(false);
+
+  useLayoutEffect(() => {
+    setTableHead(isHeaderLoading ? (tableRef.current?.querySelector<HTMLDivElement>('.rdt_TableHead') ?? null) : null);
+  }, [isHeaderLoading, sortReset?.version]);
 
   const setSearchData = (isAutoSearch = false) => {
     const results = props.data?.filter((item) => {
@@ -143,7 +152,12 @@ const CustomDataTable = <T,>(props: ICustomDataTableProps<T>) => {
           !isIncludeList(StyleSheetConfig.NotAllowProps, prop, IncludeMode.IncludeIgnoreCaseSensitive)
         }
       >
-        <div className="rdt-v7-compat">
+        <div
+          ref={tableRef}
+          className="rdt-v7-compat"
+          aria-busy={isHeaderLoading || undefined}
+          data-table-header-loading={isHeaderLoading && !props.fixedHeader ? '' : undefined}
+        >
           <DataTable
             key={sortReset?.version}
             {...props}
@@ -153,7 +167,8 @@ const CustomDataTable = <T,>(props: ICustomDataTableProps<T>) => {
             onSort={handleSort}
             paginationComponent={props.paginationComponent ?? CustomDataTablePagination}
             progressSkeleton={props.progressSkeleton ?? false}
-            noDataComponent={noDataComponent}
+            persistTableHead={isHeaderLoading || props.persistTableHead}
+            noDataComponent={isHeaderLoading ? <div className="tw-min-h-64" aria-hidden="true" /> : noDataComponent}
             subHeader={
               props.isShowSearch && (
                 <CustomInput
@@ -174,6 +189,14 @@ const CustomDataTable = <T,>(props: ICustomDataTableProps<T>) => {
             customStyles={getCustomThemeDataTable(setCustomStyle())}
             data={props.paginationServer ? props.data || [] : pokemonListFilter}
           />
+          {isHeaderLoading &&
+            tableHead &&
+            createPortal(
+              <div className="tw-pointer-events-none tw-absolute tw-inset-x-0 tw-bottom-0 tw-z-2 tw-h-1">
+                <TableLoadingProgress loading={isHeaderLoading} label={headerLoadingLabel} />
+              </div>,
+              tableHead
+            )}
         </div>
       </StyleSheetManager>
 
