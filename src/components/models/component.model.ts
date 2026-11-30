@@ -156,15 +156,15 @@ export interface IFormSelectComponent {
 }
 
 export interface IToolsComponent {
-  id: number | undefined;
-  dataPoke: IPokemonDetailInfo[];
+  form: IPokemonFormModify | undefined;
+  pokemon: IPokemonDetail | undefined;
+  isLoading: boolean;
   onSetStats: ((type: TypeAction, value: number) => void) | undefined;
   onClearStats: ((reset?: boolean) => void) | undefined;
   isRaid: boolean | undefined;
   tier: number;
   setTier: (tier: number) => void;
   isHide?: boolean;
-  isObjective?: boolean;
 }
 
 export interface IAssetPokemonModelComponent {
