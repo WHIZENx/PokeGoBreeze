@@ -69,7 +69,6 @@ import SelectCardMove from '../../../components/Commons/Selects/SelectCardMove';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { ProcessedDataPage } from '../../../services/processed-data.service';
 import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import TableLoadingProgress from '../../../components/Commons/Tables/TableLoadingProgress';
 
 interface PokemonSheetData {
   pokemon: IPokemonData;
@@ -1245,16 +1244,16 @@ const DpsTdo = () => {
           </div>
         </div>
       </div>
-      <div className="tw-relative" data-testid="dps-tdo-results-section" aria-busy={isShowSpinner}>
-        <div className="tw-pointer-events-none tw-absolute tw-inset-x-0 tw-top-[52px] tw-z-2 tw-h-1">
-          <TableLoadingProgress
-            loading={isShowSpinner}
-            label={isNotEmpty(dpsTable) ? 'Refreshing DPS and TDO results' : 'Loading DPS and TDO results'}
-          />
-        </div>
+      <div data-testid="dps-tdo-results-section" aria-busy={isShowSpinner}>
         <CustomDataTable
           persistTableHead
-          noDataComponent={isShowSpinner ? <div className="tw-min-h-64" aria-hidden="true" /> : undefined}
+          headerLoadingLabel={
+            isShowSpinner
+              ? isNotEmpty(dpsTable)
+                ? 'Refreshing DPS and TDO results'
+                : 'Loading DPS and TDO results'
+              : undefined
+          }
           filteredEmptyState
           customColumns={tableColumns}
           data={dpsTable}

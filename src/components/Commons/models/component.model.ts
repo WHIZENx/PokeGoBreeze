@@ -316,6 +316,7 @@ export interface ISelectBadgeComponent {
 }
 
 export interface ICustomDataTableProps<T> extends Partial<TableProps<T>> {
+  headerLoadingLabel?: string;
   isAutoSearch?: boolean;
   menuItems?: IMenuItem<T>[];
   customColumns?: TableColumnModify<T>[];

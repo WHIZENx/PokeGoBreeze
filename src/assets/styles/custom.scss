@@ -234,6 +234,10 @@ a.pokemon-link:hover {
   }
 }
 
+[data-table-header-loading] .rdt_TableHead {
+  @apply tw-relative;
+}
+
 .rdt-mui-pagination {
   .MuiTablePagination-toolbar {
     @apply tw-min-h-[52px] tw-px-2;

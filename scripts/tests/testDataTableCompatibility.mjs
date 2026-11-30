@@ -25,6 +25,7 @@ const calculatePointStyles = await readFile(join(sourceRoot, 'pages/Tools/Calcul
 const sharedSortIcon = await readFile(join(sourceRoot, 'components/Commons/Tables/DataTableSortIcon.tsx'), 'utf8');
 const statsRanking = await readFile(join(sourceRoot, 'pages/Sheets/StatsRanking/StatsRanking.tsx'), 'utf8');
 const searchMoves = await readFile(join(sourceRoot, 'pages/Search/Moves/SearchMoves.tsx'), 'utf8');
+const searchTypes = await readFile(join(sourceRoot, 'pages/Search/Types/Types.tsx'), 'utf8');
 const dpsTdo = await readFile(join(sourceRoot, 'pages/Sheets/DpsTdo/DpsTdo.tsx'), 'utf8');
 const statsInfo = await readFile(join(sourceRoot, 'pages/Tools/StatsInfo/StatsInfo.tsx'), 'utf8');
 const findTable = await readFile(join(sourceRoot, 'pages/Tools/FindTable/FindTable.tsx'), 'utf8');
@@ -50,7 +51,12 @@ assert.match(
   /props\.noDataComponent !== undefined[\s\S]*props\.isShowSearch \|\| props\.filteredEmptyState[\s\S]*<TableEmptyState/,
   'Search and filter tables must use the shared empty state without replacing an explicit custom state.'
 );
-assert.match(component, /noDataComponent=\{noDataComponent\}/);
+assert.match(component, /noDataComponent=\{isHeaderLoading \? <div[^>]+\/> : noDataComponent\}/);
+assert.match(
+  component,
+  /querySelector<HTMLDivElement>\('\.rdt_TableHead'\)[\s\S]*persistTableHead=\{isHeaderLoading \|\| props\.persistTableHead\}[\s\S]*createPortal\([\s\S]*<TableLoadingProgress loading=\{isHeaderLoading\} label=\{headerLoadingLabel\} \/>[\s\S]*tableHead/,
+  'Header loading must stay anchored to the real column headers while the table refreshes.'
+);
 assert.match(tableEmptyState, /SearchOffRoundedIcon/);
 assert.match(tableEmptyState, /No results found/);
 assert.match(tableEmptyState, /No data matches your current search or filters/);
@@ -230,9 +236,14 @@ assert.match(
 );
 assert.match(
   dpsTdo,
-  /<TableLoadingProgress[\s\S]*loading=\{isShowSpinner\}[\s\S]*<CustomDataTable[\s\S]*persistTableHead[\s\S]*filteredEmptyState/,
+  /<CustomDataTable\s+persistTableHead\s+headerLoadingLabel=\{\s*isShowSpinner[\s\S]*filteredEmptyState/,
   'DPS/TDO must keep the column header mounted and show progress on initial loads and refreshes while preserving the filtered empty state.'
 );
+assert.equal(searchTypes.match(/headerLoadingLabel=\{\w+\.loading \?/g)?.length, 5);
+assert.doesNotMatch(searchTypes, /progressPending|CircularProgressTable/);
+assert.match(searchTypes, /const TYPE_RESULTS_PER_PAGE = 25;/);
+assert.match(searchTypes, /limit: TYPE_RESULTS_PER_PAGE,/);
+assert.equal(searchTypes.match(/paginationPerPage=\{TYPE_RESULTS_PER_PAGE\}/g)?.length, 5);
 assert.match(statsInfo, /<CustomDataTable[\s\S]*filteredEmptyState[\s\S]*title=\{`Stat Battle/);
 assert.match(
   statsInfo,

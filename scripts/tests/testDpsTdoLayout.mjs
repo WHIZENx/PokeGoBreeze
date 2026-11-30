@@ -40,7 +40,7 @@ assert.match(source, /APIService\.getDpsTdo\(/, 'DPS/TDO calculations must remai
 assert.match(source, /paginationServer[\s\S]*?sortServer/, 'results must preserve server pagination and sorting');
 assert.match(
   source,
-  /tw-top-\[52px\][\s\S]*<TableLoadingProgress[\s\S]*loading=\{isShowSpinner\}/,
+  /headerLoadingLabel=\{\s*isShowSpinner[\s\S]*'Loading DPS and TDO results'/,
   'initial loads and refreshes must show progress below the column header'
 );
 assert.doesNotMatch(
