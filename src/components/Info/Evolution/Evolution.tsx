@@ -32,6 +32,7 @@ import {
   convertModelSpritName,
   generateFormName,
   generateParamForm,
+  getDataWithKey,
   getItemSpritePath,
   isSpecialMegaFormType,
   splitAndCapitalize,
@@ -44,7 +45,7 @@ import { PokemonType, TypeSex } from '../../../enums/type.enum';
 import { getValueOrDefault, isEqual, isNotEmpty, isNumber, toNumber } from '../../../utils/extension';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { ConditionType, ItemEvolutionRequireType, QuestType } from '../../../core/enums/option.enum';
-import { IPokemonDetail } from '../../../core/models/API/info.model';
+import { IPokemonDetail, PokemonDetail } from '../../../core/models/API/info.model';
 import { ItemName } from '../../../pages/News/enums/item-type.enum';
 import IconType from '../../Sprites/Icon/Type/Type';
 import { formNormal, formStandard } from '../../../utils/helpers/options-context.helpers';
@@ -121,7 +122,7 @@ class PokemonEvo implements IPokemonEvo {
 }
 
 const Evolution = (props: IEvolutionComponent) => {
-  const { findPokemonByIdAndForm, getEvolutionParents, getPokemonById } = usePokemon();
+  const { findPokemonByIdAndForm, getEvolutionParents, getPokemonById, retrieveMoves } = usePokemon();
   const params = useParams();
   const [searchParams] = useSearchParams();
   const { pokemonsData } = useDataStore();
@@ -142,7 +143,7 @@ const Evolution = (props: IEvolutionComponent) => {
       : undefined
   );
   const [pendingCurrentPokemon, setPendingCurrentPokemon] = useState<PendingEvolutionIdentity>();
-  const requestedPokemonId = pendingCurrentPokemon?.id ?? toNumber(params.id, props.id);
+  const requestedPokemonId = pendingCurrentPokemon?.id ?? toNumber(props.id, toNumber(params.id));
   const [arrEvoList, setArrEvoList] = useState<IPokemonEvo[][]>(() => initialSnapshot.current?.chain ?? []);
   const evolutionRequestKey = JSON.stringify([
     props.pokemonData?.id,
@@ -161,7 +162,6 @@ const Evolution = (props: IEvolutionComponent) => {
   );
   const [evolutionMinHeight, setEvolutionMinHeight] = useState(0);
   const evolutionContainerRef = useRef<HTMLDivElement>(null);
-  const lastLoadedEvolutionStageCounts = useRef<number[]>([...DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS]);
   const evolutionAssetKeys = useMemo(
     () =>
       arrEvoList.flatMap((stage, stageIndex) =>
@@ -186,13 +186,13 @@ const Evolution = (props: IEvolutionComponent) => {
   );
   const canReuseResolvedEvolutionChain =
     canStartReusingResolvedEvolutionChain || (isReusingResolvedEvolutionChain && isRequestedPokemonInResolvedChain);
-  const hasEvolutionData =
-    (props.isLoadedForms && resolvedEvolutionRequest.requestKey === evolutionRequestKey) ||
-    canReuseResolvedEvolutionChain;
+  const hasRequestedPokemonDetails = props.pokemonData?.id === requestedPokemonId;
+  const hasResolvedEvolutionData =
+    props.isLoadedForms && hasRequestedPokemonDetails && resolvedEvolutionRequest.requestKey === evolutionRequestKey;
+  const hasEvolutionData = hasResolvedEvolutionData || canReuseResolvedEvolutionChain;
   const requestedEvolutionNodes = arrEvoList
     .flatMap((stage) => stage)
     .filter((pokemon) => pokemon.id === requestedPokemonId);
-  const hasRequestedPokemonDetails = props.pokemonData?.id === requestedPokemonId;
   const currentEvolutionIdentity = pendingCurrentPokemon
     ? pendingCurrentPokemon
     : requestedEvolutionNodes.length === 1
@@ -230,12 +230,6 @@ const Evolution = (props: IEvolutionComponent) => {
     arrEvoList,
     resolvedEvolutionRequest,
   ]);
-
-  useEffect(() => {
-    if (areEvolutionAssetsReady && arrEvoList.length) {
-      lastLoadedEvolutionStageCounts.current = arrEvoList.map((stage) => Math.max(1, stage.length));
-    }
-  }, [areEvolutionAssetsReady, arrEvoList]);
 
   useEffect(() => {
     const resolvedForm = generateFormName(
@@ -399,15 +393,14 @@ const Evolution = (props: IEvolutionComponent) => {
     return result;
   };
 
-  const getEvoChainStore = (pokemon: Partial<IPokemonDetail>) => {
+  const buildEvolutionChain = (pokemon: Partial<IPokemonDetail>) => {
     const result: IPokemonEvo[][] = [];
     // Only explicit Pokémon GO branches prove a permanent evolution path.
     // PokeAPI species chains and numeric Pokédex ordering cannot establish it.
     getPrevEvoChainStore(pokemon.id, pokemon.form, result);
     getCurrEvoChainStore(pokemon, result);
     getNextEvoChainStore(pokemon.name, pokemon.evoList, result);
-    setArrEvoList(result);
-    setResolvedEvolutionRequest({ pokemonId: pokemon.id, requestKey: evolutionRequestKey });
+    return result;
   };
 
   const getSpecialEvoChain = (pokemon: Partial<IPokemonDetail>) => {
@@ -430,7 +423,8 @@ const Evolution = (props: IEvolutionComponent) => {
       if (props.pokemonData.pokemonType === PokemonType.GMax || isSpecialMegaFormType(props.pokemonData.pokemonType)) {
         getSpecialEvoChain(props.pokemonData);
       } else {
-        getEvoChainStore(props.pokemonData);
+        setArrEvoList(buildEvolutionChain(props.pokemonData));
+        setResolvedEvolutionRequest({ pokemonId: props.pokemonData.id, requestKey: evolutionRequestKey });
       }
     }
   }, [props.pokemonData, props.pokemonData?.pokemonType, props.isLoadedForms, requestedPokemonId]);
@@ -947,13 +941,39 @@ const Evolution = (props: IEvolutionComponent) => {
     );
   };
 
+  const getEvolutionSkeletonStageCounts = () => {
+    if (hasEvolutionData && arrEvoList.length) {
+      return arrEvoList.map((stage) => stage.length);
+    }
+
+    // Before the detail request settles, the catalog already contains the target's evolution branches.
+    const useRouteForm = !props.isNavigatingToAnotherPokemon;
+    const form =
+      pendingCurrentPokemon?.form ?? (useRouteForm ? (searchParams.get(Params.Form) ?? undefined) : undefined);
+    const pokemonType =
+      pendingCurrentPokemon?.pokemonType ??
+      (useRouteForm
+        ? getDataWithKey<PokemonType>(PokemonType, searchParams.get(Params.FormType), EqualMode.IgnoreCaseSensitive)
+        : undefined);
+    const target = retrieveMoves(requestedPokemonId, form, pokemonType);
+    if (!target) {
+      return DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS;
+    }
+    const targetDetails = PokemonDetail.setData(target);
+    if (targetDetails.pokemonType === PokemonType.GMax || isSpecialMegaFormType(targetDetails.pokemonType)) {
+      return [1];
+    }
+    return buildEvolutionChain(targetDetails).map((stage) => stage.length);
+  };
+
+  const skeletonStageCounts = areEvolutionAssetsReady ? [] : getEvolutionSkeletonStageCounts();
   const renderEvolutionSkeleton = () => (
     <div
       className="evo-chain tw-inline-flex tw-min-h-[196px] tw-items-start"
       data-testid="evolution-chain-skeleton"
-      data-skeleton-stage-count={lastLoadedEvolutionStageCounts.current.length}
+      data-skeleton-stage-count={skeletonStageCounts.length}
     >
-      {lastLoadedEvolutionStageCounts.current.map((nodeCount, stageIndex) => (
+      {skeletonStageCounts.map((nodeCount, stageIndex) => (
         <div
           key={stageIndex}
           className="tw-flex tw-w-24 tw-flex-col tw-items-center"

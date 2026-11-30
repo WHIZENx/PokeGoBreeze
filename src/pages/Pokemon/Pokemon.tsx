@@ -1089,6 +1089,7 @@ const PokemonDetails = (
               : undefined
           }
           defaultId={dataStorePokemon?.current?.id}
+          isNavigatingToAnotherPokemon={dataStorePokemon?.current?.id !== getPokemonIdByParam()}
           evolutionChain={evolutionChain}
           pokemonGoAsset={pokemonGoAsset}
           pokemonGoFusionOptions={pokemonGoFusionOptions}

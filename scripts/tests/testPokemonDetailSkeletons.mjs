@@ -66,14 +66,18 @@ assert.match(evolution, /minHeight: areEvolutionAssetsReady \? evolutionMinHeigh
 assert.match(evolution, /chain\.dataset\.testid === 'evolution-chain-skeleton'/);
 assert.match(evolution, /data-testid="evolution-chain-skeleton"/);
 assert.match(evolution, /const DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS = \[1, 1, 1\]/);
-assert.match(evolution, /const lastLoadedEvolutionStageCounts = useRef<number\[]>/);
 assert.match(
   evolution,
-  /if \(areEvolutionAssetsReady && arrEvoList\.length\)[\s\S]*arrEvoList\.map\(\(stage\) => Math\.max\(1, stage\.length\)\)/
+  /if \(hasEvolutionData && arrEvoList\.length\)[\s\S]*return arrEvoList\.map\(\(stage\) => stage\.length\)/
+);
+assert.match(
+  evolution,
+  /const target = retrieveMoves\(requestedPokemonId, form, pokemonType\);[\s\S]*buildEvolutionChain\(targetDetails\)\.map\(\(stage\) => stage\.length\)/,
+  'The loading layout must use the requested chain, including branch counts, before the detail request settles.'
 );
 assert.match(evolution, /evo-chain tw-inline-flex tw-min-h-\[196px\] tw-items-start/);
-assert.match(evolution, /data-skeleton-stage-count=\{lastLoadedEvolutionStageCounts\.current\.length\}/);
-assert.match(evolution, /lastLoadedEvolutionStageCounts\.current\.map\(\(nodeCount, stageIndex\)/);
+assert.match(evolution, /data-skeleton-stage-count=\{skeletonStageCounts\.length\}/);
+assert.match(evolution, /skeletonStageCounts\.map\(\(nodeCount, stageIndex\)/);
 assert.match(evolution, /data-testid="evolution-skeleton-stage"/);
 assert.match(evolution, /data-skeleton-node-count=\{nodeCount\}/);
 assert.match(evolution, /Array\.from\(\{ length: nodeCount \}/);
@@ -93,7 +97,7 @@ assert.match(
 );
 assert.match(
   evolution,
-  /const hasEvolutionData =[\s\S]*props\.isLoadedForms && resolvedEvolutionRequest\.requestKey === evolutionRequestKey[\s\S]*canReuseResolvedEvolutionChain/
+  /const hasResolvedEvolutionData =[\s\S]*props\.isLoadedForms && hasRequestedPokemonDetails && resolvedEvolutionRequest\.requestKey === evolutionRequestKey[\s\S]*const hasEvolutionData =\s*hasResolvedEvolutionData \|\| canReuseResolvedEvolutionChain/
 );
 assert.match(
   evolution,
@@ -101,7 +105,7 @@ assert.match(
 );
 assert.match(
   evolution,
-  /const requestedPokemonId = pendingCurrentPokemon\?\.id \?\? toNumber\(params\.id, props\.id\)/
+  /const requestedPokemonId = pendingCurrentPokemon\?\.id \?\? toNumber\(props\.id, toNumber\(params\.id\)\)/
 );
 assert.match(
   evolution,

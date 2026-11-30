@@ -176,6 +176,7 @@ export interface IAssetPokemonModelComponent {
 export interface IEvolutionComponent {
   pokemonData: Partial<IPokemonDetail> | undefined;
   id: number | undefined;
+  isNavigatingToAnotherPokemon?: boolean;
   setSearchOption?: (searchOption: SearchOption) => void;
   isLoadedForms: boolean;
   evolutionChain?: PokemonInfoEvo;
@@ -189,6 +190,7 @@ export interface IFormInfoComponent {
   setSearchOption?: (searchOption: SearchOption) => void;
   onSelectForm?: (form: IPokemonFormModify) => void;
   defaultId: number | undefined;
+  isNavigatingToAnotherPokemon?: boolean;
   evolutionChain?: PokemonInfoEvo;
   pokemonGoAsset?: IAsset;
   pokemonGoFusionOptions?: PokemonFusionOption[];
