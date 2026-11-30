@@ -18,16 +18,9 @@ import StatsDamageTable from './StatsDamageTable';
 import SelectCustomMove from '../../../components/Commons/Selects/SelectCustomMove';
 import { findStabType } from '../../../utils/compute';
 import { ICombat } from '../../../core/models/combat.model';
-import { ILabelDamage, LabelDamage, PokemonDmgOption } from '../../../core/models/damage.model';
+import { PokemonDmgOption } from '../../../core/models/damage.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import {
-  combineClasses,
-  DynamicObj,
-  getValueOrDefault,
-  padding,
-  safeObjectEntries,
-  toNumber,
-} from '../../../utils/extension';
+import { combineClasses, getValueOrDefault, padding, safeObjectEntries, toNumber } from '../../../utils/extension';
 import { MaxMoveType, PokemonType, ThrowType, TypeMove } from '../../../enums/type.enum';
 import {
   getMultiplyFriendship,
@@ -43,23 +36,11 @@ import APIService from '../../../services/api.service';
 import useSpinner from '../../../composables/useSpinner';
 import { defaultMaxMoveLevel, getMaxMoveLevelValue } from '../../../utils/max-move';
 
-const labels: DynamicObj<ILabelDamage> = {
-  0: LabelDamage.create({
-    color: 'var(--text-primary)',
-    style: 'tw-text-charge-normal',
-  }),
-  1: LabelDamage.create({
-    color: 'blue',
-    style: 'tw-text-charge-nice',
-  }),
-  2: LabelDamage.create({
-    color: 'green',
-    style: 'tw-text-charge-great',
-  }),
-  3: LabelDamage.create({
-    color: 'red',
-    style: 'tw-text-charge-excellent',
-  }),
+const chargeBadgeColors: Record<string, string> = {
+  normal: 'tw-border-slate-400 tw-bg-slate-200 tw-text-slate-900',
+  nice: 'tw-border-sky-400 tw-bg-sky-100 tw-text-sky-900',
+  great: 'tw-border-amber-400 tw-bg-amber-100 tw-text-amber-900',
+  excellent: 'tw-border-emerald-400 tw-bg-emerald-100 tw-text-emerald-900',
 };
 
 interface IFilter {
@@ -124,6 +105,7 @@ const Damage = () => {
   const { showSpinner, hideSpinner } = useSpinner();
   const damageRequest = useLatestRequest(hideSpinner);
   const isMaxMove = move?.typeMove === TypeMove.Max;
+  const isChargeAbilityDisabled = !isTrainer || move?.typeMove !== TypeMove.Charged;
   const selectedMovePower = isMaxMove
     ? toNumber(getMaxMoveLevelValue(move, maxMoveLevel))
     : toNumber(battleState.isTrainer ? move?.pvpPower : move?.pvePower);
@@ -133,14 +115,22 @@ const Damage = () => {
       safeObjectEntries(getThrowCharge()).map(([type, value], index) => ({
         value: index,
         label: (
-          <>
-            {capitalize(type)}
-            <span className={combineClasses('tw-ml-2 caption-small', labels[index].style)}>x{value}</span>
-          </>
+          <span className="tw-flex tw-w-full tw-items-center tw-justify-between tw-gap-2">
+            <span>{capitalize(type)}</span>
+            <span
+              aria-hidden={isChargeAbilityDisabled || undefined}
+              className={combineClasses(
+                'tw-inline-flex tw-min-w-12 tw-shrink-0 tw-justify-center tw-rounded-full tw-border tw-px-2 tw-py-0.5 tw-text-caption tw-font-semibold tw-tabular-nums',
+                chargeBadgeColors[type],
+                isChargeAbilityDisabled && 'tw-invisible'
+              )}
+            >
+              ×{value}
+            </span>
+          </span>
         ),
-        sx: { color: labels[index].color },
       })),
-    []
+    [isChargeAbilityDisabled]
   );
 
   const clearData = () => {
@@ -498,7 +488,7 @@ const Damage = () => {
                       value={battleState.throwLevel}
                       onChangeSelect={(throwLevel) => setBattleState({ ...battleState, throwLevel })}
                       menuItems={throwChargeMenuItems}
-                      disabled={isMaxMove || !isTrainer || move?.typeMove !== TypeMove.Charged}
+                      disabled={isChargeAbilityDisabled}
                     />
                   </Box>
                   <ButtonMui
