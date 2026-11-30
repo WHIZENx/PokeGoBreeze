@@ -64,6 +64,7 @@ assert.equal(
 assert.equal(getApiErrorMessage(new Error('Private trace'), 'Unable to load Pokémon.'), 'Unable to load Pokémon.');
 
 const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+const appStyles = await readFile(new URL('../../src/index.scss', import.meta.url), 'utf8');
 const appSource = await readFile(new URL('../../src/App.tsx', import.meta.url), 'utf8');
 const backdropSource = await readFile(
   new URL('../../src/components/Commons/Backdrops/BackdropMui.tsx', import.meta.url),
@@ -142,9 +143,17 @@ const checks = [
   [
     'header typography matches MUI',
     indexHtml.includes("font-family: var(--font-family-sans, 'Roboto', 'Helvetica', 'Arial', sans-serif)") &&
-      indexHtml.includes('font-size: 16px') &&
-      indexHtml.includes('line-height: 24px') &&
-      indexHtml.includes('letter-spacing: 0.00938em'),
+      indexHtml.includes('font-size: var(--typography-body1-font-size, 1rem)') &&
+      indexHtml.includes('font-weight: var(--font-weight-bold, 700)') &&
+      indexHtml.includes('line-height: var(--typography-body1-line-height, 1.5)') &&
+      indexHtml.includes('letter-spacing: var(--typography-body1-letter-spacing, 0.0094em)') &&
+      responsiveAppBarSource.includes('!tw-font-bold'),
+  ],
+  [
+    'shell and app use the same font smoothing',
+    ['-webkit-font-smoothing: antialiased;', '-moz-osx-font-smoothing: grayscale;'].every(
+      (declaration) => indexHtml.includes(declaration) && appStyles.includes(declaration)
+    ),
   ],
   [
     'header elevation matches MUI',

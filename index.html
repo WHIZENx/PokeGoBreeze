@@ -33,6 +33,8 @@
         background: #f3f4f6;
         color: #111;
         font-family: var(--font-family-sans, 'Roboto', 'Helvetica', 'Arial', sans-serif);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       #seo-content {
@@ -107,10 +109,10 @@
 
       .seo-shell-brand {
         font-family: var(--font-family-sans, 'Roboto', 'Helvetica', 'Arial', sans-serif);
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 24px;
-        letter-spacing: 0.00938em;
+        font-size: var(--typography-body1-font-size, 1rem);
+        font-weight: var(--font-weight-bold, 700);
+        line-height: var(--typography-body1-line-height, 1.5);
+        letter-spacing: var(--typography-body1-letter-spacing, 0.0094em);
         white-space: nowrap;
       }
 
