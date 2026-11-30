@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 const [
   pokemonPage,
   formSelect,
+  toolStats,
   searchBar,
   searchBarMain,
   navigationImage,
@@ -21,6 +22,7 @@ const [
 ] = await Promise.all([
   readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Find/FormSelect.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Find/Tools.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/SearchBar.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/SearchBarMain.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/PokemonNavigationImage.tsx', import.meta.url), 'utf8'),
@@ -96,6 +98,36 @@ assert.match(
 );
 assert.match(
   formSelect,
+  /useState\(\(\) => \{\s*const cached = recentToolPokemonBundles\.get\(requestedPokemonId\);\s*return cached \? mapBundle\(cached\) : undefined;/,
+  'A Tools route must render cached forms and profile data on its first frame.'
+);
+assert.match(
+  formSelect,
+  /if \(requestedPokemonId <= 0 \|\| selected\) \{\s*return;[\s\S]*APIService\.getPokemonBundle\(requestedPokemonId, \{ signal \}\)/,
+  'Switching Tools routes with a loaded selection must not repeat the Pokémon request.'
+);
+assert.match(
+  formSelect,
+  /savedForm\?\.defaultId === specie\.id \? toolFormIdentity\(savedForm\)[\s\S]*flatForms\.find\(\(item\) => toolFormIdentity\(item\) === savedIdentity\)/,
+  'Tools must restore the exact saved form for the selected species when the route allows it.'
+);
+assert.match(
+  formSelect,
+  /const currentTypeCount = currentForm\?\.form\.types\?\.length;[\s\S]*if \(currentTypeCount\) \{\s*previousTypeCount\.current = currentTypeCount;[\s\S]*typeSkeletonCount=\{previousTypeCount\.current\}/,
+  'Loading a Pokémon must preserve the most recently displayed type count.'
+);
+assert.match(
+  formSelect,
+  /typeSkeletonCount = 2,[\s\S]*Array\.from\(\{ length: typeSkeletonCount \}/,
+  'The initial Types skeleton may show two circles before any Pokémon has loaded.'
+);
+assert.match(
+  toolStats,
+  /const statsPokemon = useMemo<[\s\S]*getFormFromForms[\s\S]*<Stats[\s\S]*statATK=\{statsPokemon\?\.atk\}/,
+  'The Tools selector must render rankings from its current selection without waiting for an effect.'
+);
+assert.match(
+  formSelect,
   /const isSelectedProfileReady = Boolean\([\s\S]*isSelectedImageReady && profileBundle && profileBundle\.id === currentPokemonId[\s\S]*\);/,
   'Tools must wait for the canonical form catalog belonging to the selected Pokémon before resolving a profile image.'
 );
@@ -157,8 +189,13 @@ assert.match(
 );
 assert.match(
   imagePreloader,
-  /enforceCandidateOrder[\s\S]*candidateUrls\[0\][\s\S]*isImagePreloaded\(candidateUrls\[0\]\)/,
-  'Strict profile loading must never let a cached lower-priority fallback bypass the first candidate.'
+  /isImagePreloaded\(candidateUrls\[0\]\) \? candidateUrls\[0\] : orderedFallbacks\.get\(candidateKey\)/,
+  'Only a previously resolved result for the same ordered candidates can stand in for preferred artwork.'
+);
+assert.match(
+  imagePreloader,
+  /if \(await loadImageOnce\(url\)\) \{[\s\S]*url !== fallback\) \{\s*rememberOrderedFallback\(candidateKey, url\)/,
+  'Remember only successfully loaded fallbacks and always exclude the generic placeholder.'
 );
 assert.match(formSelect, /usePreloadedImage\([\s\S]*?,\s*true\s*\)/);
 assert.match(

@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
@@ -249,7 +250,11 @@ const Calculate = () => {
             <img alt="Image League" width={30} height={30} src={getPokemonBattleLeagueIcon(cp)} />
             <span className={dataLeague ? (dataLeague.isElidge ? '' : '!tw-text-error') : ''}>
               {getPokemonBattleLeagueName(cp)}
-              {dataLeague ? dataLeague.isElidge ? '' : <span> (Not Eligible)</span> : ''}
+              {dataLeague && !dataLeague.isElidge && (
+                <LabelBadge tone="error" className="tw-ml-1">
+                  Not Eligible
+                </LabelBadge>
+              )}
             </span>
           </div>
         </td>

@@ -86,6 +86,7 @@ export interface PokemonBundle {
   species: Species;
   varieties: PokemonBundleVariety[];
   evolutionChain: PokemonInfoEvo | null;
+  pokeApiBodyByForm?: Record<string, { weightKg?: number; heightM?: number }>;
   moveRankings?: PokemonMoveRanking[];
   pokemonGo?: {
     forms?: PokemonGoFormCatalogEntry[];

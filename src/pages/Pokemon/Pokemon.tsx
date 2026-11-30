@@ -40,6 +40,7 @@ import type {
 } from '../../core/models/API/pokemon-bundle.model';
 import type { IAsset } from '../../core/models/asset.model';
 import type { IEvolutionChain } from '../../core/models/evolution-chain.model';
+import type { EvolutionChainLayout } from '../../components/Info/Evolution/Evolution';
 import { PokemonTypeCost } from '../../core/models/evolution.model';
 import {
   convertPokemonImageName,
@@ -147,8 +148,17 @@ type PokemonPageProps = IPokemonPage & { preparedDetail?: PreparedDetail<Pokemon
 const Pokemon = ({ routeKey, ...props }: PokemonPageProps & { routeKey?: string }) => {
   const tableLayoutRef = useRef<PokemonTableLayout>();
   const statsSnapshotRef = useRef<StatsSnapshot>();
+  const genderSkeletonCountRef = useRef(2);
+  const evolutionSkeletonChainRef = useRef<EvolutionChainLayout>();
   return (
-    <PokemonDetails key={routeKey} tableLayoutRef={tableLayoutRef} statsSnapshotRef={statsSnapshotRef} {...props} />
+    <PokemonDetails
+      key={routeKey}
+      tableLayoutRef={tableLayoutRef}
+      statsSnapshotRef={statsSnapshotRef}
+      genderSkeletonCountRef={genderSkeletonCountRef}
+      evolutionSkeletonChainRef={evolutionSkeletonChainRef}
+      {...props}
+    />
   );
 };
 
@@ -156,6 +166,8 @@ const PokemonDetails = (
   props: PokemonPageProps & {
     tableLayoutRef: React.MutableRefObject<PokemonTableLayout | undefined>;
     statsSnapshotRef: React.MutableRefObject<StatsSnapshot | undefined>;
+    genderSkeletonCountRef: React.MutableRefObject<number>;
+    evolutionSkeletonChainRef: React.MutableRefObject<EvolutionChainLayout | undefined>;
   }
 ) => {
   const { routerAction } = useRouter();
@@ -207,7 +219,11 @@ const PokemonDetails = (
   const [pokemonGoEvolutionChains, setPokemonGoEvolutionChains] = useState<IEvolutionChain[]>([]);
   const [pokemonGoForms, setPokemonGoForms] = useState<PokemonGoFormCatalogEntry[]>([]);
   const [moveRankings, setMoveRankings] = useState<PokemonMoveRanking[]>([]);
-  const [canonicalFormBundle, setCanonicalFormBundle] = useState<{ id: number; forms: PokemonForm[] }>();
+  const [canonicalFormBundle, setCanonicalFormBundle] = useState<{
+    id: number;
+    forms: PokemonForm[];
+    pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm'];
+  }>();
   const [releasedAlert, setReleasedAlert] = useState<ReleasedAlertSnapshot>();
 
   const [progress, setProgress] = useState(new PokemonProgress());
@@ -299,12 +315,13 @@ const PokemonDetails = (
       bundledPokemonGoForms: PokemonGoFormCatalogEntry[] = [],
       bundledPokemonGoAsset?: IAsset | null,
       bundledPokemonGoEvolutionChains: IEvolutionChain[] = [],
-      bundledFusionOptions: PokemonFusionOption[] = []
+      bundledFusionOptions: PokemonFusionOption[] = [],
+      pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm']
     ) => {
       const dataPokeList: IPokemonDetailInfo[] = [];
       const dataFormList: IPokemonFormDetail[][] = [];
       const soundCries: IFormSoundCry[] = [];
-      setCanonicalFormBundle({ id: specie.id, forms: varieties.flatMap(({ forms }) => forms) });
+      setCanonicalFormBundle({ id: specie.id, forms: varieties.flatMap(({ forms }) => forms), pokeApiBodyByForm });
       varieties.forEach(({ pokemon: pokeInfo, forms }) => {
         const pokeForm = forms.map((form) => PokemonFormDetail.setDetails(form));
         pokeInfo.isIncludeShadow = checkPokemonIncludeShadowForm(pokeInfo.name);
@@ -624,7 +641,8 @@ const PokemonDetails = (
           bundle.pokemonGo?.forms ?? [],
           bundle.pokemonGo?.asset,
           bundle.pokemonGo?.evolutionChains,
-          bundle.pokemonGo?.fusionOptions
+          bundle.pokemonGo?.fusionOptions,
+          bundle.pokeApiBodyByForm
         );
       };
       const handleError = (error: unknown) => {
@@ -1038,6 +1056,7 @@ const PokemonDetails = (
               ? {
                   num: currentDetails.id,
                   fullName: currentDetails.fullName || formName,
+                  form: currentDetails.form,
                   pokemonType: currentDetails.pokemonType,
                   gen: currentDetails.gen,
                   region: currentDetails.region,
@@ -1046,11 +1065,13 @@ const PokemonDetails = (
                   heightM: currentDetails.heightM,
                 }
               : undefined,
-            progress.isLoadedForms && Boolean(currentDetails)
+            progress.isLoadedForms && Boolean(currentDetails),
+            canonicalFormBundle?.id === currentPokemonId ? canonicalFormBundle?.pokeApiBodyByForm : undefined
           )}
         />
         <FormComponent
           statsSnapshotRef={props.statsSnapshotRef}
+          genderSkeletonCountRef={props.genderSkeletonCountRef}
           formList={formList}
           pokeData={pokeData}
           genderRate={data?.genderRate}
@@ -1072,6 +1093,7 @@ const PokemonDetails = (
               : undefined
           }
           defaultId={dataStorePokemon?.current?.id}
+          evolutionSkeletonChainRef={props.evolutionSkeletonChainRef}
           evolutionChain={evolutionChain}
           pokemonGoAsset={pokemonGoAsset}
           pokemonGoFusionOptions={pokemonGoFusionOptions}

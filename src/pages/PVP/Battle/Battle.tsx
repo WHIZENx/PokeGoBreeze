@@ -1,6 +1,16 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiError, getApiErrorMessage } from '../../../services/api-error';
-import React, { Fragment, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  Fragment,
+  startTransition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import '../PVP.scss';
 
 import SelectPoke, { createMoveAudio, type SelectPokeHandle } from './Select';
@@ -173,8 +183,8 @@ type AudioContextWindow = Window & {
 const isIOSAudioDevice =
   /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const audioContextWindow = window as AudioContextWindow;
-const shouldUseHTMLAudioPlayback =
-  isIOSAudioDevice || !(audioContextWindow.AudioContext ?? audioContextWindow.webkitAudioContext);
+const shouldUseHTMLAudioPlayback = (speed: number) =>
+  !(audioContextWindow.AudioContext ?? audioContextWindow.webkitAudioContext) || (isIOSAudioDevice && speed <= 4);
 const htmlAudioPoolSize = 3;
 const maxPvpTeamSize = 3;
 const teamOrderOptions = (teamSize: number) => {
@@ -225,16 +235,12 @@ class BattleState implements IBattleState {
 }
 
 const stopAudio = (audio: HTMLAudioElement | undefined) => {
-  if (audio && !audio.paused) {
+  if (audio) {
     audio.pause();
-    audio.currentTime = 0;
+    if (audio.currentTime !== 0) {
+      audio.currentTime = 0;
+    }
   }
-};
-
-const stopPokemonAudio = (pokemon: IPokemonBattle) => {
-  stopAudio(pokemon.audio?.fMove);
-  stopAudio(pokemon.audio?.cMovePri);
-  stopAudio(pokemon.audio?.cMoveSec);
 };
 
 const toSeedPokemon = (pokemon: IPokemonBattle): BattleSeedPokemon | undefined => {
@@ -503,7 +509,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     }
   };
 
-  const getTimelineReplayUrl = () => {
+  const getTimelineReplayLink = () => {
     if (!battleReplay || !isNotEmpty(pokemonCurr.timeline)) {
       return undefined;
     }
@@ -523,6 +529,10 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const url = new URL(`/pvp/battle/${battleReplay.battle.league}/replay`, window.location.origin);
     const seed = encodeBattleTimelineSeed(timelineState);
     url.searchParams.set('seed', seed);
+    return { seed, url: url.toString() };
+  };
+
+  const getShareTimelineUrl = ({ seed, url }: { seed: string; url: string }) => {
     if (replayLinkRequest.current?.seed === seed) {
       return replayLinkRequest.current.pending;
     }
@@ -532,20 +542,21 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         if (replayLinkRequest.current?.pending === pending) {
           replayLinkRequest.current = undefined;
         }
-        return url.toString();
+        return url;
       });
     replayLinkRequest.current = { seed, pending };
     return pending;
   };
 
   const shareTimeline = async () => {
-    const pending = getTimelineReplayUrl();
-    if (!pending) {
+    const replay = getTimelineReplayLink();
+    if (!replay) {
       showSnackbar('Run the Battle Simulator before sharing its timeline.', 'warning');
       return;
     }
     stopTimeline();
     try {
+      const pending = getShareTimelineUrl(replay);
       if (isMobile && navigator.share) {
         await navigator.share({
           title: 'PokéGO Breeze PvP Timeline Replay',
@@ -567,6 +578,20 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         return;
       }
       showSnackbar('Unable to share the replay link. Try Share Timeline again.', 'warning');
+    }
+  };
+
+  const copyFullReplayLink = async () => {
+    const replay = getTimelineReplayLink();
+    if (!replay) {
+      return;
+    }
+    stopTimeline();
+    try {
+      await navigator.clipboard.writeText(replay.url);
+      showSnackbar('Full replay link copied.', 'success');
+    } catch {
+      showSnackbar('Unable to copy the full replay link.', 'warning');
     }
   };
 
@@ -762,7 +787,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       const opponentTeam = [pokemonObj, ...pokemonObjBench];
       await exportBattleReportImage({
         leagueName: getPokemonBattleLeagueName(league),
-        replayUrl: await getTimelineReplayUrl(),
+        replayUrl: getTimelineReplayLink()?.url,
         turnDurationSeconds: optionsData.combatOptions.turnDurationSeconds || 0.5,
         player: pokemonCurr,
         opponent: pokemonObj,
@@ -780,8 +805,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const clearData = () => {
-    stopPokemonAudio(pokemonCurr);
-    stopPokemonAudio(pokemonObj);
+    resetTimeline();
     setPokemonObj(new PokemonBattle());
     setPokemonCurr(new PokemonBattle());
     setPokemonCurrBench([]);
@@ -1044,64 +1068,24 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   }, [windowWidth]);
 
   useEffect(() => {
-    if (!timelinePlay.current) {
+    if (!timelinePlayback.current) {
       return;
     }
-    cancelAnimationFrame(timelinePlay.current);
-    timelinePlay.current = null;
-    start.current = 0;
-    playingTimeline();
+    stopTimeline();
+    void playingTimeline();
   }, [duration]);
-
-  useEffect(() => {
-    pokemonStateRef.current = { curr: pokemonCurr, obj: pokemonObj };
-  }, [pokemonCurr, pokemonObj]);
-
-  useEffect(() => {
-    const applyVol = (audio: HTMLAudioElement | undefined) => {
-      if (audio) {
-        audio.volume = volume;
-        audio.muted = volume === 0;
-        if (volume === 0) {
-          stopAudio(audio);
-        }
-      }
-    };
-    applyVol(pokemonCurr.audio?.fMove);
-    applyVol(pokemonCurr.audio?.cMovePri);
-    applyVol(pokemonCurr.audio?.cMoveSec);
-    applyVol(pokemonObj.audio?.fMove);
-    applyVol(pokemonObj.audio?.cMovePri);
-    applyVol(pokemonObj.audio?.cMoveSec);
-  }, [volume, pokemonCurr.audio, pokemonObj.audio]);
 
   const toggleMute = () => {
     if (volume > 0) {
       prevVolume.current = volume;
-      setOptions({ ...options, volume: 0 });
+      setTimelineVolume(0);
     } else {
-      setOptions({ ...options, volume: prevVolume.current || 0 });
+      setTimelineVolume(prevVolume.current || 0);
     }
   };
 
-  useEffect(() => {
-    return () => {
-      if (timelinePlay.current) {
-        cancelAnimationFrame(timelinePlay.current);
-      }
-      if (timelineScrubFrame.current !== null) {
-        cancelAnimationFrame(timelineScrubFrame.current);
-      }
-      if (timelineScrubSettleTimer.current) {
-        clearTimeout(timelineScrubSettleTimer.current);
-      }
-      stopPokemonAudio(pokemonStateRef.current.curr);
-      stopPokemonAudio(pokemonStateRef.current.obj);
-    };
-  }, []);
-
   const clearDataPokemonCurr = (removeCMoveSec: boolean) => {
-    stopPokemonAudio(pokemonCurr);
+    stopTimeline();
     setPokemonObj(PokemonBattle.create({ ...pokemonObj, timeline: [] }));
     setPlayTimeline(new BattleState());
     if (removeCMoveSec) {
@@ -1118,7 +1102,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const clearDataPokemonObj = (removeCMoveSec: boolean) => {
-    stopPokemonAudio(pokemonObj);
+    stopTimeline();
     setPokemonCurr(PokemonBattle.create({ ...pokemonCurr, timeline: [] }));
     setPlayTimeline(new BattleState());
     if (removeCMoveSec) {
@@ -1135,6 +1119,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const timelinePlay = useRef<number | null>(null);
+  const timelinePlayback = useRef<AbortController>();
   const timelineScrubFrame = useRef<number | null>(null);
   const pendingTimelineScrub = useRef<{
     elem: HTMLDivElement;
@@ -1152,8 +1137,8 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   const arrStore = useRef<number[]>([]);
   const lastSoundIndex = useRef(-1);
   const lastTimelineIndex = useRef(-1);
-  const pokemonStateRef = useRef({ curr: pokemonCurr, obj: pokemonObj });
   const prevVolume = useRef(1);
+  const playbackVolume = useRef(volume);
   const moveAudioContext = useRef<AudioContext>();
   const moveAudioGain = useRef<GainNode>();
   const moveAudioData = useRef(new Map<string, ArrayBuffer>());
@@ -1162,7 +1147,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   const moveAudioDecodePending = useRef(new Map<string, Promise<void>>());
   const activeMoveAudio = useRef(new Set<AudioBufferSourceNode>());
   const htmlMoveAudioPools = useRef(new Map<HTMLAudioElement, HTMLAudioElement[]>());
-  const preparingMoveAudio = useRef(false);
+  const htmlMoveAudioUnlocks = useRef(new Map<HTMLAudioElement, symbol>());
 
   const getMoveAudioContext = useCallback(() => {
     if (!moveAudioContext.current) {
@@ -1240,15 +1225,13 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   );
 
   const getMoveAudio = useCallback(
-    () => [
-      pokemonCurr.audio?.fMove,
-      pokemonCurr.audio?.cMovePri,
-      pokemonCurr.audio?.cMoveSec,
-      pokemonObj.audio?.fMove,
-      pokemonObj.audio?.cMovePri,
-      pokemonObj.audio?.cMoveSec,
-    ],
-    [pokemonCurr.audio, pokemonObj.audio]
+    () =>
+      [pokemonCurr, ...pokemonCurrBench, pokemonObj, ...pokemonObjBench].flatMap(({ audio }) => [
+        audio?.fMove,
+        audio?.cMovePri,
+        audio?.cMoveSec,
+      ]),
+    [pokemonCurr, pokemonCurrBench, pokemonObj, pokemonObjBench]
   );
 
   const getHTMLMoveAudioPool = useCallback((audio: HTMLAudioElement) => {
@@ -1264,24 +1247,38 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     return pool;
   }, []);
 
-  const prepareHTMLMoveAudioPlayback = useCallback(async () => {
-    const audio = getMoveAudio()
-      .filter((item): item is HTMLAudioElement => Boolean(item))
-      .flatMap(getHTMLMoveAudioPool);
-    const unlock = audio.map((item) => {
-      item.muted = true;
-      item.load();
-      return item
-        .play()
-        .then(() => {
-          stopAudio(item);
-          item.volume = volume;
-          item.muted = volume === 0;
-        })
-        .catch(() => undefined);
-    });
-    await Promise.all(unlock);
-  }, [getHTMLMoveAudioPool, getMoveAudio, volume]);
+  const prepareHTMLMoveAudioPlayback = useCallback(
+    async (signal: AbortSignal) => {
+      const audio = getMoveAudio()
+        .filter((item): item is HTMLAudioElement => Boolean(item))
+        .flatMap(getHTMLMoveAudioPool);
+      const attempt = Symbol();
+      const unlocks = htmlMoveAudioUnlocks.current;
+      const unlock = audio.map((item) => {
+        unlocks.set(item, attempt);
+        item.muted = true;
+        item.load();
+        return item
+          .play()
+          .then(() => {
+            if (signal.aborted || unlocks.get(item) !== attempt) {
+              return;
+            }
+            stopAudio(item);
+            item.volume = playbackVolume.current;
+            item.muted = playbackVolume.current === 0;
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            if (unlocks.get(item) === attempt) {
+              unlocks.delete(item);
+            }
+          });
+      });
+      await Promise.all(unlock);
+    },
+    [getHTMLMoveAudioPool, getMoveAudio]
+  );
 
   const prepareMoveAudioPlayback = useCallback(async () => {
     const context = getMoveAudioContext();
@@ -1290,7 +1287,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     }
     const gain = moveAudioGain.current;
     if (gain) {
-      gain.gain.setValueAtTime(volume, context.currentTime);
+      gain.gain.setValueAtTime(playbackVolume.current, context.currentTime);
     }
 
     // iOS Safari requires resume/start to happen synchronously inside the Play gesture.
@@ -1302,7 +1299,18 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
 
     await resume;
     await Promise.all(getMoveAudio().map((audio) => decodeMoveAudio(audio, context)));
-  }, [decodeMoveAudio, getMoveAudio, getMoveAudioContext, volume]);
+  }, [decodeMoveAudio, getMoveAudio, getMoveAudioContext]);
+
+  const setTimelineVolume = (nextVolume: number) => {
+    const activePlayback = timelinePlayback.current;
+    const shouldPrepare = playbackVolume.current === 0 && nextVolume > 0;
+    playbackVolume.current = nextVolume;
+    setOptions((current) => ({ ...current, volume: nextVolume }));
+    if (activePlayback && shouldPrepare) {
+      const prepare = shouldUseHTMLAudioPlayback(duration) ? prepareHTMLMoveAudioPlayback : prepareMoveAudioPlayback;
+      void prepare(activePlayback.signal).catch(() => undefined);
+    }
+  };
 
   const stopDecodedMoveAudio = useCallback(() => {
     activeMoveAudio.current.forEach((source) => {
@@ -1316,14 +1324,34 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   }, []);
 
   const stopHTMLMoveAudio = useCallback(() => {
-    htmlMoveAudioPools.current.forEach((pool) => pool.forEach(stopAudio));
+    htmlMoveAudioUnlocks.current.clear();
+    htmlMoveAudioPools.current.forEach((pool) => {
+      pool.forEach((audio) => {
+        audio.muted = true;
+        stopAudio(audio);
+      });
+    });
   }, []);
+
+  const cancelTimelinePlayback = useCallback(() => {
+    timelinePlayback.current?.abort();
+    timelinePlayback.current = undefined;
+    if (timelinePlay.current !== null) {
+      cancelAnimationFrame(timelinePlay.current);
+      timelinePlay.current = null;
+    }
+    start.current = 0;
+    lastSoundIndex.current = -1;
+    stopDecodedMoveAudio();
+    stopHTMLMoveAudio();
+  }, [stopDecodedMoveAudio, stopHTMLMoveAudio]);
 
   useEffect(() => {
     getMoveAudio().forEach((audio) => void preloadMoveAudio(audio));
   }, [getMoveAudio, preloadMoveAudio]);
 
   useEffect(() => {
+    playbackVolume.current = volume;
     const context = moveAudioContext.current;
     const gain = moveAudioGain.current;
     if (context && gain) {
@@ -1336,30 +1364,15 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     htmlMoveAudioPools.current.forEach((pool) => {
       pool.forEach((audio) => {
         audio.volume = volume;
-        audio.muted = volume === 0;
+        audio.muted = volume === 0 || htmlMoveAudioUnlocks.current.has(audio);
       });
     });
   }, [stopDecodedMoveAudio, stopHTMLMoveAudio, volume]);
 
-  useEffect(
-    () => () => {
-      stopDecodedMoveAudio();
-      stopHTMLMoveAudio();
-      htmlMoveAudioPools.current.clear();
-      const context = moveAudioContext.current;
-      moveAudioContext.current = undefined;
-      moveAudioGain.current = undefined;
-      if (context?.state !== 'closed') {
-        void context?.close();
-      }
-    },
-    [stopDecodedMoveAudio, stopHTMLMoveAudio]
-  );
-
   const getTranslation = (elem: HTMLElement | null | undefined) =>
     elem ? toNumber(elem.style.transform.replace('translate(', '').replace('px, -50%)', '')) : 0;
 
-  const cancelTimelineScrub = () => {
+  const cancelTimelineScrub = useCallback(() => {
     if (timelineScrubFrame.current !== null) {
       cancelAnimationFrame(timelineScrubFrame.current);
       timelineScrubFrame.current = null;
@@ -1371,7 +1384,28 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     pendingTimelineScrub.current = undefined;
     latestTimelineScrubState.current = undefined;
     lastTimelineScrubStateAt.current = 0;
-  };
+  }, []);
+
+  useLayoutEffect(() => {
+    const onPageHide = () => {
+      cancelTimelineScrub();
+      cancelTimelinePlayback();
+      setPlayState(false);
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      cancelTimelineScrub();
+      cancelTimelinePlayback();
+      htmlMoveAudioPools.current.clear();
+      const context = moveAudioContext.current;
+      moveAudioContext.current = undefined;
+      moveAudioGain.current = undefined;
+      if (context?.state !== 'closed') {
+        void context?.close();
+      }
+    };
+  }, [cancelTimelinePlayback, cancelTimelineScrub]);
 
   const scheduleTimelineScrub = (elem: HTMLDivElement, position: number, offsets: number[]) => {
     pendingTimelineScrub.current = { elem, offsets, position };
@@ -1404,10 +1438,14 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     });
   };
 
-  const onPlayLineMove = (e: TimelineEvent<HTMLDivElement>) => {
-    if (timelinePlay.current !== null) {
+  const interruptTimelinePlayback = () => {
+    if (timelinePlayback.current) {
       stopTimeline();
     }
+  };
+
+  const onPlayLineMove = (e: TimelineEvent<HTMLDivElement>) => {
+    interruptTimelinePlayback();
     const elem = playLine.current;
     const rect = e.currentTarget.getBoundingClientRect();
     const maxPosition = Math.max(0, toNumber(timelineNormal.current?.clientWidth) - 2);
@@ -1427,9 +1465,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const onPlayLineFitMove = (e: TimelineEvent<HTMLDivElement>) => {
-    if (timelinePlay.current !== null) {
-      stopTimeline();
-    }
+    interruptTimelinePlayback();
     const elem = playLine.current;
     const rect = e.currentTarget.getBoundingClientRect();
     const maxPosition = toNumber(timelineFit.current?.clientWidth);
@@ -1450,23 +1486,26 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const playingTimeline = async () => {
-    cancelTimelineScrub();
-    if (preparingMoveAudio.current) {
+    if (timelinePlayback.current) {
       return;
     }
-    if (volume > 0) {
-      preparingMoveAudio.current = true;
-      try {
-        if (shouldUseHTMLAudioPlayback) {
-          await prepareHTMLMoveAudioPlayback();
-        } else {
-          await prepareMoveAudioPlayback();
-        }
-      } finally {
-        preparingMoveAudio.current = false;
-      }
-    }
+    cancelTimelineScrub();
+    const playback = new AbortController();
+    const { signal } = playback;
+    const pathname = window.location.pathname;
+    timelinePlayback.current = playback;
     setPlayState(true);
+    if (playbackVolume.current > 0) {
+      const prepare = shouldUseHTMLAudioPlayback(duration) ? prepareHTMLMoveAudioPlayback : prepareMoveAudioPlayback;
+      await prepare(signal).catch(() => undefined);
+    }
+    if (signal.aborted) {
+      return;
+    }
+    if (window.location.pathname !== pathname) {
+      stopTimeline();
+      return;
+    }
     lastSoundIndex.current = -1;
     lastTimelineIndex.current = -1;
     const range = pokemonCurr.timeline.length;
@@ -1504,9 +1543,17 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       start.current = performance.now();
     }
     timelinePlay.current = requestAnimationFrame(function animate(timestamp: number) {
+      if (signal.aborted) {
+        return;
+      }
+      if (window.location.pathname !== pathname) {
+        stopTimeline();
+        return;
+      }
+      const offsets = timelineType === TimelineType.Normal ? arrBound.current : arrStore.current;
+      const elapsed = Math.max(0, timestamp - start.current);
+      const durationFactor = Math.min(1, (elapsed * duration) / (500 * Math.max(1, offsets.length)));
       if (timelineType === TimelineType.Normal) {
-        const durationFactor =
-          Math.min(1, Math.max(0, (timestamp - start.current) / (500 * arrBound.current.length))) * duration;
         const clientWidth = toNumber(timelineNormal.current?.clientWidth);
         const clientWidthContainer = toNumber(timelineNormalContainer.current?.clientWidth);
         const width = Math.min(clientWidth - 2, xCurrent + durationFactor * (clientWidth - 2));
@@ -1530,8 +1577,6 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         }
       } else {
         const clientWidth = toNumber(timelineFit.current?.clientWidth);
-        const durationFactor =
-          Math.min(1, Math.max(0, (timestamp - start.current) / (500 * arrStore.current.length))) * duration;
         const width = Math.min(clientWidth, xCurrent + durationFactor * clientWidth);
         if (elem) {
           elem.style.transform = `translate(${width}px, -50%)`;
@@ -1550,16 +1595,8 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   };
 
   const stopTimeline = () => {
+    cancelTimelinePlayback();
     setPlayState(false);
-    cancelAnimationFrame(toNumber(timelinePlay.current));
-    timelinePlay.current = null;
-    start.current = 0;
-    lastSoundIndex.current = -1;
-    stopDecodedMoveAudio();
-    stopHTMLMoveAudio();
-    stopPokemonAudio(pokemonCurr);
-    stopPokemonAudio(pokemonObj);
-    return;
   };
 
   const resetTimeline = () => {
@@ -1597,49 +1634,51 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     }
   };
 
-  const playMoveAudio = (pokemon: IPokemonBattle, entry: ITimeline | undefined) => {
-    if (!entry || volume === 0) {
+  const playTimelineEntryAudio = (pokemon: IPokemonBattle, entry: ITimeline | undefined) => {
+    const currentVolume = playbackVolume.current;
+    if (!entry || currentVolume === 0) {
       return;
     }
     let audio: HTMLAudioElement | undefined;
     if (entry.type === AttackType.Fast) {
       audio = pokemon.audio?.fMove;
     } else if (entry.type === AttackType.Charge) {
-      audio =
-        pokemon.cMoveSec && entry.move && entry.move.name === pokemon.cMoveSec.name
-          ? pokemon.audio?.cMoveSec
-          : pokemon.audio?.cMovePri;
+      const isSecondary = pokemon.cMoveSec && entry.move?.name === pokemon.cMoveSec.name;
+      audio = isSecondary ? pokemon.audio?.cMoveSec : pokemon.audio?.cMovePri;
     }
-    if (audio) {
-      if (shouldUseHTMLAudioPlayback) {
-        const availableAudio = getHTMLMoveAudioPool(audio).find((item) => item.paused || item.ended);
-        if (availableAudio) {
-          availableAudio.muted = false;
-          availableAudio.volume = volume;
-          void availableAudio.play().catch(() => undefined);
-        }
-        return;
-      }
-      const context = getMoveAudioContext();
-      const buffer = moveAudioBuffers.current.get(audio.src);
-      if (context) {
-        if (!buffer) {
-          void decodeMoveAudio(audio, context);
-          return;
-        }
-        const source = context.createBufferSource();
-        source.buffer = buffer;
-        source.connect(moveAudioGain.current ?? context.destination);
-        source.onended = () => activeMoveAudio.current.delete(source);
-        activeMoveAudio.current.add(source);
-        source.start();
-        return;
-      }
-      audio.muted = false;
-      audio.volume = volume;
-      audio.currentTime = 0;
-      void audio.play().catch(() => undefined);
+    if (!audio) {
+      return;
     }
+    const context = shouldUseHTMLAudioPlayback(duration) ? undefined : getMoveAudioContext();
+    if (!context) {
+      const availableAudio = getHTMLMoveAudioPool(audio).find(
+        (item) => !htmlMoveAudioUnlocks.current.has(item) && (item.paused || item.ended)
+      );
+      if (availableAudio) {
+        try {
+          availableAudio.playbackRate = duration;
+        } catch {
+          availableAudio.playbackRate = 1;
+        }
+        availableAudio.preservesPitch = true;
+        availableAudio.muted = false;
+        availableAudio.volume = currentVolume;
+        void availableAudio.play().catch(() => undefined);
+      }
+      return;
+    }
+    const buffer = moveAudioBuffers.current.get(audio.src);
+    if (!buffer) {
+      void decodeMoveAudio(audio, context);
+      return;
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = duration;
+    source.connect(moveAudioGain.current ?? context.destination);
+    source.onended = () => activeMoveAudio.current.delete(source);
+    activeMoveAudio.current.add(source);
+    source.start();
   };
 
   const updateTimeline = (index: number, sound = false, immediate = false) => {
@@ -1678,8 +1717,8 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const opponentIndex = pokeObjData?.activeIndex ?? 0;
     if (sound && index !== lastSoundIndex.current) {
       lastSoundIndex.current = index;
-      playMoveAudio(playerTeam[playerIndex] ?? pokemonCurr, pokeCurrData);
-      playMoveAudio(opponentTeam[opponentIndex] ?? pokemonObj, pokeObjData);
+      playTimelineEntryAudio(playerTeam[playerIndex] ?? pokemonCurr, pokeCurrData);
+      playTimelineEntryAudio(opponentTeam[opponentIndex] ?? pokemonObj, pokeObjData);
     }
     if (index === lastTimelineIndex.current && !immediate) {
       return;
@@ -2552,8 +2591,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       );
       clearBattleResult();
     };
-    const removeBenchMember = (index: number, pokemon: IPokemonBattle) => {
-      stopPokemonAudio(pokemon);
+    const removeBenchMember = (index: number) => {
       benchStatRefs.splice(index, 1);
       selectRefs.splice(index + 1, 1);
       setBench((current) => current.filter((_, memberIndex) => memberIndex !== index));
@@ -2561,7 +2599,6 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       clearBattleResult();
     };
     const clearLeadMember = () => {
-      stopTimeline();
       arrBound.current = [];
       arrStore.current = [];
       setTimelineCursor(-1);
@@ -2614,7 +2651,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               onMouseDown={stopHeaderAction}
               onClick={(event) => {
                 stopHeaderAction(event);
-                removeBenchMember(benchIndex, pokemon);
+                removeBenchMember(benchIndex);
               }}
             >
               <RemoveCircleIcon fontSize="small" />
@@ -3117,10 +3154,6 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     ? `${getPokemonBattleLeagueName(league)} · ${battleRuleTitle}`
     : battleRuleTitle;
   const ruleConditions = selectedBattleRule?.conditions;
-  const rulePokemonName = (name: string | undefined, id: number | undefined, form: string | undefined) =>
-    `${name ? splitAndCapitalize(name.toLowerCase(), '_', ' ') : `#${id ?? '?'}`}${
-      form && form.toLowerCase() !== 'normal' ? ` (${splitAndCapitalize(form.toLowerCase(), '_', ' ')})` : ''
-    }`;
   const standardMaxCp = league === BattleLeagueCPType.InsMaster ? undefined : league;
   const renderRulePokemonList = (items: ILeague['conditions']['whiteList']) => (
     <div className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-wrap tw-gap-1.5">
@@ -3136,7 +3169,10 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             pokemonType={item.pokemonType}
             size={28}
           />
-          <span>{rulePokemonName(item.name, item.id, item.form)}</span>
+          <span>{item.name ? splitAndCapitalize(item.name.toLowerCase(), '_', ' ') : `#${item.id ?? '?'}`}</span>
+          {item.form && item.form.toLowerCase() !== 'normal' && (
+            <LabelBadge>{splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}</LabelBadge>
+          )}
         </span>
       ))}
     </div>
@@ -3374,7 +3410,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                       )}
                     </div>
                   )}
-                  <div>
+                  <div onMouseEnter={interruptTimelinePlayback}>
                     {timelineType === TimelineType.Normal ? (
                       <Fragment>
                         {Timeline(
@@ -3465,7 +3501,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                           max={1}
                           step={0.01}
                           value={volume}
-                          onChange={(_, val) => setOptions({ ...options, volume: val as number })}
+                          onChange={(_, val) => setTimelineVolume(val as number)}
                           aria-label="Sound volume"
                           sx={{
                             width: 100,
@@ -3492,8 +3528,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                       <ButtonMui
                         startIcon={playState ? <PauseIcon /> : <PlayArrowIcon />}
                         label={playState ? 'Stop' : 'Play'}
-                        onMouseDown={() => (isMobile ? undefined : playState ? stopTimeline() : playingTimeline())}
-                        onTouchEnd={() => (isMobile ? (playState ? stopTimeline() : playingTimeline()) : undefined)}
+                        onClick={() => (timelinePlayback.current ? stopTimeline() : void playingTimeline())}
                       />
                       <ButtonMui
                         color="error"
@@ -3510,6 +3545,12 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                         startIcon={<OndemandVideoIcon />}
                         label="Share Timeline"
                         onClick={() => void shareTimeline()}
+                      />
+                      <ButtonMui
+                        variant="outlined"
+                        startIcon={<ContentCopyIcon />}
+                        label="Copy Full Replay Link"
+                        onClick={() => void copyFullReplayLink()}
                       />
                     </div>
                   </div>

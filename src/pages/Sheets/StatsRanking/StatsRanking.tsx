@@ -29,6 +29,7 @@ import { getValueOrDefault, isNullOrUndefined, toNumber } from '../../../utils/e
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 import type {
+  PokemonBundle,
   PokemonBundleVariety,
   PokemonGoFormCatalogEntry,
   PokemonMoveRanking,
@@ -154,6 +155,7 @@ interface StatsRankingPokemonBundle {
   moveRankings: PokemonMoveRanking[];
   pokemonGoForms: PokemonGoFormCatalogEntry[];
   varieties: PokemonBundleVariety[];
+  pokeApiBodyByForm?: PokemonBundle['pokeApiBodyByForm'];
 }
 
 const getSortId = (statsType: string | null) => {
@@ -305,6 +307,7 @@ const StatsRanking = () => {
           moveRankings: data.data.moveRankings ?? [],
           pokemonGoForms: data.data.pokemonGo?.forms ?? [],
           varieties: data.data.varieties,
+          pokeApiBodyByForm: data.data.pokeApiBodyByForm,
         };
         pokemonBundleCache.current.set(selectedId, bundle);
         setPokemonBundle({ id: selectedId, data: bundle });
@@ -515,7 +518,11 @@ const StatsRanking = () => {
         imageSkeletonTestId="stats-ranking-profile-image-skeleton"
         profileModifier={profileModifier}
         classificationLabels={classificationLabels}
-        table={buildPokemonDetailHeroTable(select, !loading && Boolean(select))}
+        table={buildPokemonDetailHeroTable(
+          select,
+          !loading && Boolean(select && selectedBundle),
+          selectedBundle?.pokeApiBodyByForm
+        )}
       />
       <div className="pokemon-detail-sections tw-grid tw-gap-4 xl:tw-grid-cols-2">
         <section className="pokemon-detail-section" data-testid="stats-ranking-stats-section">

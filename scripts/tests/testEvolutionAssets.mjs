@@ -52,7 +52,11 @@ assert.match(pokemonDetailModel, /isBaby: boolean/);
 assert.match(pokemonDetailModel, /isBaby = false/);
 assert.match(pokemonDetailModel, /obj\.isBaby = data\.isBaby/);
 assert.match(evolution, /pokemon\.isBaby,/);
-assert.match(evolution, /value\.isBaby && <span className="caption tw-text-error">\(Baby\)<\/span>/);
+assert.match(evolution, /value\.isBaby && <LabelBadge tone="success">Baby<\/LabelBadge>/);
+assert.match(
+  evolution,
+  /isCurrent && \(\s*<LabelBadge tone="info" data-testid="evolution-current-marker" data-evolution-current-id=\{value\.id\}>\s*Current\s*<\/LabelBadge>/
+);
 assert.match(display, /findExactAssetForm\(id, form\)/);
 assert.match(display, /if \(formVaries\)/);
 assert.match(display, /sortAnimationSources\(animation\?\.sources \?\? \[\]\)/);
@@ -68,7 +72,9 @@ assert.match(display, /<PokemonTableIcon/);
 assert.match(display, /exactMiniIcon !== undefined/);
 assert.equal(iconManifest.indexes.darkraimega, 1438, 'Darkrai Mega must have an exact vendored minisprite fallback');
 assert.match(display, /className="evolution-form-badge"/);
-assert.match(display, /title=\{formLabel\}/);
+assert.match(display, /title=\{isLoading \? undefined : formLabel\}/);
+assert.match(display, /<EvolutionPokemonFrame[\s\S]*image=\{image\}/);
+assert.match(display, /<Skeleton variant="circular"[\s\S]*stage/);
 assert.match(fusion, /option\.targetPokemonType/);
 assert.match(fusion, /pokemonType=\{pokemonType\}/);
 assert.match(fusion, /data-fusion-target-pokemon-type=\{option\.targetPokemonType\}/);
@@ -79,7 +85,20 @@ assert.match(evolutionStyles, /\.evolution-connector\s*\{[\s\S]*z-index: auto !i
 assert.match(evolutionStyles, /\.evolution-connector-canvas\s*\{[\s\S]*z-index: 0;/);
 assert.match(evolutionStyles, /\.evolution-connector > div\s*\{[\s\S]*z-index: 1;/);
 assert.match(evolutionStyles, /\.evo-arrow-details\s*\{[\s\S]*z-index: 1;/);
-assert.match(evolutionStyles, /\.evolution-assets-loading \.evolution-connector\s*\{[\s\S]*visibility: hidden/);
+assert.match(
+  evolutionStyles,
+  /\.evolution-assets-loading \.evolution-connector:not\(\.evolution-skeleton-connector\)\s*\{[\s\S]*visibility: hidden/
+);
+assert.match(
+  evolution,
+  /startAnchor=\{\{ position: 'right', offset: \{ x: isSkeleton \? EVOLUTION_SKELETON_ARROW_GAP : -8 \} \}\}[\s\S]*endAnchor=\{\{ position: 'left', offset: \{ x: isSkeleton \? -EVOLUTION_SKELETON_ARROW_GAP : 8 \} \}\}/,
+  'Loading arrows must end outside the opaque node placeholders.'
+);
+assert.match(
+  evolutionStyles,
+  /\.evolution-skeleton-connector > \.evolution-connector-canvas\s*\{\s*@apply tw-z-2;/,
+  'Loading connector lines must paint above their condition placeholders.'
+);
 assert.match(display, /const normalizedForm = form\.replaceAll\('-', '_'\)\.toUpperCase\(\)/);
 assert.match(
   display,

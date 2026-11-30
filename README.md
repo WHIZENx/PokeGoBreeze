@@ -266,7 +266,7 @@ Classification badges show Legendary, Mythical, Ultra Beast, and Baby status, to
 Badges sit centered below the Pokémon image, outside the profile table, and reserve a fixed height while navigating between Pokémon IDs, including species without badges.
 Each classification has a distinct color and decorative icon alongside its text label.
 Canonical display names remain separate from their underlying Pokémon GO form identity so stats, ranks, moves, encounter data, and assets stay synchronized without duplicating equivalent forms. PokéAPI-only forms remain selectable but display as not released in GO and do not borrow GO stats, assets, ranks, or availability from the canonical default.
-The form selector's “GO-specific form” label describes a GO data identity absent from PokéAPI, not release availability. Release alerts use the exact form's API `releasedGO` value. Counters require GO Defense and typing rather than a sprite or release flag; unreleased forms with those values can show calculated counters without implying they are obtainable.
+The **GO Form** badge marks forms defined in Pokémon GO data without a matching PokéAPI entry. Release alerts use the exact form's API `releasedGO` value. Counters require GO Defense and typing rather than a sprite or release flag; unreleased forms with those values can show calculated counters without implying they are obtainable.
 
 #### **Move Details** (`/move/:id`)
 Displays move identity and type, weather boost, PVE/PVP power and energy values, PVP buffs, timing and damage-window metadata, DPS/EPS comparisons, and Pokémon that can learn the move.
@@ -298,7 +298,7 @@ League team-performance data with top performers, team combinations, move sets, 
 
 #### **PVP Battle Simulator** (`/pvp/battle`, `/pvp/battle/:cp`, `/pvp/battle/:cp/replay`)
 Compares two Pokémon using selected league, IV, move, and shield settings, then presents the API simulation as an animated battle timeline. Replay routes restore a serialized battle for deterministic playback.
-Share Battle generates a compact setup link. Share Timeline and PNG reports use a short `/r/` replay URL when replay storage is available. Older links still work.
+Share Battle generates a compact setup link. PNG reports embed the replay seed in the URL. Share Timeline uses a short `/r/` replay URL when storage is available and falls back to a seed link. Copy Full Replay Link copies the seed URL directly. Older links still work.
 
 #### **PVP Pokémon Analysis** (`/pvp/:cp/:serie/:pokemon`)
 League-specific Pokémon analysis with scores, recommended moves, calculated stats, and best matchup/counter lists.
@@ -394,8 +394,8 @@ Displays the application error page for unmatched URLs. Runtime errors are handl
 - **Data consistency**: Accept supported processed-data schemas and consume mutually dependent sections from one source snapshot.
 - **Focused loading**: Minimize initial payloads by fetching only the sections required by the current route.
 - **Resilient navigation**: Keep the current page visible while the destination
-  module and shared data load. Pokémon Details, Move Details, and Pokémon PvP
-  Details also prepare their main API response before displaying the destination.
+  module and shared data load. The Pokédex prepares its first page, and Pokémon
+  Details, Move Details, and Pokémon PvP Details prepare their main API response.
   The header progress bar starts on pathname changes and hides as soon as the
   destination is displayed. Query changes within a page use its loading
   indicators. A direct entry shows the static header until React can display

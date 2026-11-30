@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import InputMui from '../../components/Commons/Inputs/InputMui';
@@ -35,7 +36,14 @@ const TrainerPokemonSettings = ({ levels, build, onChange }: TrainerPokemonSetti
           value={build.level?.toString() ?? 'auto'}
           onChangeSelect={(value) => onChange({ ...build, level: value === 'auto' ? undefined : Number(value) })}
           menuItems={[
-            { value: 'auto', label: 'Auto (highest eligible)' },
+            {
+              value: 'auto',
+              label: (
+                <>
+                  Auto<LabelBadge className="tw-ml-1">Highest eligible</LabelBadge>
+                </>
+              ),
+            },
             ...levels.map((level) => ({ value: level.toString(), label: level })),
           ]}
         />

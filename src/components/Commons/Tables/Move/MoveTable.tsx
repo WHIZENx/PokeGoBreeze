@@ -1,3 +1,4 @@
+import LabelBadge from '../../Badges/LabelBadge';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { getKeyWithData, splitAndCapitalize } from '../../../../utils/utils';
 
@@ -419,7 +420,9 @@ const TableMove = (props: ITableMoveComponent) => {
                           <tr className="tw-text-center">
                             <th className="table-sub-header">
                               <span className="tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5">
-                                <span>Max Moves (Max Battles only)</span>
+                                <span>
+                                  Max Moves <LabelBadge tone="accent">Max Battles only</LabelBadge>
+                                </span>
                                 {optionsData.maxBattle.enabled ? (
                                   <Tooltips
                                     arrow

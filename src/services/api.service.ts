@@ -1,6 +1,7 @@
 import axios, { AxiosRequestConfig, AxiosResponse, AxiosStatic, CancelTokenSource } from 'axios';
 import { APIUrl } from './constants';
 import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
+import { isPokedexApiResponse, type PokedexApiResponse } from '../core/models/API/pokedex.model';
 import { getValueOrDefault, isEqual, isInclude } from '../utils/extension';
 import { EqualMode, IncludeMode } from '../utils/enums/string.enum';
 import { ItemEvolutionRequireType, ItemLureRequireType } from '../core/enums/option.enum';
@@ -546,6 +547,14 @@ class APIService {
 
   getPokedex(params: Record<string, string | number | boolean | undefined>) {
     return this.getInternalQueryUrl('pokedex', params);
+  }
+
+  async fetchPokedexPage(url: string, signal: AbortSignal) {
+    const { data } = await this.getFetchUrl<PokedexApiResponse>(url, { signal });
+    if (!isPokedexApiResponse(data)) {
+      throw new Error('The Pokédex service returned an invalid response. Please try again.');
+    }
+    return data;
   }
 
   getTypesData(params: Record<string, string | number | boolean | undefined>) {

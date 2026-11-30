@@ -316,6 +316,7 @@ export interface ISelectBadgeComponent {
 }
 
 export interface ICustomDataTableProps<T> extends Partial<TableProps<T>> {
+  headerLoadingLabel?: string;
   isAutoSearch?: boolean;
   menuItems?: IMenuItem<T>[];
   customColumns?: TableColumnModify<T>[];
@@ -357,8 +358,10 @@ export interface IPokemonTableComponent {
   gen: number | string | undefined;
   region: string | undefined;
   version: string | undefined;
-  weightKg: number | undefined;
-  heightM: number | undefined;
+  weightKg: number | null | undefined;
+  weightFromPokeApi?: boolean;
+  heightM: number | null | undefined;
+  heightFromPokeApi?: boolean;
   className?: string;
   isLoadedForms?: boolean;
 }

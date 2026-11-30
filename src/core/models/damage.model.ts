@@ -3,24 +3,6 @@ import { minLevel } from '../../utils/helpers/options-context.helpers';
 import { IPokemonFormModify } from './API/form.model';
 import { ICombat } from './combat.model';
 
-export interface ILabelDamage {
-  label?: number;
-  color?: string;
-  style: string;
-}
-
-export class LabelDamage implements ILabelDamage {
-  label?: number;
-  color?: string;
-  style = '';
-
-  static create(value: ILabelDamage) {
-    const obj = new LabelDamage();
-    Object.assign(obj, value);
-    return obj;
-  }
-}
-
 export interface IBattleState {
   isStab: boolean;
   isWb: boolean;

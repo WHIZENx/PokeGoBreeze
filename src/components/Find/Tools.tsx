@@ -1,16 +1,15 @@
-import React, { Fragment, useCallback, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import Stats from '../Info/Stats/Stats';
 import { calculateRaidStat } from '../../utils/calculate';
 
 import { RAID_BOSS_TIER } from '../../utils/constants';
 
 import { getFormFromForms } from '../../utils/utils';
-import { IStatsAtk, IStatsDef, IStatsProd, StatsRankingPokemonGO, IStatsSta } from '../../core/models/stats.model';
+import { StatsRankingPokemonGO } from '../../core/models/stats.model';
 import { IToolsComponent } from '../models/component.model';
 import { TypeAction } from '../../enums/type.enum';
-import { isNotEmpty, isUndefined, toNumber } from '../../utils/extension';
+import { isUndefined, toNumber } from '../../utils/extension';
 import useStats from '../../composables/useStats';
-import useSearch from '../../composables/useSearch';
 import StatsTable from '../Commons/Tables/Stats/StatsTable';
 import SelectTierMui from '../Commons/Selects/SelectTierMui';
 import { normalizeRaidSelection } from '../../utils/raid-tier';
@@ -18,34 +17,33 @@ import useDataStore from '../../composables/useDataStore';
 
 const Tools = (props: IToolsComponent) => {
   const { statsData } = useStats();
-  const { searchingToolCurrentData, searchingToolObjectData } = useSearch();
   const { optionsData } = useDataStore();
-  const searchingToolData = props.isObjective ? searchingToolObjectData : searchingToolCurrentData;
+  const pokemonId = props.form?.defaultId;
+  const formName = props.form?.form.formName;
+  const pokemonType = props.form?.form.pokemonType;
+  const pokemonClass = props.pokemon?.pokemonClass;
   const [currTier, setCurrTier] = useState(props.tier);
   const [raidLevel, setRaidLevel] = useState<string>();
 
-  const [statsPokemon, setStatsPokemon] = useState<StatsRankingPokemonGO>();
+  const statsPokemon = useMemo<StatsRankingPokemonGO | undefined>(() => {
+    if (!pokemonId || !statsData) {
+      return undefined;
+    }
 
-  const filterFormList = useCallback(
-    (stats: (IStatsAtk | IStatsDef | IStatsSta | IStatsProd)[]) =>
-      getFormFromForms(
-        stats,
-        props.id,
-        searchingToolData?.form?.form?.formName,
-        searchingToolData?.form?.form?.pokemonType
-      ),
-    [props.id, searchingToolData?.form?.form?.formName, searchingToolData?.form?.form?.pokemonType]
-  );
+    return {
+      atk: getFormFromForms(statsData.attack?.ranking, pokemonId, formName, pokemonType),
+      def: getFormFromForms(statsData.defense?.ranking, pokemonId, formName, pokemonType),
+      sta: getFormFromForms(statsData.stamina?.ranking, pokemonId, formName, pokemonType),
+      prod:
+        props.isRaid && props.tier && !props.isHide
+          ? undefined
+          : getFormFromForms(statsData.statProd?.ranking, pokemonId, formName, pokemonType),
+    };
+  }, [statsData, pokemonId, formName, pokemonType, props.isRaid, props.tier, props.isHide]);
 
   useEffect(() => {
     const enhancedRaidLevels = new Set(optionsData?.raid.entryCosts.map((entry) => entry.raidLevel) ?? []);
-    const selection = normalizeRaidSelection(
-      props.tier,
-      raidLevel,
-      searchingToolData?.form?.form?.pokemonType,
-      searchingToolData?.pokemon?.pokemonClass,
-      enhancedRaidLevels
-    );
+    const selection = normalizeRaidSelection(props.tier, raidLevel, pokemonType, pokemonClass, enhancedRaidLevels);
     if (!selection?.tier || !selection.value) {
       return;
     }
@@ -56,75 +54,17 @@ const Tools = (props: IToolsComponent) => {
     if (selection.tier !== props.tier) {
       props.setTier?.(selection.tier);
     }
-  }, [
-    searchingToolData?.form?.form?.formName,
-    searchingToolData?.form?.form?.pokemonType,
-    props.id,
-    props.setTier,
-    props.tier,
-    raidLevel,
-    optionsData?.raid.entryCosts,
-    searchingToolData?.pokemon?.pokemonClass,
-  ]);
+  }, [pokemonType, props.setTier, props.tier, raidLevel, optionsData?.raid.entryCosts, pokemonClass]);
 
   useEffect(() => {
-    if (
-      statsData?.attack?.ranking &&
-      statsData?.defense?.ranking &&
-      statsData?.stamina?.ranking &&
-      statsData?.statProd?.ranking
-    ) {
-      const formResult: StatsRankingPokemonGO = {
-        atk: filterFormList(statsData.attack.ranking),
-        def: filterFormList(statsData.defense.ranking),
-        sta: filterFormList(statsData.stamina.ranking),
-        prod: filterFormList(statsData.statProd.ranking),
-      };
-
-      setStatsPokemon({
-        atk: formResult.atk,
-        def: formResult.def,
-        sta: formResult.sta,
-        prod: props.isRaid && props.tier && !props.isHide ? undefined : formResult.prod,
-      });
-      if (
-        searchingToolData?.form?.form &&
-        isNotEmpty(props.dataPoke) &&
-        props.onSetStats &&
-        !isUndefined(formResult.atk) &&
-        !isUndefined(formResult.def) &&
-        !isUndefined(formResult.sta)
-      ) {
-        props.onSetStats(
-          TypeAction.Atk,
-          props.isRaid && props.tier && !props.isHide
-            ? calculateRaidStat(formResult.atk.attack, props.tier)
-            : toNumber(formResult.atk.attack)
-        );
-        props.onSetStats(
-          TypeAction.Def,
-          props.isRaid && props.tier && !props.isHide
-            ? calculateRaidStat(formResult.def.defense, props.tier)
-            : toNumber(formResult.def.defense)
-        );
-        props.onSetStats(
-          TypeAction.Sta,
-          props.isRaid && props.tier && !props.isHide
-            ? RAID_BOSS_TIER[props.tier].sta
-            : toNumber(formResult.sta.stamina)
-        );
-      }
+    const { atk, def, sta } = statsPokemon ?? {};
+    if (props.onSetStats && !isUndefined(atk) && !isUndefined(def) && !isUndefined(sta)) {
+      const isRaid = props.isRaid && props.tier && !props.isHide;
+      props.onSetStats(TypeAction.Atk, isRaid ? calculateRaidStat(atk.attack, props.tier) : toNumber(atk.attack));
+      props.onSetStats(TypeAction.Def, isRaid ? calculateRaidStat(def.defense, props.tier) : toNumber(def.defense));
+      props.onSetStats(TypeAction.Sta, isRaid ? RAID_BOSS_TIER[props.tier].sta : toNumber(sta.stamina));
     }
-  }, [
-    filterFormList,
-    searchingToolData?.form?.form,
-    props.dataPoke,
-    props.id,
-    statsData,
-    props.isRaid,
-    props.tier,
-    props.isHide,
-  ]);
+  }, [statsPokemon, props.isRaid, props.tier, props.isHide]);
 
   return (
     <Fragment>
@@ -138,13 +78,13 @@ const Tools = (props: IToolsComponent) => {
             setCurrTier={setCurrTier}
             setRaidLevel={setRaidLevel}
             clearData={() => props.onClearStats?.(true)}
-            pokemonType={searchingToolData?.form?.form?.pokemonType}
-            pokemonClass={searchingToolData?.pokemon?.pokemonClass}
+            pokemonType={pokemonType}
+            pokemonClass={pokemonClass}
           />
           <StatsTable
             isLoadedForms={!!statsPokemon}
             tier={currTier}
-            pokemonType={searchingToolData?.form?.form?.pokemonType}
+            pokemonType={pokemonType}
             statATK={statsPokemon?.atk?.attack}
             statDEF={statsPokemon?.def?.defense}
             statSTA={statsPokemon?.sta?.stamina}
@@ -157,9 +97,10 @@ const Tools = (props: IToolsComponent) => {
           statDEF={statsPokemon?.def}
           statSTA={statsPokemon?.sta}
           statProd={statsPokemon?.prod}
-          stats={searchingToolData?.pokemon?.statsGO}
-          id={props.id}
-          form={searchingToolData?.pokemon?.form}
+          stats={props.pokemon?.statsGO}
+          id={pokemonId}
+          form={props.pokemon?.form}
+          isLoading={props.isLoading}
         />
       )}
     </Fragment>

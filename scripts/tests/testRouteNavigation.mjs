@@ -11,6 +11,12 @@ const detailRoutesSource = await readFile(
   'utf8'
 );
 const indexSource = await readFile(new URL('../../src/index.tsx', import.meta.url), 'utf8');
+assert.match(
+  detailRoutesSource,
+  /if \(location\.pathname === '\/'\) \{\s*const url = APIService\.getPokedex\(defaultPokedexQuery\);\s*return \{ pokedex: await prepareDetail\(url, APIService\.fetchPokedexPage\(url, signal\)\) \}/,
+  'The home route must prepare the first Pokédex result before hiding the header loading bar.'
+);
+assert.match(routesSource, /<Page styleSheet=\{styleSheet\} preparedPage=\{details\.pokedex\} \/>/);
 const linkToTopSource = await readFile(new URL('../../src/components/Link/LinkToTop.tsx', import.meta.url), 'utf8');
 const pokemonPageSource = await readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8');
 const movePageSource = await readFile(new URL('../../src/pages/Move/Move.tsx', import.meta.url), 'utf8');
@@ -96,7 +102,7 @@ if (
   failures.push('cached processed data sections are dispatched to Redux repeatedly');
 }
 assert.match(routesSource, /<Pokemon routeKey=\{location\.pathname\} preparedDetail=\{details\.pokemon\}/);
-assert.match(pokemonPageSource, /<PokemonDetails key=\{routeKey\} tableLayoutRef=\{tableLayoutRef\}/);
+assert.match(pokemonPageSource, /<PokemonDetails\s+key=\{routeKey\}\s+tableLayoutRef=\{tableLayoutRef\}/);
 assert.match(
   pokemonPageSource,
   /useState<OptionsPokemon>\(\(\) =>\s*getPokemonNavigation\(getPokemonIdByParam\(\)\)/,
