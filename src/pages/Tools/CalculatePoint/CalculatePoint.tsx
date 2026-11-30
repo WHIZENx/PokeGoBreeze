@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useMemo, useState } from 'react';
@@ -497,7 +498,9 @@ const CalculatePoint = () => {
                             <b>
                               {movePower(move)}
                               {findStabType(searchingToolCurrentData?.form?.form?.types, move.type) && (
-                                <span className="caption-small tw-text-success"> (x1.2)</span>
+                                <LabelBadge tone="success" className="tw-ml-1">
+                                  ×1.2
+                                </LabelBadge>
                               )}
                             </b>
                           </p>
@@ -633,7 +636,9 @@ const CalculatePoint = () => {
                             <b>
                               {movePower(moveDef)}
                               {findStabType(searchingToolObjectData?.form?.form?.types, moveDef.type) && (
-                                <span className="caption-small tw-text-success"> (x1.2)</span>
+                                <LabelBadge tone="success" className="tw-ml-1">
+                                  ×1.2
+                                </LabelBadge>
                               )}
                             </b>
                           </p>
@@ -796,7 +801,9 @@ const CalculatePoint = () => {
                               <b>
                                 {movePower(fMove)}
                                 {findStabType(searchingToolObjectData?.form?.form?.types, fMove.type) && (
-                                  <span className="caption-small tw-text-success"> (x1.2)</span>
+                                  <LabelBadge tone="success" className="tw-ml-1">
+                                    ×1.2
+                                  </LabelBadge>
                                 )}
                               </b>
                             </p>
@@ -837,7 +844,9 @@ const CalculatePoint = () => {
                               <b>
                                 {movePower(cMove)}
                                 {findStabType(searchingToolObjectData?.form?.form?.types, cMove.type) && (
-                                  <span className="caption-small tw-text-success"> (x1.2)</span>
+                                  <LabelBadge tone="success" className="tw-ml-1">
+                                    ×1.2
+                                  </LabelBadge>
                                 )}
                               </b>
                             </p>

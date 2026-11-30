@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import { Checkbox, Chip, FormControlLabel, Switch } from '@mui/material';
@@ -401,7 +402,9 @@ const Damage = () => {
                       <b>
                         {selectedMovePower}
                         {findStabType(searchingToolCurrentData?.form?.form?.types, move.type) && (
-                          <span className="caption-small tw-text-success"> (x1.2)</span>
+                          <LabelBadge tone="success" className="tw-ml-1">
+                            ×1.2
+                          </LabelBadge>
                         )}
                       </b>
                     </p>
@@ -418,7 +421,16 @@ const Damage = () => {
                           }}
                           menuItems={[1, 2, 3, 4].map((level) => ({
                             value: level,
-                            label: level === 4 ? 'Level 4 (Adventure Effect)' : `Level ${level}`,
+                            label: (
+                              <>
+                                Level {level}
+                                {level === 4 && (
+                                  <LabelBadge tone="accent" className="tw-ml-1">
+                                    Adventure Effect
+                                  </LabelBadge>
+                                )}
+                              </>
+                            ),
                           }))}
                         />
                         <p className="caption tw-mt-2">Max Moves are available only in Max Battles.</p>

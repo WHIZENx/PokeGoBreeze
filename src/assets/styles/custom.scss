@@ -1,8 +1,7 @@
 @use "./common.scss" as *;
 
 // Override some of the existing styles to use theme variables
-.caption,
-.text-gen {
+.caption {
   @include theme-text(var(--text-caption));
 }
 

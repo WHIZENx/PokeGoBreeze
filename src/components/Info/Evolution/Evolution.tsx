@@ -1,3 +1,4 @@
+import LabelBadge from '../../Commons/Badges/LabelBadge';
 import { Skeleton } from '@mui/material';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import FemaleIcon from '@mui/icons-material/Female';
@@ -935,11 +936,11 @@ const Evolution = (props: IEvolutionComponent) => {
           className="tw-flex tw-h-compact-label tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap"
           data-testid="evolution-status-tags"
         >
-          {value.isBaby && <span className="caption tw-text-error">(Baby)</span>}
+          {value.isBaby && <LabelBadge tone="success">Baby</LabelBadge>}
           {isCurrent && (
-            <span className="caption" data-testid="evolution-current-marker" data-evolution-current-id={value.id}>
+            <LabelBadge tone="info" data-testid="evolution-current-marker" data-evolution-current-id={value.id}>
               Current
-            </span>
+            </LabelBadge>
           )}
         </span>
       </Fragment>

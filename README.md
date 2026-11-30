@@ -266,7 +266,7 @@ Classification badges show Legendary, Mythical, Ultra Beast, and Baby status, to
 Badges sit centered below the Pokémon image, outside the profile table, and reserve a fixed height while navigating between Pokémon IDs, including species without badges.
 Each classification has a distinct color and decorative icon alongside its text label.
 Canonical display names remain separate from their underlying Pokémon GO form identity so stats, ranks, moves, encounter data, and assets stay synchronized without duplicating equivalent forms. PokéAPI-only forms remain selectable but display as not released in GO and do not borrow GO stats, assets, ranks, or availability from the canonical default.
-The form selector's “GO-specific form” label describes a GO data identity absent from PokéAPI, not release availability. Release alerts use the exact form's API `releasedGO` value. Counters require GO Defense and typing rather than a sprite or release flag; unreleased forms with those values can show calculated counters without implying they are obtainable.
+The **GO Form** badge marks forms defined in Pokémon GO data without a matching PokéAPI entry. Release alerts use the exact form's API `releasedGO` value. Counters require GO Defense and typing rather than a sprite or release flag; unreleased forms with those values can show calculated counters without implying they are obtainable.
 
 #### **Move Details** (`/move/:id`)
 Displays move identity and type, weather boost, PVE/PVP power and energy values, PVP buffs, timing and damage-window metadata, DPS/EPS comparisons, and Pokémon that can learn the move.

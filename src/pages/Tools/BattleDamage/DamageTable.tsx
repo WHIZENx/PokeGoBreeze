@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import React, { Fragment } from 'react';
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
@@ -244,9 +245,13 @@ const DamageTable = (props: IDamageTableComponent) => {
                   <b>
                     {Math.max(0, props.result.hp - toNumber(props.result.damage))}
                     {props.result.hp - toNumber(props.result.damage) > 0 ? (
-                      <span className="caption-small tw-text-success"> (Alive)</span>
+                      <LabelBadge tone="success" className="tw-ml-1">
+                        Alive
+                      </LabelBadge>
                     ) : (
-                      <span className="caption-small tw-text-error"> (Dead)</span>
+                      <LabelBadge tone="error" className="tw-ml-1">
+                        Dead
+                      </LabelBadge>
                     )}
                   </b>
                 ) : (

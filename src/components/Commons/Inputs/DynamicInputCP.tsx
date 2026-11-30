@@ -1,3 +1,4 @@
+import PokemonLevel from '../../Info/PokemonLevel';
 import React, { useEffect, useState } from 'react';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -9,7 +10,7 @@ import APIService from '../../../services/api.service';
 import { maxPokemonLevel } from '../../../utils/helpers/options-context.helpers';
 
 const optionLabel = (level: number, cp: number) =>
-  `Level: ${level}${level > maxPokemonLevel() ? ' (Best Buddy)' : ''} | CP: ${cp}`;
+  `Level: ${level}${level > maxPokemonLevel() ? ' Best Buddy' : ''} | CP: ${cp}`;
 
 const DynamicInputCP = (props: IDynamicInputCPComponent) => {
   const [preCpArr, setPreCpArr] = useState<IPredictCPCalculate>();
@@ -110,7 +111,11 @@ const DynamicInputCP = (props: IDynamicInputCPComponent) => {
       handleHomeEndKeys
       renderOption={(props, option) => (
         <li {...props} key={props.key}>
-          {optionLabel(option.level, option.CP)}
+          <span className="tw-flex tw-flex-wrap tw-items-center tw-gap-1">
+            <span>Level:</span>
+            <PokemonLevel level={option.level} />
+            <span>| CP: {option.CP}</span>
+          </span>
         </li>
       )}
       sx={{

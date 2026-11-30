@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import { useSnackbar } from '../../../contexts/snackbar.context';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { useEffect, useRef, useState } from 'react';
@@ -1192,7 +1193,14 @@ const DpsTdo = () => {
                   }
                   select
                   menuItems={[
-                    { value: 'extreme', label: 'Extreme (No Boost)' },
+                    {
+                      value: 'extreme',
+                      label: (
+                        <>
+                          Extreme<LabelBadge className="tw-ml-1">No Boost</LabelBadge>
+                        </>
+                      ),
+                    },
                     ...getWeatherTypes().map((value) => ({
                       value,
                       label: value === 'clear' ? 'Sunny / Clear' : getWeatherDisplayName(value),

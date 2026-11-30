@@ -328,7 +328,7 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /const renderRulePokemonList[\s\S]*<PokemonTableIcon[\s\S]*rulePokemonName/,
+  /const renderRulePokemonList[\s\S]*?<PokemonTableIcon[\s\S]*?<span>\{item\.name[\s\S]*?item\.form\.toLowerCase\(\) !== 'normal' && \(\s*<LabelBadge>/,
   'Allowed and banned Pokémon must render an icon before each Pokémon name.'
 );
 assert.match(

@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import { getApiErrorMessage } from '../../services/api-error';
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
@@ -433,7 +434,14 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
                       label: (
                         <>
                           <Checkbox checked={isIncludeList(gen, index)} />
-                          <ListItemText primary={`Generation ${index + 1} (${regionList[index + 1]})`} />
+                          <ListItemText
+                            primary={
+                              <>
+                                Generation {index + 1}
+                                <LabelBadge className="tw-ml-1">{regionList[index + 1]}</LabelBadge>
+                              </>
+                            }
+                          />
                         </>
                       ),
                     }))}

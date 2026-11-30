@@ -51,7 +51,10 @@ const formButtons = await readFile(
   new URL('../../src/components/Commons/Buttons/ButtonGroupForm.tsx', import.meta.url),
   'utf8'
 );
-assert.match(formButtons, /GO-specific form/);
+assert.match(
+  formButtons,
+  /toNumber\(value\.form\.id\) <= 0 && \(\s*<LabelBadge\s+tone="accent"\s+title="Defined in Pokémon GO data\. See release status for availability\."\s*>\s*GO Form\s*<\/LabelBadge>/
+);
 assert.doesNotMatch(formButtons, /Only in GO/);
 const counter = await readFile(
   new URL('../../src/components/Commons/Tables/Counter/Counter.tsx', import.meta.url),

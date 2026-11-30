@@ -1,3 +1,4 @@
+import LabelBadge from '../Badges/LabelBadge';
 import React, { Fragment, useEffect, useRef } from 'react';
 import { Skeleton } from '@mui/material';
 import { IButtonGroupFormComponent } from '../models/component.model';
@@ -118,19 +119,17 @@ const ButtonGroupForm = (props: IButtonGroupFormComponent) => {
                           ? capitalize(formNormal())
                           : splitAndCapitalize(value.form.formName, '-', ' ')}
                       </p>
-                      <div className="tw-flex tw-flex-col">
+                      <div className="tw-flex tw-justify-center">
                         {toNumber(value.form.id) > 0 && value.form.id === props.defaultId && (
-                          <b>
-                            <small>(Default)</small>
-                          </b>
+                          <LabelBadge>Default</LabelBadge>
                         )}
                         {toNumber(value.form.id) <= 0 && (
-                          <small
-                            className="tw-text-secondary"
-                            title="Defined in Pokémon GO data; this does not confirm release in the game."
+                          <LabelBadge
+                            tone="accent"
+                            title="Defined in Pokémon GO data. See release status for availability."
                           >
-                            * GO-specific form
-                          </small>
+                            GO Form
+                          </LabelBadge>
                         )}
                       </div>
                     </div>

@@ -1,3 +1,4 @@
+import LabelBadge from '../../Badges/LabelBadge';
 import React, { type CSSProperties } from 'react';
 import { splitAndCapitalize } from '../../../../utils/utils';
 import { genRoman } from '../../../../utils/compute';
@@ -86,7 +87,7 @@ const PokemonTable = ({ loadingLayout, ...props }: IPokemonTableComponent & { lo
                   <b>Unknown</b>
                 ) : (
                   <>
-                    <b>{genRoman(props.gen)}</b> <span className="text-gen">{`(Gen ${toNumber(props.gen)})`}</span>
+                    <b>{genRoman(props.gen)}</b> <LabelBadge>Gen {toNumber(props.gen)}</LabelBadge>
                   </>
                 )}
               </h5>,

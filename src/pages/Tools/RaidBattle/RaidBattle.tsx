@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useEffect, useState } from 'react';
@@ -1296,7 +1297,12 @@ const RaidBattle = () => {
                       onChange={(_, check) => setOptions({ ...options, enableTimeAllow: check })}
                     />
                   }
-                  label={`Time Allow (Default: ${defaultRaidTimer}sec)`}
+                  label={
+                    <>
+                      Time Allow
+                      <LabelBadge className="tw-ml-1">Default: {defaultRaidTimer} sec</LabelBadge>
+                    </>
+                  }
                 />
               </div>
               <div className="!tw-w-1/2 tw-flex-none tw-pl-0">
@@ -1388,7 +1394,9 @@ const RaidBattle = () => {
                     <b className={value.death === 0 ? '!tw-text-success' : '!tw-text-error'}>{value.death}</b>
                   </span>
                   <span className="tw-flex tw-gap-2">
-                    <span>Time to Kill (Boss):</span>
+                    <span>
+                      Time to Kill <LabelBadge>Boss</LabelBadge>:
+                    </span>
                     <b>{toFloatWithPadding(value.ttkAtk, 2)} sec</b>
                   </span>
                   <span className="tw-flex tw-gap-2">

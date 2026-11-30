@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import { moveDetailsUrl, type MoveApiResponse, type PreparedDetail } from '../../services/detail-route.service';
 import { getApiError, getApiErrorMessage } from '../../services/api-error';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
@@ -577,7 +578,11 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                     <tr key={`max-level-${index + 1}`}>
                       <td>
                         Max Move Level {index + 1}
-                        {index === 3 && <span className="caption">(Dynamax Cannon Adventure Effect)</span>}
+                        {index === 3 && (
+                          <LabelBadge tone="accent" className="tw-ml-1">
+                            Dynamax Cannon Adventure Effect
+                          </LabelBadge>
+                        )}
                       </td>
                       <td colSpan={2}>
                         {formatMaxMoveEffect(move, value)}
@@ -600,7 +605,9 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                   <tr>
                     <td>
                       Scaled PVE Power
-                      <span className="caption">(STAB + Weather + Shadow)</span>
+                      <LabelBadge tone="accent" className="tw-ml-1">
+                        STAB + Weather + Shadow
+                      </LabelBadge>
                     </td>
                     <td colSpan={2}>
                       {move && (
@@ -637,7 +644,9 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                   <tr>
                     <td>
                       PVP Power
-                      <span className="caption">(STAB + Shadow)</span>
+                      <LabelBadge tone="accent" className="tw-ml-1">
+                        STAB + Shadow
+                      </LabelBadge>
                     </td>
                     <td colSpan={2}>
                       {move && (
@@ -767,14 +776,18 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                   <tr>
                     <td>
                       PVE Power / Second
-                      <span className="caption">(STAB)</span>
+                      <LabelBadge tone="info" className="tw-ml-1">
+                        STAB
+                      </LabelBadge>
                     </td>
                     <td>{move && `${toFloatWithPadding((move.pvePower * pveStab) / (move.durationMs / 1000), 2)}`}</td>
                   </tr>
                   <tr>
                     <td>
                       PVE Power / Second
-                      <span className="caption">(STAB + Weather)</span>
+                      <LabelBadge tone="info" className="tw-ml-1">
+                        STAB + Weather
+                      </LabelBadge>
                     </td>
                     <td>
                       {move &&
@@ -784,7 +797,9 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                   <tr>
                     <td>
                       PVE Power / Second
-                      <span className="caption">(STAB+Weather+Shadow Bonus)</span>
+                      <LabelBadge tone="accent" className="tw-ml-1">
+                        STAB + Weather + Shadow Bonus
+                      </LabelBadge>
                     </td>
                     <td>
                       {move &&
@@ -823,7 +838,9 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                       <tr>
                         <td>
                           Damage / Sec
-                          <span className="caption">(STAB + Shadow)</span>
+                          <LabelBadge tone="accent" className="tw-ml-1">
+                            STAB + Shadow
+                          </LabelBadge>
                         </td>
                         <td>{toFloatWithPadding((move.pvpPower * pvpStab * shadowAttack) / pvpDurationSeconds, 2)}</td>
                       </tr>
@@ -911,7 +928,10 @@ const Move = (props: IMovePage & { preparedDetail?: PreparedDetail<MoveApiRespon
                                   <Fragment key={i}>
                                     <tr>
                                       <td colSpan={3} className="tw-text-center">
-                                        {`Bonus Effect (${splitAndCapitalize(k, /(?=[A-Z])/, ' ')})`}
+                                        Bonus Effect
+                                        <LabelBadge tone="accent" className="tw-ml-1">
+                                          {splitAndCapitalize(k, /(?=[A-Z])/, ' ')}
+                                        </LabelBadge>
                                       </td>
                                     </tr>
                                     {k === 'attackDefenseBonus' && move.bonus?.bonusEffect.attackDefenseBonus ? (

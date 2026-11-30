@@ -1,3 +1,4 @@
+import LabelBadge from '../../../../components/Commons/Badges/LabelBadge';
 import React, { Fragment } from 'react';
 import PokemonTableIcon from '../../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { ICombat } from '../../../../core/models/combat.model';
@@ -237,7 +238,9 @@ const TimelineVertical = (
                   {renderResultLabel(
                     <Fragment>
                       {value.outcome === 'win' ? 'WIN!' : value.outcome === 'lose' ? 'LOSE!' : 'TIE!'}
-                      <span className="tw-ml-1 tw-text-xs">(TIME)</span>
+                      <LabelBadge tone="warning" className="tw-ml-1">
+                        TIME
+                      </LabelBadge>
                     </Fragment>,
                     value,
                     index,

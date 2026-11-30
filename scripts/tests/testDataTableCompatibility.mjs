@@ -244,7 +244,34 @@ assert.doesNotMatch(searchTypes, /progressPending|CircularProgressTable/);
 assert.match(searchTypes, /const TYPE_RESULTS_PER_PAGE = 25;/);
 assert.match(searchTypes, /limit: TYPE_RESULTS_PER_PAGE,/);
 assert.equal(searchTypes.match(/paginationPerPage=\{TYPE_RESULTS_PER_PAGE\}/g)?.length, 5);
+assert.match(
+  statsInfo,
+  /<CustomDataTable\s+persistTableHead\s+headerLoadingLabel=\{isLoading \? 'Loading IV rankings' : undefined\}/,
+  'Stats Table must keep its column headers visible during requests.'
+);
+assert.doesNotMatch(statsInfo, /progressPending|CircularProgressTable/);
+assert.doesNotMatch(
+  statsInfo.match(/const clearStats = \(\) => \{([\s\S]*?)\n  \};/)?.[1] ?? '',
+  /setIsLoading|setStatsBattle|setTotalRows/,
+  'Clearing input filters must not start a loading bar or clear the current results without a request.'
+);
 assert.match(statsInfo, /<CustomDataTable[\s\S]*filteredEmptyState[\s\S]*title=\{`Stat Battle/);
+assert.match(
+  statsInfo,
+  /selector: \(row\) => toNumber\(row\.level\),\s*cell: \(row\) => <PokemonLevel level=\{toNumber\(row\.level\)\} \/>/,
+  'Stats Table must keep sorting numerically while displaying the shared Best Buddy badge.'
+);
+assert.equal(
+  findTable.match(/cell: \(row\) => <PokemonLevel level=\{row\.level\} \/>/g)?.length,
+  3,
+  'All Find IV and CP result tables must display level modifiers consistently.'
+);
+const pokemonLevel = await readFile(join(sourceRoot, 'components/Info/PokemonLevel.tsx'), 'utf8');
+assert.match(
+  pokemonLevel,
+  /level > maxPokemonLevel\(\) \?[\s\S]*<LabelBadge tone="info">Best Buddy<\/LabelBadge>[\s\S]*: \(\s*<>\{level\}<\/>/,
+  'The Best Buddy badge must only appear above the configured normal level cap.'
+);
 assert.match(
   statsInfo,
   /const \[rowsPerPage, setRowsPerPage\] = useState\(25\)/,

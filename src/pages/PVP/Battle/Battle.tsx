@@ -1,3 +1,4 @@
+import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiError, getApiErrorMessage } from '../../../services/api-error';
 import React, {
@@ -3153,10 +3154,6 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     ? `${getPokemonBattleLeagueName(league)} · ${battleRuleTitle}`
     : battleRuleTitle;
   const ruleConditions = selectedBattleRule?.conditions;
-  const rulePokemonName = (name: string | undefined, id: number | undefined, form: string | undefined) =>
-    `${name ? splitAndCapitalize(name.toLowerCase(), '_', ' ') : `#${id ?? '?'}`}${
-      form && form.toLowerCase() !== 'normal' ? ` (${splitAndCapitalize(form.toLowerCase(), '_', ' ')})` : ''
-    }`;
   const standardMaxCp = league === BattleLeagueCPType.InsMaster ? undefined : league;
   const renderRulePokemonList = (items: ILeague['conditions']['whiteList']) => (
     <div className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-wrap tw-gap-1.5">
@@ -3172,7 +3169,10 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             pokemonType={item.pokemonType}
             size={28}
           />
-          <span>{rulePokemonName(item.name, item.id, item.form)}</span>
+          <span>{item.name ? splitAndCapitalize(item.name.toLowerCase(), '_', ' ') : `#${item.id ?? '?'}`}</span>
+          {item.form && item.form.toLowerCase() !== 'normal' && (
+            <LabelBadge>{splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}</LabelBadge>
+          )}
         </span>
       ))}
     </div>

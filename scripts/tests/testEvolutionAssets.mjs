@@ -52,7 +52,11 @@ assert.match(pokemonDetailModel, /isBaby: boolean/);
 assert.match(pokemonDetailModel, /isBaby = false/);
 assert.match(pokemonDetailModel, /obj\.isBaby = data\.isBaby/);
 assert.match(evolution, /pokemon\.isBaby,/);
-assert.match(evolution, /value\.isBaby && <span className="caption tw-text-error">\(Baby\)<\/span>/);
+assert.match(evolution, /value\.isBaby && <LabelBadge tone="success">Baby<\/LabelBadge>/);
+assert.match(
+  evolution,
+  /isCurrent && \(\s*<LabelBadge tone="info" data-testid="evolution-current-marker" data-evolution-current-id=\{value\.id\}>\s*Current\s*<\/LabelBadge>/
+);
 assert.match(display, /findExactAssetForm\(id, form\)/);
 assert.match(display, /if \(formVaries\)/);
 assert.match(display, /sortAnimationSources\(animation\?\.sources \?\? \[\]\)/);
