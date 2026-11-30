@@ -65,24 +65,33 @@ const darkThemeVariables = variables.slice(variables.indexOf(':root[data-theme=#
 assert.match(evolution, /minHeight: areEvolutionAssetsReady \? evolutionMinHeight : undefined/);
 assert.match(evolution, /chain\.dataset\.testid === 'evolution-chain-skeleton'/);
 assert.match(evolution, /data-testid="evolution-chain-skeleton"/);
-assert.match(evolution, /const DEFAULT_EVOLUTION_SKELETON_STAGE_COUNTS = \[1, 1, 1\]/);
+assert.match(evolution, /const DEFAULT_EVOLUTION_SKELETON_CHAIN = \[\[undefined\], \[undefined\], \[undefined\]\]/);
 assert.match(
   evolution,
-  /if \(hasEvolutionData && arrEvoList\.length\)[\s\S]*return arrEvoList\.map\(\(stage\) => stage\.length\)/
+  /useLayoutEffect\(\(\) => \{\s*if \(areEvolutionAssetsReady && arrEvoList\.length\) \{\s*evolutionSkeletonChainRef\.current = arrEvoList;/,
+  'Only a displayed chain can become the next loading layout.'
 );
 assert.match(
   evolution,
-  /const target = retrieveMoves\(requestedPokemonId, form, pokemonType\);[\s\S]*buildEvolutionChain\(targetDetails\)\.map\(\(stage\) => stage\.length\)/,
-  'The loading layout must use the requested chain, including branch counts, before the detail request settles.'
+  /const skeletonChain =\s*evolutionSkeletonChainRef\.current \?\?\s*\(hasEvolutionData && arrEvoList\.length \? arrEvoList : DEFAULT_EVOLUTION_SKELETON_CHAIN\)/,
+  'Keep the previous chain throughout loading, even after the destination graph resolves.'
 );
-assert.match(evolution, /evo-chain tw-inline-flex tw-min-h-\[196px\] tw-items-start/);
-assert.match(evolution, /data-skeleton-stage-count=\{skeletonStageCounts\.length\}/);
-assert.match(evolution, /skeletonStageCounts\.map\(\(nodeCount, stageIndex\)/);
-assert.match(evolution, /data-testid="evolution-skeleton-stage"/);
-assert.match(evolution, /data-skeleton-node-count=\{nodeCount\}/);
-assert.match(evolution, /Array\.from\(\{ length: nodeCount \}/);
+assert.match(
+  pokemonPage,
+  /const evolutionSkeletonChainRef = useRef<EvolutionChainLayout>\(\);[\s\S]*?<PokemonDetails\s+key=\{routeKey\}[\s\S]*?evolutionSkeletonChainRef=\{evolutionSkeletonChainRef\}/,
+  'Keep the displayed chain snapshot across Pokémon Details remounts.'
+);
+assert.match(evolution, /data-skeleton-stage-count=\{stages\.length\}/);
+assert.match(evolution, /data-testid=\{isSkeleton \? 'evolution-skeleton-stage' : undefined\}/);
+assert.match(evolution, /data-skeleton-node-count=\{isSkeleton \? nodes\.length : undefined\}/);
 assert.match(evolution, /data-testid="evolution-skeleton-node"/);
-assert.match(evolution, /tw-h-evolution-node/);
+assert.match(
+  evolution,
+  /getEvolutionEdges\(value, stageIndex, stages\)[\s\S]*renderEvolutionConnector\(\s*stageIndex,\s*index,\s*sourceIndex,\s*anchor,/
+);
+assert.match(evolution, /renderEvolutionStages\(arrEvoList,/);
+assert.match(evolution, /<EvolutionPokemonFrame/);
+assert.match(evolution, /data-testid="evolution-skeleton-edge"/);
 assert.match(evolution, /const areEvolutionAssetsReady =/);
 assert.match(evolution, /const readyEvolutionAssetSetKeys = new Set<string>\(\)/);
 assert.match(evolution, /isRequestedPokemonInResolvedChain && readyEvolutionAssetSetKeys\.has\(evolutionAssetSetKey\)/);
@@ -253,7 +262,7 @@ assert.equal(
   'Every Gender Ratio placeholder must use the same surface as Sound Pokémon.'
 );
 assert.ok(
-  (evolution.match(/data-skeleton-surface="page"/g)?.length ?? 0) >= 3,
+  (`${evolution}${evolutionPokemonDisplay}`.match(/data-skeleton-surface="page"/g)?.length ?? 0) >= 5,
   'Every Evolution placeholder shape must use the page skeleton surface.'
 );
 assert.ok(

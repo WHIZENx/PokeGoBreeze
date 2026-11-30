@@ -403,7 +403,7 @@ const FormComponent = (
     <Evolution
       pokemonData={searchingMainDetails}
       id={props.defaultId}
-      isNavigatingToAnotherPokemon={props.isNavigatingToAnotherPokemon}
+      evolutionSkeletonChainRef={props.evolutionSkeletonChainRef}
       setSearchOption={props.setSearchOption}
       isLoadedForms={isCurrentPokemonLoaded}
       evolutionChain={props.evolutionChain}

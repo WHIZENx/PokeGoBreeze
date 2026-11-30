@@ -40,6 +40,7 @@ import type {
 } from '../../core/models/API/pokemon-bundle.model';
 import type { IAsset } from '../../core/models/asset.model';
 import type { IEvolutionChain } from '../../core/models/evolution-chain.model';
+import type { EvolutionChainLayout } from '../../components/Info/Evolution/Evolution';
 import { PokemonTypeCost } from '../../core/models/evolution.model';
 import {
   convertPokemonImageName,
@@ -148,12 +149,14 @@ const Pokemon = ({ routeKey, ...props }: PokemonPageProps & { routeKey?: string 
   const tableLayoutRef = useRef<PokemonTableLayout>();
   const statsSnapshotRef = useRef<StatsSnapshot>();
   const genderSkeletonCountRef = useRef(2);
+  const evolutionSkeletonChainRef = useRef<EvolutionChainLayout>();
   return (
     <PokemonDetails
       key={routeKey}
       tableLayoutRef={tableLayoutRef}
       statsSnapshotRef={statsSnapshotRef}
       genderSkeletonCountRef={genderSkeletonCountRef}
+      evolutionSkeletonChainRef={evolutionSkeletonChainRef}
       {...props}
     />
   );
@@ -164,6 +167,7 @@ const PokemonDetails = (
     tableLayoutRef: React.MutableRefObject<PokemonTableLayout | undefined>;
     statsSnapshotRef: React.MutableRefObject<StatsSnapshot | undefined>;
     genderSkeletonCountRef: React.MutableRefObject<number>;
+    evolutionSkeletonChainRef: React.MutableRefObject<EvolutionChainLayout | undefined>;
   }
 ) => {
   const { routerAction } = useRouter();
@@ -1089,7 +1093,7 @@ const PokemonDetails = (
               : undefined
           }
           defaultId={dataStorePokemon?.current?.id}
-          isNavigatingToAnotherPokemon={dataStorePokemon?.current?.id !== getPokemonIdByParam()}
+          evolutionSkeletonChainRef={props.evolutionSkeletonChainRef}
           evolutionChain={evolutionChain}
           pokemonGoAsset={pokemonGoAsset}
           pokemonGoFusionOptions={pokemonGoFusionOptions}

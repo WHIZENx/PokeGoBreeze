@@ -160,6 +160,18 @@
   }
 }
 
-.evolution-assets-loading .evolution-connector {
+.evolution-assets-loading .evolution-connector:not(.evolution-skeleton-connector) {
   visibility: hidden !important;
+}
+
+.evolution-skeleton-connector > .evolution-connector-canvas {
+  @apply tw-z-2;
+}
+
+.evolution-skeleton-connector .evo-arrow-details--target {
+  transform: translate(-1rem, calc(50% + 0.25rem));
+}
+
+.evolution-skeleton-connector .evo-arrow-details--source {
+  transform: translate(1rem, calc(50% + 1rem));
 }

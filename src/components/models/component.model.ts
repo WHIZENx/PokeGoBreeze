@@ -35,6 +35,7 @@ import type {
   PokemonMoveRanking,
 } from '../../core/models/API/pokemon-bundle.model';
 import { IStyleData } from '../../utils/models/util.model';
+import type { EvolutionChainLayout } from '../Info/Evolution/Evolution';
 import { PaletteMode } from '@mui/material';
 import React from 'react';
 
@@ -176,7 +177,7 @@ export interface IAssetPokemonModelComponent {
 export interface IEvolutionComponent {
   pokemonData: Partial<IPokemonDetail> | undefined;
   id: number | undefined;
-  isNavigatingToAnotherPokemon?: boolean;
+  evolutionSkeletonChainRef: React.MutableRefObject<EvolutionChainLayout | undefined>;
   setSearchOption?: (searchOption: SearchOption) => void;
   isLoadedForms: boolean;
   evolutionChain?: PokemonInfoEvo;
@@ -190,7 +191,7 @@ export interface IFormInfoComponent {
   setSearchOption?: (searchOption: SearchOption) => void;
   onSelectForm?: (form: IPokemonFormModify) => void;
   defaultId: number | undefined;
-  isNavigatingToAnotherPokemon?: boolean;
+  evolutionSkeletonChainRef: React.MutableRefObject<EvolutionChainLayout | undefined>;
   evolutionChain?: PokemonInfoEvo;
   pokemonGoAsset?: IAsset;
   pokemonGoFusionOptions?: PokemonFusionOption[];
