@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { serializePokedexSelection } from '../../src/utils/pokedex-query.ts';
+import { defaultPokedexQuery, serializePokedexSelection } from '../../src/utils/pokedex-query.ts';
 import { pokemonSearchOptionId } from '../../src/pages/Search/Pokemon/pokemon-search-navigation.ts';
 import { toolPokemonOptionId } from '../../src/components/Find/find-navigation.ts';
 import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../src/utils/pokemon-keyboard-navigation.ts';
@@ -62,14 +62,21 @@ assert.equal(shouldPreventScrollChaining({ scrollTop: 2000, clientHeight: 570, s
 assert.equal(shouldPreventScrollChaining({ scrollTop: 4430, clientHeight: 570, scrollHeight: 5000 }, 1), true);
 assert.equal(shouldPreventScrollChaining({ scrollTop: 0, clientHeight: 570, scrollHeight: 570 }, 1), true);
 
-const [pokedexSource, pokemonSearchSource, pokemonSelectSource, toolPokemonSearchSource, customStyleSource] =
-  await Promise.all([
-    readFile(new URL('../../src/pages/Pokedex/Pokedex.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Search/Pokemon/Search.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Commons/Selects/SelectCardPokemon.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Find/Find.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/assets/styles/custom.scss', import.meta.url), 'utf8'),
-  ]);
+const [
+  pokedexSource,
+  pokemonSearchSource,
+  pokemonSelectSource,
+  toolPokemonSearchSource,
+  customStyleSource,
+  formSelectSource,
+] = await Promise.all([
+  readFile(new URL('../../src/pages/Pokedex/Pokedex.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Search/Pokemon/Search.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Commons/Selects/SelectCardPokemon.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Find/Find.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/assets/styles/custom.scss', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Find/FormSelect.tsx', import.meta.url), 'utf8'),
+]);
 assert.match(pokedexSource, /Pokémon types \(up to 2\)/);
 assert.match(pokedexSource, /<div className="head-types">Filters<\/div>/);
 assert.match(pokedexSource, /label="Exact match"/);
@@ -98,7 +105,22 @@ assert.match(pokemonSelectSource, /event\.key === 'ArrowUp' \|\| event\.key === 
 assert.match(toolPokemonSearchSource, /onKeyDown=\{handlePokemonKeyDown\}/);
 assert.match(toolPokemonSearchSource, /event\.key === 'Enter'/);
 assert.match(toolPokemonSearchSource, /event\.key !== 'ArrowUp' && event\.key !== 'ArrowDown'/);
-assert.match(toolPokemonSearchSource, /'aria-activedescendant': toolPokemonOptionId\(instanceId, activePokemonId\)/);
+assert.match(
+  toolPokemonSearchSource,
+  /'aria-activedescendant': isPokemonListLoading \? undefined : toolPokemonOptionId\(instanceId, activePokemonId\)/
+);
+assert.match(
+  toolPokemonSearchSource,
+  /role="listbox"[\s\S]*aria-busy=\{isPokemonListLoading\}[\s\S]*data-testid="tool-pokemon-list-skeleton"/
+);
+assert.match(
+  toolPokemonSearchSource,
+  /data-testid="tool-pokemon-details-skeleton"[^>]*>\s*<PokemonSelectorDetails \/>/,
+  'the initial loading state must use the same details frame as the populated selector'
+);
+assert.match(formSelectSource, /<PokemonSelectorDetails\s+previous=/);
+assert.match(formSelectSource, /loading=\{<FormOptionSkeletonRow \/>\}/, 'reserve a row of form cards while loading');
+assert.doesNotMatch(toolPokemonSearchSource, /tw-h-results-panel|<LoadGroup/);
 assert.doesNotMatch(
   toolPokemonSearchSource,
   /onMouseOver=\{\(\) => setActivePokemonId/,
@@ -204,9 +226,11 @@ assert.equal(
 );
 assert.match(
   pokedexSource,
-  /const POKEDEX_PAGE_SIZE = 40;[\s\S]*limit: POKEDEX_PAGE_SIZE/,
-  'Infinite Pokédex loading must add a bounded number of image-heavy cards per page.'
+  /APIService\.getPokedex\(\{\s*\.\.\.defaultPokedexQuery,[\s\S]*if \(url === preparedPageUrl\.current\) \{\s*return;/,
+  'The default request must reuse the prepared page without triggering a loading backdrop.'
 );
+assert.equal(defaultPokedexQuery.limit, 40, 'Infinite loading must add a bounded number of cards per page.');
+assert.match(pokedexSource, /useState<IPokemonHomeModel\[]>\(\(\) =>\s*\(props\.preparedPage\?\.data\?\.data/);
 assert.deepEqual(
   buildPokedexCardImageCandidates(undefined, 'profile.png', 'form.png', 'base.png'),
   ['profile.png', 'form.png', 'base.png'],

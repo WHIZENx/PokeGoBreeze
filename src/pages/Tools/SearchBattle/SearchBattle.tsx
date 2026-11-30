@@ -1,3 +1,4 @@
+import PokemonLevel from '../../../components/Info/PokemonLevel';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
@@ -26,7 +27,6 @@ import {
   formNormal,
   maxIv,
   maxLevel,
-  maxPokemonLevel,
   minCp,
   minIv,
   minLevel,
@@ -204,8 +204,7 @@ const FindBattle = () => {
           </li>
           <li>CP: {battleStats.CP}</li>
           <li>
-            Level: {battleStats.level}
-            {toNumber(battleStats.level) > maxPokemonLevel() ? ' (Best Buddy)' : ''}
+            Level: <PokemonLevel level={toNumber(battleStats.level)} />
           </li>
           <li>
             {'Stats Prod (%): '}

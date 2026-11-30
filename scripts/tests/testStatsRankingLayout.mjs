@@ -49,14 +49,17 @@ assert.match(
 );
 assert.match(
   pokemonDetailHero,
-  /<PokemonTable \{\.\.\.table\} className="pokemon-detail-table" \/>/,
+  /<PokemonTable[\s\S]*className=\{combineClasses\('pokemon-detail-table', loadingLayout \? 'tw-table-fixed' : ''\)\}/,
   'The shared hero must own the only Pokémon metadata table sizing class'
 );
 assert.match(pokemonSource, /table=\{buildPokemonDetailHeroTable\(/);
-assert.match(statsRankingSource, /table=\{buildPokemonDetailHeroTable\(select,/);
+assert.match(
+  statsRankingSource,
+  /table=\{buildPokemonDetailHeroTable\(\s*select,[\s\S]*?selectedBundle\?\.pokeApiBodyByForm/
+);
 assert.match(
   pokemonSource,
-  /weightKg: searchingMainDetails\.weightKg,[\s\S]*heightM: searchingMainDetails\.heightM/,
+  /const currentDetails = searchingMainDetails\?\.id === currentPokemonId \? searchingMainDetails : undefined;[\s\S]*weightKg: currentDetails\.weightKg,[\s\S]*heightM: currentDetails\.heightM/,
   'Pokémon Details must pass generated body units without replacing them with PokéAPI measurements'
 );
 assert.doesNotMatch(
@@ -64,13 +67,19 @@ assert.doesNotMatch(
   /pokemonDetails\.(?:weight|height)\s*=\s*(?:fallbackBody|formBody)/,
   'Pokémon Details must not overwrite generated body metadata with a second data source'
 );
-for (const field of ['version', 'weightKg', 'heightM']) {
-  assert.match(
-    heroTableMapper,
-    new RegExp(`${field}: pokemon\\?\\.${field}`),
-    `The shared hero mapper must own ${field}`
-  );
-}
+assert.match(
+  heroTableMapper,
+  /isGoModifier = pokemon\?\.pokemonType === PokemonType\.Shadow \|\| pokemon\?\.pokemonType === PokemonType\.Purified;[\s\S]*version: isGoModifier \? 'Pokémon GO' : pokemon\?\.version/,
+  'Both detail routes must show Pokémon GO as the version of Shadow and Purified variants.'
+);
+assert.match(
+  heroTableMapper,
+  /isLoadedForms && pokemon\?\.pokemonType !== PokemonType\.GMax \? pokemon : undefined[\s\S]*pokeApiBodyByForm\?\.\[getPokemonDetailCanonicalIdentity\(/,
+  'Both detail routes must use the exact PokéAPI form and wait for its bundle before displaying generated measurements.'
+);
+assert.match(heroTableMapper, /weightKg: canonicalBody\?\.weightKg \?\? generatedWeight \?\? missingMeasurement/);
+assert.match(heroTableMapper, /heightM: canonicalBody\?\.heightM \?\? generatedHeight \?\? missingMeasurement/);
+assert.match(pokemonSource, /table=\{buildPokemonDetailHeroTable\([\s\S]*?canonicalFormBundle\?\.pokeApiBodyByForm/);
 assert.doesNotMatch(
   statsRankingSource,
   /tableClassName|table-stats-ranking|StatsRanking\.scss/,

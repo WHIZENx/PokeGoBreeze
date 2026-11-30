@@ -40,7 +40,7 @@ assert.match(source, /APIService\.getDpsTdo\(/, 'DPS/TDO calculations must remai
 assert.match(source, /paginationServer[\s\S]*?sortServer/, 'results must preserve server pagination and sorting');
 assert.match(
   source,
-  /tw-top-\[52px\][\s\S]*<TableLoadingProgress[\s\S]*loading=\{isShowSpinner\}/,
+  /headerLoadingLabel=\{\s*isShowSpinner[\s\S]*'Loading DPS and TDO results'/,
   'initial loads and refreshes must show progress below the column header'
 );
 assert.doesNotMatch(
@@ -86,12 +86,16 @@ for (const label of [
   'Charged Move Delay \\(s\\)',
   'Pokémon Level',
   'Fallback Target Defense',
-  'Extreme \\(No Boost\\)',
   'Sunny / Clear',
   'Friendship Attack Bonus',
 ]) {
   assert.match(source, new RegExp(label), `missing mechanics-accurate label: ${label}`);
 }
+assert.match(
+  source,
+  /value: 'extreme',[\s\S]*?Extreme\s*<LabelBadge[^>]*>No Boost<\/LabelBadge>/,
+  'Extreme weather must display the No Boost qualifier.'
+);
 for (const legacyLabel of [
   'Filter Moves by Type',
   'Filter show',

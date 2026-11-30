@@ -29,6 +29,17 @@ export interface PokemonDetailCanonicalForm {
   name?: string;
 }
 
+export const getPokemonDetailCanonicalIdentity = (selection: PokemonDetailSelection) => {
+  const modifier = selection.pokemonType === 2 ? 'SHADOW' : selection.pokemonType === 3 ? 'PURIFIED' : undefined;
+  const selectedForm = String(selection.form || 'NORMAL')
+    .replaceAll('-', '_')
+    .toUpperCase();
+  const canonicalForm = modifier
+    ? selectedForm.replace(new RegExp(`_${modifier}$|^${modifier}$`), '') || 'NORMAL'
+    : selectedForm;
+  return normalizePokemonFormIdentity(selection.num, canonicalForm);
+};
+
 /**
  * Finds canonical artwork only for the selected form identity. GO-only forms
  * must not borrow the species' default artwork ahead of their exact GO asset.
@@ -37,12 +48,7 @@ export const findPokemonDetailCanonicalForm = <T extends PokemonDetailCanonicalF
   forms: readonly T[] | undefined,
   selection: PokemonDetailSelection
 ) => {
-  const modifier = selection.pokemonType === 2 ? 'SHADOW' : selection.pokemonType === 3 ? 'PURIFIED' : undefined;
-  const selectedForm = String(selection.form || 'NORMAL').toUpperCase();
-  const canonicalForm = modifier
-    ? selectedForm.replace(new RegExp(`_${modifier}$|^${modifier}$`), '') || 'NORMAL'
-    : selectedForm;
-  const selectedIdentity = normalizePokemonFormIdentity(selection.num, canonicalForm);
+  const selectedIdentity = getPokemonDetailCanonicalIdentity(selection);
 
   return forms?.find((form) => {
     const formId = form.id ?? form.num;

@@ -29,6 +29,42 @@ const [
   readFile(new URL('../../src/pages/PVP/Battle/Timeline/timeline-tap-pause.ts', import.meta.url), 'utf8'),
 ]);
 const battleModel = await readFile(new URL('../../src/pages/PVP/models/battle.model.ts', import.meta.url), 'utf8');
+assert.match(
+  battlePage,
+  /if \(sound && index !== lastSoundIndex\.current\)[\s\S]*playTimelineEntryAudio\(playerTeam[\s\S]*playTimelineEntryAudio\(opponentTeam/,
+  'Play each side’s timeline audio once per event and keep scrubbing silent.'
+);
+assert.match(
+  battlePage,
+  /entry\.type === AttackType\.Charge[\s\S]*isSecondary[\s\S]*cMoveSec : pokemon\.audio\?\.cMovePri/
+);
+assert.match(battlePage, /const playTimelineEntryAudio[\s\S]*const currentVolume = playbackVolume\.current/);
+assert.match(
+  battlePage,
+  /availableAudio\.playbackRate = duration;[\s\S]*availableAudio\.preservesPitch = true;[\s\S]*source\.playbackRate\.value = duration;/,
+  'Both audio paths must play at the selected Timeline speed, with native pitch correction on HTML Audio.'
+);
+assert.match(
+  battlePage,
+  /const offsets = timelineType === TimelineType\.Normal \? arrBound\.current : arrStore\.current;[\s\S]*const durationFactor = Math\.min\(1, \(elapsed \* duration\) \/ \(500 \* Math\.max\(1, offsets\.length\)\)\)/,
+  'Both Timeline modes must apply the speed before capping progress so x0.5 can reach the end.'
+);
+assert.match(
+  battlePage,
+  /const cancelTimelinePlayback = useCallback\(\(\) => \{\s*timelinePlayback\.current\?\.abort\(\);[\s\S]*cancelAnimationFrame\(timelinePlay\.current\)[\s\S]*stopDecodedMoveAudio\(\);\s*stopHTMLMoveAudio\(\);/,
+  'Interruptions must cancel pending playback and stop both audio backends.'
+);
+assert.match(
+  battlePage,
+  /await prepare\(signal\)\.catch\(\(\) => undefined\);\s*\}\s*if \(signal\.aborted\) \{\s*return;/,
+  'An interrupted audio preparation must not start playback after it resolves.'
+);
+assert.match(battlePage, /if \(signal\.aborted \|\| unlocks\.get\(item\) !== attempt\)/);
+assert.match(battlePage, /onMouseEnter=\{interruptTimelinePlayback\}/);
+for (const handler of ['onPlayLineMove', 'onPlayLineFitMove']) {
+  assert.match(battlePage, new RegExp(`${handler} = [^\n]+ => \\{\\s*interruptTimelinePlayback\\(\\);`));
+}
+assert.match(battlePage, /window\.removeEventListener\('pagehide', onPageHide\);[\s\S]*cancelTimelinePlayback\(\);/);
 
 assert.match(
   battlePage,
@@ -166,6 +202,50 @@ assert.match(
   /label="Export Battle"[\s\S]*onClick=\{\(\) => void exportBattle\(\)\}/,
   'Export Battle must generate the battle report.'
 );
+const replayLinkBuilder = battlePage.slice(
+  battlePage.indexOf('const getTimelineReplayLink ='),
+  battlePage.indexOf('const getShareTimelineUrl =')
+);
+const shareTimeline = battlePage.slice(
+  battlePage.indexOf('const getShareTimelineUrl ='),
+  battlePage.indexOf('const copyFullReplayLink =')
+);
+const copyFullReplay = battlePage.slice(
+  battlePage.indexOf('const copyFullReplayLink ='),
+  battlePage.indexOf('const hydrateSeedPokemon =')
+);
+const exportBattle = battlePage.slice(
+  battlePage.indexOf('const exportBattle ='),
+  battlePage.indexOf('const clearData =')
+);
+assert.match(
+  replayLinkBuilder,
+  /encodeBattleTimelineSeed\(timelineState\)[\s\S]*url\.searchParams\.set\('seed', seed\)/,
+  'The replay URL must preserve the timeline state in its seed.'
+);
+assert.match(exportBattle, /replayUrl: getTimelineReplayLink\(\)\?\.url/, 'Export must embed the seed URL directly.');
+assert.doesNotMatch(
+  replayLinkBuilder + exportBattle,
+  /createReplayLink|getShareTimelineUrl/,
+  'Exporting must never request a stored replay link.'
+);
+assert.match(
+  shareTimeline,
+  /APIService\.createReplayLink\(seed\)[\s\S]*new URL\(`\/r\/\$\{data\.data\.id\}`[\s\S]*\.catch\([\s\S]*return url;[\s\S]*const replay = getTimelineReplayLink\(\);[\s\S]*getShareTimelineUrl\(replay\)/,
+  'Share Timeline must request a short replay link and fall back to the same seed URL on failure.'
+);
+assert.match(
+  copyFullReplay,
+  /const replay = getTimelineReplayLink\(\);[\s\S]*navigator\.clipboard\.writeText\(replay\.url\)/,
+  'Copy Full Replay Link must copy the seed URL directly.'
+);
+assert.doesNotMatch(copyFullReplay, /createReplayLink|getShareTimelineUrl/);
+assert.match(battlePage, /label="Copy Full Replay Link"\s*onClick=\{\(\) => void copyFullReplayLink\(\)\}/);
+assert.match(
+  battlePage,
+  /if \(signal\.aborted\) \{\s*return;\s*\}\s*setBattleReplay\(battle \? \{ battle, randomSeed \} : undefined\)/,
+  'The replay must use the teams, strategies, and random seed of the completed simulation.'
+);
 assert.match(
   battlePage,
   /label="Reset Timeline"[\s\S]*resetTimeline\(\);[\s\S]*focusBattleTimeline\(\);/,
@@ -248,7 +328,7 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /const renderRulePokemonList[\s\S]*<PokemonTableIcon[\s\S]*rulePokemonName/,
+  /const renderRulePokemonList[\s\S]*?<PokemonTableIcon[\s\S]*?<span>\{item\.name[\s\S]*?item\.form\.toLowerCase\(\) !== 'normal' && \(\s*<LabelBadge>/,
   'Allowed and banned Pokémon must render an icon before each Pokémon name.'
 );
 assert.match(
@@ -508,6 +588,11 @@ assert.match(
   'Move type icons must be included in the exported battle events.'
 );
 assert.match(battleExport, /canvas\.toBlob[\s\S]*'image\/png'/, 'The battle report must be exported as a PNG.');
+assert.match(
+  battleExport,
+  /wrapReplayUrl\(context, replayUrl, canvasWidth - canvasPadding \* 2\)[\s\S]*canvas\.height = eventRowsEndY \+ replayFooterHeight \+ canvasPadding[\s\S]*drawText\(context, 'Replay URL', right, headingY,[\s\S]*replayLines\.forEach[\s\S]*align: 'right'/,
+  'The export must wrap the replay URL and reserve a right-aligned footer below the event rows.'
+);
 assert.match(
   battlePage,
   /playerTeamImageUrls: playerTeam\.map\(getBattleExportImageUrls\)[\s\S]*opponentTeamImageUrls: opponentTeam\.map\(getBattleExportImageUrls\)/,

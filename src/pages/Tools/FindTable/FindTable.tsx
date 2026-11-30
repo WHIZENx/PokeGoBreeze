@@ -1,3 +1,4 @@
+import PokemonLevel from '../../../components/Info/PokemonLevel';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 
@@ -17,15 +18,7 @@ import { useTitle } from '../../../utils/hooks/useTitle';
 import { getValueOrDefault, isEqual, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extension';
 import { ColumnType } from '../../../enums/type.enum';
 import CustomDataTable from '../../../components/Commons/Tables/CustomDataTable/CustomDataTable';
-import {
-  minCp,
-  minIv,
-  maxIv,
-  minLevel,
-  maxLevel,
-  maxPokemonLevel,
-  stepLevel,
-} from '../../../utils/helpers/options-context.helpers';
+import { minCp, minIv, maxIv, minLevel, maxLevel, stepLevel } from '../../../utils/helpers/options-context.helpers';
 import useSearch from '../../../composables/useSearch';
 import InputMui from '../../../components/Commons/Inputs/InputMui';
 import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
@@ -45,7 +38,7 @@ const columnsIV = createDataRows<TableColumn<IPredictStatsModel>>(
     id: ColumnType.Level,
     name: 'Level',
     selector: (row) => row.level,
-    cell: (row) => (row.level > maxPokemonLevel() ? `${row.level} (Best Buddy)` : row.level),
+    cell: (row) => <PokemonLevel level={row.level} />,
     sortable: true,
   },
   {
@@ -85,7 +78,7 @@ const columnsCP = createDataRows<TableColumn<IPredictCPModel>>(
     id: ColumnType.Level,
     name: 'Level',
     selector: (row) => row.level,
-    cell: (row) => (row.level > maxPokemonLevel() ? `${row.level} (Best Buddy)` : row.level),
+    cell: (row) => <PokemonLevel level={row.level} />,
     sortable: true,
   },
   {
@@ -153,7 +146,7 @@ const columns = createDataRows<TableColumn<IFindCP>>(
     id: ColumnType.Level,
     name: 'Level',
     selector: (row) => row.level,
-    cell: (row) => (row.level > maxPokemonLevel() ? `${row.level} (Best Buddy)` : row.level),
+    cell: (row) => <PokemonLevel level={row.level} />,
     sortable: true,
   },
   {

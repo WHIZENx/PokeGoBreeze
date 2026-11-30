@@ -1,6 +1,7 @@
 import axios, { AxiosRequestConfig, AxiosResponse, AxiosStatic, CancelTokenSource } from 'axios';
 import { APIUrl } from './constants';
 import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
+import { isPokedexApiResponse, type PokedexApiResponse } from '../core/models/API/pokedex.model';
 import { getValueOrDefault, isEqual, isInclude } from '../utils/extension';
 import { EqualMode, IncludeMode } from '../utils/enums/string.enum';
 import { ItemEvolutionRequireType, ItemLureRequireType } from '../core/enums/option.enum';
@@ -521,6 +522,21 @@ class APIService {
     );
   }
 
+  createReplayLink(seed: string) {
+    return this.dataAxios.post<{ data: { id: string } }>(
+      `${APIUrl.POKEGO_BREEZE_API_URL}/api/v1/replay-links`,
+      { seed },
+      { timeout: 4_000 }
+    );
+  }
+
+  getReplayLink(id: string, signal: AbortSignal) {
+    return this.dataAxios.get<{ data: { seed: string; league: number } }>(
+      `${APIUrl.POKEGO_BREEZE_API_URL}/api/v1/replay-link`,
+      { params: { id }, signal }
+    );
+  }
+
   postTrainerBattleSimulator(payload: TrainerBattleSimulatorRequest, signal?: AbortSignal) {
     return this.dataAxios.post<TrainerBattleSimulatorApiResponse>(
       `${APIUrl.POKEGO_BREEZE_API_URL}/api/v1/trainer-battle-simulator`,
@@ -531,6 +547,14 @@ class APIService {
 
   getPokedex(params: Record<string, string | number | boolean | undefined>) {
     return this.getInternalQueryUrl('pokedex', params);
+  }
+
+  async fetchPokedexPage(url: string, signal: AbortSignal) {
+    const { data } = await this.getFetchUrl<PokedexApiResponse>(url, { signal });
+    if (!isPokedexApiResponse(data)) {
+      throw new Error('The Pokédex service returned an invalid response. Please try again.');
+    }
+    return data;
   }
 
   getTypesData(params: Record<string, string | number | boolean | undefined>) {

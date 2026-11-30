@@ -2,6 +2,8 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import plugin from 'tailwindcss/plugin';
 
+const formWidth = '350px';
+
 const utilities = {
   '.title-medium': {
     fontSize: '18px',
@@ -116,10 +118,6 @@ module.exports = {
         link: 'var(--link-color)',
         error: 'var(--text-error)',
         success: 'var(--text-success)',
-        'charge-normal': 'var(--text-charge-normal)',
-        'charge-nice': 'var(--text-charge-nice)',
-        'charge-great': 'var(--text-charge-great)',
-        'charge-excellent': 'var(--text-charge-excellent)',
         spinner: {
           default: 'var(--loading-spinner)',
           overlay: 'var(--loading-spinner-bg)',
@@ -160,8 +158,13 @@ module.exports = {
         75: '300px',
       },
       width: {
+        form: formWidth,
         'pokemon-profile': '217px',
         'pokemon-sprite-inner': '205px',
+        'pokemon-weight-compact': '7.75rem',
+        'pokemon-height-compact': '6.5rem',
+        'pokemon-weight': '9.75rem',
+        'pokemon-height': '8.5rem',
         'form-preview': '200px',
         'selection-panel': '300px',
         'selection-tile': '62px',
@@ -172,7 +175,7 @@ module.exports = {
         'move-select': 'calc(100% - 50px)',
       },
       minWidth: {
-        form: '350px',
+        form: formWidth,
         content: '320px',
         half: '50%',
         'data-table': '250px',

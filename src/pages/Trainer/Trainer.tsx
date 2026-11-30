@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import React, { useEffect, useState } from 'react';
 import { getValueOrDefault, isNotEmpty } from '../../utils/extension';
 import { getItemSpritePath, splitAndCapitalize } from '../../utils/utils';
@@ -56,7 +57,16 @@ const Trainer = () => {
           onChangeSelect={(value) => setLevel(value)}
           menuItems={trainersData.map((value) => ({
             value: value.level,
-            label: `Level ${value.level}${value.available ? '' : ' (Upcoming)'}`,
+            label: (
+              <>
+                Level {value.level}
+                {!value.available && (
+                  <LabelBadge tone="warning" className="tw-ml-1">
+                    Upcoming
+                  </LabelBadge>
+                )}
+              </>
+            ),
           }))}
         />
       </div>

@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 const [
   pokemonPage,
   formSelect,
+  toolStats,
   searchBar,
   searchBarMain,
   navigationImage,
@@ -21,6 +22,7 @@ const [
 ] = await Promise.all([
   readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Find/FormSelect.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Find/Tools.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/SearchBar.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/SearchBarMain.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/components/PokemonNavigationImage.tsx', import.meta.url), 'utf8'),
@@ -45,13 +47,18 @@ assert.match(
   'The shared detail hero must own the shared profile image skeleton.'
 );
 assert.match(
+  detailHero,
+  /const showImageSkeleton = isImageLoading \|\| Boolean\(source && loadedSource !== source\);[\s\S]*onLoad=\{\(event\) => markLoaded\(event.currentTarget\)\}/,
+  'The shared profile must retain its skeleton until the displayed image loads.'
+);
+assert.match(
   pokemonPage,
   /<PokemonDetailHero[\s\S]*isImageLoading=\{showMainImageSkeleton\}/,
   'Pokémon Details must pass its image readiness into the shared detail hero.'
 );
 assert.match(
   pokemonPage,
-  /const cachedMainNavigationImage =[\s\S]*isImagePreloaded\(officialMainImage\)[\s\S]*const displayedMainImage = cachedMainNavigationImage \?\? mainImage;[\s\S]*const showMainImageSkeleton = cachedMainNavigationImage[\s\S]*\? false[\s\S]*!currentPokemonId \|\| !isMainProfileReady \|\| isRequestedMainImageFormPending \|\| isMainImageLoading;/,
+  /const cachedMainNavigationImage =[\s\S]*isImagePreloaded\(officialMainImage\)[\s\S]*const mainImageCandidates =[\s\S]*\? \[cachedMainNavigationImage\][\s\S]*const showMainImageSkeleton = cachedMainNavigationImage[\s\S]*\? false[\s\S]*!currentPokemonId \|\| !isMainProfileReady \|\| isRequestedMainImageFormPending;/,
   'Pokémon Details must show a cached default artwork or keep its skeleton until the exact form profile is ready.'
 );
 assert.match(
@@ -61,8 +68,8 @@ assert.match(
 );
 assert.match(
   pokemonPage,
-  /isMainImageReady && searchingMainForm\?\.form\?\.id === currentPokemonId/,
-  'Only the canonical species form may reuse the generic official artwork cache.'
+  /!hasRequestedMainImageForm\s*&&\s*!searchParams\.get\(Params\.FormType\)\s*&&\s*isImagePreloaded\(officialMainImage\)/,
+  'The temporary official artwork may only be used when no alternate form or modifier was requested.'
 );
 assert.match(
   pokemonPage,
@@ -76,7 +83,7 @@ assert.doesNotMatch(
 );
 assert.match(
   formSelect,
-  /showSelectedImageSkeleton\s*\?\s*\([\s\S]*data-testid="selected-pokemon-image-skeleton"/,
+  /showSelectedImageSkeleton\s*\?\s*undefined\s*:\s*\([\s\S]*profileSkeletonTestId="selected-pokemon-image-skeleton"/,
   'FormSelect must show its image skeleton only while the selected image actually loads.'
 );
 assert.match(
@@ -88,6 +95,36 @@ assert.match(
   formSelect,
   /const requestedPokemonId = toNumber\(props\.id\);[\s\S]*currentPokemonId === requestedPokemonId/,
   'Tools must hide the previous profile in the render where rapid navigation changes the requested Pokémon ID.'
+);
+assert.match(
+  formSelect,
+  /useState\(\(\) => \{\s*const cached = recentToolPokemonBundles\.get\(requestedPokemonId\);\s*return cached \? mapBundle\(cached\) : undefined;/,
+  'A Tools route must render cached forms and profile data on its first frame.'
+);
+assert.match(
+  formSelect,
+  /if \(requestedPokemonId <= 0 \|\| selected\) \{\s*return;[\s\S]*APIService\.getPokemonBundle\(requestedPokemonId, \{ signal \}\)/,
+  'Switching Tools routes with a loaded selection must not repeat the Pokémon request.'
+);
+assert.match(
+  formSelect,
+  /savedForm\?\.defaultId === specie\.id \? toolFormIdentity\(savedForm\)[\s\S]*flatForms\.find\(\(item\) => toolFormIdentity\(item\) === savedIdentity\)/,
+  'Tools must restore the exact saved form for the selected species when the route allows it.'
+);
+assert.match(
+  formSelect,
+  /const currentTypeCount = currentForm\?\.form\.types\?\.length;[\s\S]*if \(currentTypeCount\) \{\s*previousTypeCount\.current = currentTypeCount;[\s\S]*typeSkeletonCount=\{previousTypeCount\.current\}/,
+  'Loading a Pokémon must preserve the most recently displayed type count.'
+);
+assert.match(
+  formSelect,
+  /typeSkeletonCount = 2,[\s\S]*Array\.from\(\{ length: typeSkeletonCount \}/,
+  'The initial Types skeleton may show two circles before any Pokémon has loaded.'
+);
+assert.match(
+  toolStats,
+  /const statsPokemon = useMemo<[\s\S]*getFormFromForms[\s\S]*<Stats[\s\S]*statATK=\{statsPokemon\?\.atk\}/,
+  'The Tools selector must render rankings from its current selection without waiting for an effect.'
 );
 assert.match(
   formSelect,
@@ -152,16 +189,22 @@ assert.match(
 );
 assert.match(
   imagePreloader,
-  /enforceCandidateOrder[\s\S]*candidateUrls\[0\][\s\S]*isImagePreloaded\(candidateUrls\[0\]\)/,
-  'Strict profile loading must never let a cached lower-priority fallback bypass the first candidate.'
+  /isImagePreloaded\(candidateUrls\[0\]\) \? candidateUrls\[0\] : orderedFallbacks\.get\(candidateKey\)/,
+  'Only a previously resolved result for the same ordered candidates can stand in for preferred artwork.'
 );
-for (const profileConsumer of [pokemonPage, statsRanking, formSelect]) {
-  assert.match(
-    profileConsumer,
-    /usePreloadedImage\([\s\S]*?,\s*true\s*\)/,
-    'Every profile consumer must enforce the Pokémon Details candidate order.'
-  );
-}
+assert.match(
+  imagePreloader,
+  /if \(await loadImageOnce\(url\)\) \{[\s\S]*url !== fallback\) \{\s*rememberOrderedFallback\(candidateKey, url\)/,
+  'Remember only successfully loaded fallbacks and always exclude the generic placeholder.'
+);
+assert.match(formSelect, /usePreloadedImage\([\s\S]*?,\s*true\s*\)/);
+assert.match(
+  detailHero,
+  /useImageSourceSequence\(\[\.\.\.imageCandidates, APIService\.getPokeSprite\(\)\]\)[\s\S]*onError=\{advanceSource\}/,
+  'The shared hero must try the ordered candidates before displaying the generic placeholder.'
+);
+assert.match(pokemonPage, /imageCandidates=\{mainImageCandidates\}/);
+assert.match(statsRanking, /imageCandidates=\{selectedImageCandidates\}/);
 assert.match(
   imagePreloader,
   /const loadImageOnce =[\s\S]*image\.onload = \(\) => \{\s*markImageAsPreloaded\(url\);\s*resolve\(true\)/,
@@ -194,7 +237,7 @@ assert.doesNotMatch(
 );
 assert.match(
   statsRanking,
-  /const showSelectedImageSkeleton = !selectedId \|\| loading \|\| !selectedBundle \|\| isSelectedImageLoading;/,
+  /const showSelectedImageSkeleton = !selectedId \|\| loading \|\| !selectedBundle;/,
   'Stats Ranking must keep the profile skeleton visible until the selected bundle and a valid image are ready.'
 );
 assert.match(
@@ -204,7 +247,7 @@ assert.match(
 );
 assert.match(
   statsRanking,
-  /buildPokemonDetailProfileImagePresentation\([\s\S]*canonicalForms:[\s\S]*pokemonGoForms:[\s\S]*usePreloadedImage\([\s\S]*selectedImageCandidates,[\s\S]*APIService\.getPokeSprite\(\)/,
+  /buildPokemonDetailProfileImagePresentation\([\s\S]*canonicalForms:[\s\S]*pokemonGoForms:[\s\S]*const selectedImageCandidates = selectedProfile\?\.imageCandidates/,
   'Stats Ranking must prefer only exact canonical form artwork before GO and generic fallbacks.'
 );
 assert.doesNotMatch(

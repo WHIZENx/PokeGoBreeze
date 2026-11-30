@@ -1,4 +1,8 @@
 .result-move {
   height: auto !important;
   max-height: 250px !important;
+
+  > ul > .card-header {
+    @apply tw-cursor-auto tw-px-4 tw-py-2 tw-text-center;
+  }
 }

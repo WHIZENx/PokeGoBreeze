@@ -1,3 +1,4 @@
+import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import React, { useEffect, useState } from 'react';
 import { leaguesTeamBattle } from '../../utils/constants';
 import { PVPInfo } from '../../core/models/pvp.model';
@@ -170,9 +171,11 @@ const PVPHome = () => {
       </div>
 
       <section className="pokemon-detail-section !tw-overflow-hidden !tw-p-0 tw-mt-4">
-        <div className="tw-flex tw-items-end tw-gap-2 tw-border-0 tw-border-b tw-border-solid tw-border-divider tw-p-4 sm:tw-p-5">
+        <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-border-0 tw-border-b tw-border-solid tw-border-divider tw-p-4 sm:tw-p-5">
           <h2 className="tw-m-0">Battle League Simulator</h2>
-          <span className="tw-mb-0.5 tw-text-caption !tw-text-error">(Beta Test)</span>
+          <LabelBadge tone="warning" className="tw-mb-0.5">
+            Beta Test
+          </LabelBadge>
         </div>
         <div className="tw-p-2 sm:tw-p-3">
           <ButtonGroupLeague
