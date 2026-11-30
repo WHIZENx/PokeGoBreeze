@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { buildPokemonFormCatalog, deduplicatePokemonForms } from '../../../api/src/pokemon/forms.ts';
+import { alignPokemonFormsWithDetailPresentation } from '../../../api/src/pokemon/pokedex-catalog.ts';
 import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon-form-identity.ts';
+import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/pokemon-go-asset-form.ts';
 import {
   buildPokemonDetailImageCandidates,
   findPokemonDetailCanonicalForm,
@@ -23,6 +25,38 @@ const counterOptions = JSON.parse(
   await readFile(resolve(import.meta.dirname, '../../../api/data/options.json'), 'utf8')
 );
 const generatedForms = deduplicatePokemonForms(pokemons);
+const assets = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/assets.json'), 'utf8'));
+const assetsById = new Map(assets.map((asset) => [asset.id, asset]));
+const findExactAsset = (id, form) => {
+  const asset = assetsById.get(id);
+  return selectAssetForm(asset?.image ?? [], form ?? 'NORMAL', asset?.name, id)?.default;
+};
+const darmanitan = findExactAsset(555, 'GALAR_ZEN');
+assert.equal(darmanitan, '/pm555.fGALARIAN_ZEN.icon');
+assert.equal(getPokemonGoAssetPath(darmanitan, ''), 'Addressable Assets/pm555.fGALARIAN_ZEN.icon');
+const raidBattle = await readFile(new URL('../../src/pages/Tools/RaidBattle/RaidBattle.tsx', import.meta.url), 'utf8');
+assert.match(
+  raidBattle,
+  /useImageSourceSequence\(\[\s*asset \? APIService\.getPokemonModel\(asset\) : undefined,\s*asset\?\.endsWith\('\.icon'\) \? APIService\.getPokemonSqModel\(asset\)/,
+  'Raid counters must try the original Pokémon GO image before the padded 256x256 copy'
+);
+assert.equal(getPokemonGoAssetPath('/pm1.icon', ''), 'Addressable Assets/pm1.icon');
+assert.equal(findExactAsset(414, 'PLANT'), '/pm414.icon');
+assert.equal(findExactAsset(414, 'SANDY'), undefined, 'Unavailable alternate forms must not borrow the default asset');
+
+let raidFormImages = 0;
+alignPokemonFormsWithDetailPresentation(generatedForms).forEach((pokemon, index) => {
+  const originalAsset = findExactAsset(pokemon.num, generatedForms[index].form);
+  if (originalAsset) {
+    assert.equal(
+      findExactAsset(pokemon.num, pokemon.form),
+      originalAsset,
+      `Raid/DPS presentation must retain the exact GO asset for #${pokemon.num} ${pokemon.form}`
+    );
+    raidFormImages++;
+  }
+});
+
 const detailForms = buildPokemonFormCatalog(generatedForms);
 const formsById = new Map();
 const generatedFormsById = new Map();
@@ -282,5 +316,5 @@ assert.match(
 );
 
 console.log(
-  `Pokémon detail route parity passed: ${detailForms.length} GO form/modifier selections across ${formsById.size} species, ${counterTargets} Counter targets, ${moveMatches} Move/Best Move identities, ${imageMatches} exact Details/Stats Ranking/Tools profile URL chains, and ${mappedCanonicalForms.length} canonical aliases.`
+  `Pokémon detail route parity passed: ${detailForms.length} GO form/modifier selections across ${formsById.size} species, ${counterTargets} Counter targets, ${moveMatches} Move/Best Move identities, ${imageMatches} exact Details/Stats Ranking/Tools profile URL chains, ${mappedCanonicalForms.length} canonical aliases, and ${raidFormImages} Raid/DPS form asset matches.`
 );

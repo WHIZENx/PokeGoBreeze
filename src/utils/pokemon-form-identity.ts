@@ -48,6 +48,7 @@ export const deduplicatePokemonFormSelections = <T extends PokemonFormSelectionI
 };
 
 const canonicalDefaultFormById: Readonly<Record<number, string>> = {
+  414: 'PLANT',
   664: 'ICY_SNOW',
   665: 'ICY_SNOW',
   875: 'ICE',

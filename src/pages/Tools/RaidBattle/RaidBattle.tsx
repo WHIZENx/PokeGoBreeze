@@ -10,7 +10,6 @@ import {
   addSelectMovesByType,
   generateParamForm,
   getKeyWithData,
-  getValidPokemonImgPath,
   isInvalidIV,
   isSpecialMegaFormType,
   splitAndCapitalize,
@@ -75,7 +74,9 @@ import { SortDirectionType } from '../../Sheets/DpsTdo/enums/column-select-type.
 import { ICombat } from '../../../core/models/combat.model';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
-import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
+import PokemonTableIcon, {
+  resolveExactPokemonIconIndex,
+} from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { StatsIV } from '../../../core/models/stats.model';
 import { defaultPokemonLevel, maxIv, minIv } from '../../../utils/helpers/options-context.helpers';
@@ -95,6 +96,8 @@ import type { RaidApiResponse, RaidBattleRequest } from '../../../services/model
 import useDataStore from '../../../composables/useDataStore';
 import DismissibleAlert from '../../../components/Commons/Alerts/DismissibleAlert';
 import { isSuperMegaRaidLevel } from '../../../utils/raid-tier';
+import { useImageSourceSequence } from '../../../utils/hooks/useImageSourceSequence';
+import { normalizePokemonFormIdentity } from '../../../utils/pokemon-form-identity';
 
 const SORT_MENU_ITEMS = [
   { value: SortType.DPS, label: 'Damage Per Second' },
@@ -107,6 +110,41 @@ const PRIORITY_MENU_ITEMS = [
   { value: SortDirectionType.ASC, label: 'Best' },
   { value: SortDirectionType.DESC, label: 'Worst' },
 ];
+
+const RaidCounterImage = ({
+  pokemon,
+  pokemonType,
+  form,
+  asset,
+}: {
+  pokemon: IPokemonData;
+  pokemonType?: PokemonType;
+  form: string;
+  asset?: string;
+}) => {
+  const isDefaultForm =
+    normalizePokemonFormIdentity(pokemon.num, form) === normalizePokemonFormIdentity(pokemon.num, 'NORMAL');
+  const { source, advanceSource } = useImageSourceSequence([
+    asset ? APIService.getPokemonModel(asset) : undefined,
+    asset?.endsWith('.icon') ? APIService.getPokemonSqModel(asset) : undefined,
+    isDefaultForm ? APIService.getPokeSprite(pokemon.num) : undefined,
+  ]);
+  const icon = { ...pokemon, form, pokemonType };
+
+  return !source && resolveExactPokemonIconIndex(icon) !== undefined ? (
+    <span className="tw-flex tw-h-32 tw-items-center tw-justify-center">
+      <PokemonTableIcon {...icon} size={128} />
+    </span>
+  ) : (
+    <img
+      key={source}
+      className="pokemon-sprite-raid"
+      alt={formatPokemonDisplayName(pokemon.name)}
+      src={source ?? APIService.getPokeSprite()}
+      onError={source ? advanceSource : undefined}
+    />
+  );
+};
 
 const RaidBattle = () => {
   useTitle({
@@ -122,7 +160,7 @@ const RaidBattle = () => {
     ],
   });
   const { getFilteredPokemons } = usePokemon();
-  const { getAssetNameById } = useAssets();
+  const { findExactAssetForm } = useAssets();
   const { showSpinner, hideSpinner } = useSpinner();
   const raidRequest = useLatestRequest(hideSpinner);
   const { retrieveMoves } = usePokemon();
@@ -1101,22 +1139,21 @@ const RaidBattle = () => {
   };
 
   const renderPokemon = (value: IPokemonMoveData) => {
-    const assets = getAssetNameById(value.pokemon?.num, value.pokemon?.name, value.pokemon?.form);
+    const { pokemon, pokemonType } = value;
+    if (!pokemon) {
+      return null;
+    }
+    const isModified = pokemonType === PokemonType.Shadow || pokemonType === PokemonType.Purified;
+    const form =
+      (isModified ? (pokemon.form ?? '').replace(/(?:^|[-_])(?:SHADOW|PURIFIED)$/i, '') : pokemon.form) || 'NORMAL';
+    const asset = findExactAssetForm(pokemon.num, form);
     return (
       <LinkToTop
-        to={`/pokemon/${value.pokemon?.num}${generateParamForm(value.pokemon?.form, value.pokemonType)}`}
+        to={`/pokemon/${pokemon.num}${generateParamForm(pokemon.form, pokemonType)}`}
         className="sprite-raid tw-relative"
       >
-        <PokemonIconType pokemonType={value.pokemonType} size={64}>
-          <img
-            className="pokemon-sprite-raid"
-            alt="Pokémon Image"
-            src={APIService.getPokemonModel(assets, value.pokemon?.num)}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = getValidPokemonImgPath(e.currentTarget.src, value.pokemon?.num, assets);
-            }}
-          />
+        <PokemonIconType pokemonType={pokemonType} size={64}>
+          <RaidCounterImage pokemon={pokemon} pokemonType={pokemonType} form={form} asset={asset} />
         </PokemonIconType>
       </LinkToTop>
     );

@@ -1,5 +1,6 @@
 import axios, { AxiosRequestConfig, AxiosResponse, AxiosStatic, CancelTokenSource } from 'axios';
 import { APIUrl } from './constants';
+import { getPokemonGoAssetPath } from '../utils/pokemon-go-asset-form';
 import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
 import { isPokedexApiResponse, type PokedexApiResponse } from '../core/models/API/pokedex.model';
 import { getValueOrDefault, isEqual, isInclude } from '../utils/extension';
@@ -121,10 +122,7 @@ class APIService {
     } else if (isInclude(item, 'necrozma-dusk')) {
       item += '-mane';
     }
-    if (isEqual(item[0], '/')) {
-      item = `${pathAssetPokeGo()}${item}`;
-    }
-    return item;
+    return getPokemonGoAssetPath(item, pathAssetPokeGo());
   }
 
   getPokemonModel(item: string | null | undefined, id?: number) {
