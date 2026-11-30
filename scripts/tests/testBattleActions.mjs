@@ -29,6 +29,42 @@ const [
   readFile(new URL('../../src/pages/PVP/Battle/Timeline/timeline-tap-pause.ts', import.meta.url), 'utf8'),
 ]);
 const battleModel = await readFile(new URL('../../src/pages/PVP/models/battle.model.ts', import.meta.url), 'utf8');
+assert.match(
+  battlePage,
+  /if \(sound && index !== lastSoundIndex\.current\)[\s\S]*playTimelineEntryAudio\(playerTeam[\s\S]*playTimelineEntryAudio\(opponentTeam/,
+  'Play each side’s timeline audio once per event and keep scrubbing silent.'
+);
+assert.match(
+  battlePage,
+  /entry\.type === AttackType\.Charge[\s\S]*isSecondary[\s\S]*cMoveSec : pokemon\.audio\?\.cMovePri/
+);
+assert.match(battlePage, /const playTimelineEntryAudio[\s\S]*const currentVolume = playbackVolume\.current/);
+assert.match(
+  battlePage,
+  /availableAudio\.playbackRate = duration;[\s\S]*availableAudio\.preservesPitch = true;[\s\S]*source\.playbackRate\.value = duration;/,
+  'Both audio paths must play at the selected Timeline speed, with native pitch correction on HTML Audio.'
+);
+assert.match(
+  battlePage,
+  /const offsets = timelineType === TimelineType\.Normal \? arrBound\.current : arrStore\.current;[\s\S]*const durationFactor = Math\.min\(1, \(elapsed \* duration\) \/ \(500 \* Math\.max\(1, offsets\.length\)\)\)/,
+  'Both Timeline modes must apply the speed before capping progress so x0.5 can reach the end.'
+);
+assert.match(
+  battlePage,
+  /const cancelTimelinePlayback = useCallback\(\(\) => \{\s*timelinePlayback\.current\?\.abort\(\);[\s\S]*cancelAnimationFrame\(timelinePlay\.current\)[\s\S]*stopDecodedMoveAudio\(\);\s*stopHTMLMoveAudio\(\);/,
+  'Interruptions must cancel pending playback and stop both audio backends.'
+);
+assert.match(
+  battlePage,
+  /await prepare\(signal\)\.catch\(\(\) => undefined\);\s*\}\s*if \(signal\.aborted\) \{\s*return;/,
+  'An interrupted audio preparation must not start playback after it resolves.'
+);
+assert.match(battlePage, /if \(signal\.aborted \|\| unlocks\.get\(item\) !== attempt\)/);
+assert.match(battlePage, /onMouseEnter=\{interruptTimelinePlayback\}/);
+for (const handler of ['onPlayLineMove', 'onPlayLineFitMove']) {
+  assert.match(battlePage, new RegExp(`${handler} = [^\n]+ => \\{\\s*interruptTimelinePlayback\\(\\);`));
+}
+assert.match(battlePage, /window\.removeEventListener\('pagehide', onPageHide\);[\s\S]*cancelTimelinePlayback\(\);/);
 
 assert.match(
   battlePage,

@@ -27,6 +27,9 @@ export interface SelectPokeHandle {
 }
 
 export const createMoveAudio = (sound: string | undefined) => {
+  if (!sound) {
+    return undefined;
+  }
   const audio = new Audio(APIService.getSoundMove(sound));
   audio.preload = 'none';
   return audio;
