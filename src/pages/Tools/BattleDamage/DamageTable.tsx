@@ -7,11 +7,10 @@ import ATK_LOGO from '../../../assets/attack.png';
 import HP_LOGO from '../../../assets/hp.png';
 import APIService from '../../../services/api.service';
 
-import { capitalize, getKeyWithData, splitAndCapitalize } from '../../../utils/utils';
+import { capitalize, splitAndCapitalize } from '../../../utils/utils';
 import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { IDamageTableComponent } from '../../models/page.model';
-import { LabelDamage } from '../../../core/models/damage.model';
-import { combineClasses, getValueOrDefault, toFloat, toFloatWithPadding, toNumber } from '../../../utils/extension';
+import { toFloat, toFloatWithPadding, toNumber } from '../../../utils/extension';
 import { PokemonType, TypeMove } from '../../../enums/type.enum';
 import { EffectiveType } from '../../../components/Effective/enums/type-effective.enum';
 import { getThrowCharge } from '../../../utils/helpers/options-context.helpers';
@@ -21,31 +20,7 @@ const DamageTable = (props: IDamageTableComponent) => {
     props.result.movePower ??
     (props.result.battleState?.isTrainer ? props.result.move?.pvpPower : props.result.move?.pvePower);
 
-  const setLabelDamage = (amount: EffectiveType) =>
-    LabelDamage.create({
-      label: toFloat(amount, 3),
-      style: getValueOrDefault(
-        String,
-        splitAndCapitalize(getKeyWithData(EffectiveType, amount), /(?=[A-Z])/, '-').toLowerCase()
-      ),
-    });
-
-  const getLabelDamage = (valueEffective: number) => {
-    if (valueEffective >= EffectiveType.VeryWeakness) {
-      return setLabelDamage(EffectiveType.VeryWeakness);
-    } else if (valueEffective >= EffectiveType.Weakness) {
-      return setLabelDamage(EffectiveType.Weakness);
-    } else if (valueEffective >= EffectiveType.Neutral) {
-      return setLabelDamage(EffectiveType.Neutral);
-    } else if (valueEffective >= EffectiveType.Resistance) {
-      return setLabelDamage(EffectiveType.Resistance);
-    } else if (valueEffective >= EffectiveType.VeryResistance) {
-      return setLabelDamage(EffectiveType.VeryResistance);
-    } else if (valueEffective >= EffectiveType.SuperResistance) {
-      return setLabelDamage(EffectiveType.SuperResistance);
-    }
-    return new LabelDamage();
-  };
+  const effectiveness = props.result.battleState?.effective;
 
   return (
     <div className="tw-container">
@@ -83,7 +58,7 @@ const DamageTable = (props: IDamageTableComponent) => {
                         src={APIService.getPokePurified()}
                       />
                     )}
-                    <span className="tw-inline-block caption">(LV. {props.result.currLevel})</span>
+                    <LabelBadge className="!tw-whitespace-nowrap">LV. {props.result.currLevel}</LabelBadge>
                   </Fragment>
                 ) : (
                   '-'
@@ -115,7 +90,7 @@ const DamageTable = (props: IDamageTableComponent) => {
                         src={APIService.getPokePurified()}
                       />
                     )}
-                    <span className="tw-inline-block caption">(LV. {props.result.objLevel})</span>
+                    <LabelBadge className="!tw-whitespace-nowrap">LV. {props.result.objLevel}</LabelBadge>
                   </Fragment>
                 ) : (
                   '-'
@@ -207,10 +182,18 @@ const DamageTable = (props: IDamageTableComponent) => {
             <tr>
               <td>Damage Effective</td>
               <td>
-                {props.result.battleState ? (
-                  <span className={combineClasses(`eff-${getLabelDamage(props.result.battleState.effective).style}`)}>
-                    {`x${getLabelDamage(props.result.battleState.effective).label}`}
-                  </span>
+                {effectiveness !== undefined ? (
+                  <LabelBadge
+                    tone={
+                      effectiveness > EffectiveType.Neutral
+                        ? 'error'
+                        : effectiveness < EffectiveType.Neutral
+                          ? 'success'
+                          : 'neutral'
+                    }
+                  >
+                    ×{toFloat(effectiveness, 3)}
+                  </LabelBadge>
                 ) : (
                   '-'
                 )}
