@@ -1,6 +1,6 @@
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
-import { Checkbox, FormControlLabel, Switch } from '@mui/material';
+import { Checkbox, Chip, FormControlLabel, Switch } from '@mui/material';
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { capitalize, getKeyWithData, isSpecialFormType, LevelRating } from '../../../utils/utils';
@@ -365,13 +365,13 @@ const Damage = () => {
           <div className="col tw-mb-3">
             <form onSubmit={onCalculateDamagePoke.bind(this)}>
               <div className="tw-flex tw-justify-center">
-                <div className="row tw-w-[520px] tw-text-center">
-                  <div className="col">
-                    <h5 className="tw-text-success">- Current Pokémon Type -</h5>
+                <div className="tw-grid tw-w-full tw-max-w-lg tw-grid-cols-2 tw-gap-2 tw-text-center">
+                  <div>
+                    <Chip component="h5" label="Attacker Type" size="small" color="success" variant="outlined" />
                     {searchingToolCurrentData?.form && <TypeInfo arr={searchingToolCurrentData?.form.form?.types} />}
                   </div>
-                  <div className="col">
-                    <h5 className="tw-text-error">- Object Pokémon Type -</h5>
+                  <div>
+                    <Chip component="h5" label="Defender Type" size="small" color="error" variant="outlined" />
                     {searchingToolObjectData?.form && <TypeInfo arr={searchingToolObjectData?.form.form?.types} />}
                   </div>
                 </div>
