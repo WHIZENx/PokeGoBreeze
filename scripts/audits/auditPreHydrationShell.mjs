@@ -195,6 +195,8 @@ try {
             brandIconHeight: brandIconRect.height,
             brandGap: brandRect.left - brandIconRect.right,
             brandFontSize: Number.parseFloat(brandStyle.fontSize),
+            brandFontWeight: brandStyle.fontWeight,
+            brandFontSmoothing: brandStyle.webkitFontSmoothing,
             brandLineHeight: Number.parseFloat(brandStyle.lineHeight),
             brandDisplay: brandLockupStyle.display,
             mobileMenuDisplay: mobileMenuStyle.display,
@@ -267,6 +269,8 @@ try {
       layout.darkThemeSunDisplay !== 'none' ||
       layout.darkThemeMoonDisplay !== 'block' ||
       layout.brandFontSize !== 16 ||
+      layout.brandFontWeight !== '700' ||
+      layout.brandFontSmoothing !== 'antialiased' ||
       layout.brandLineHeight !== 24 ||
       layout.background === 'rgba(0, 0, 0, 0)'
     ) {

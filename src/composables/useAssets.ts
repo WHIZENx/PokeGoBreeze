@@ -5,41 +5,9 @@ import { formNormal, formMega } from '../utils/helpers/options-context.helpers';
 import { isInclude, isNotEmpty } from '../utils/extension';
 import { useCallback } from 'react';
 import { convertPokemonAPIDataFormName } from '../utils/utils';
-import { GenderType } from '../core/enums/asset.enum';
-import { IImage } from '../core/models/asset.model';
 import { PokemonType } from '../enums/type.enum';
 import { selectAnimationForm } from '../utils/pokemon-animation-assets';
-
-const genderRank = (gender: GenderType | undefined) =>
-  gender === GenderType.Male ? 0 : gender === GenderType.GenderLess ? 1 : 2;
-
-const costumeRank = (path: string) => (path.includes('.c') ? 1 : 0);
-
-export const selectAssetForm = (images: IImage[], formName: string, assetName?: string) => {
-  const normalizedForm = formName.replaceAll('-', '_').toUpperCase();
-  const acceptedForms = new Set([normalizedForm]);
-  if (assetName?.toUpperCase() === 'UNOWN' && !normalizedForm.startsWith('UNOWN_')) {
-    acceptedForms.add(`UNOWN_${normalizedForm}`);
-  }
-  if (assetName?.toUpperCase() === 'SPINDA' && normalizedForm === 'NORMAL') {
-    acceptedForms.add('00');
-  }
-  const candidates = images.filter((image) => acceptedForms.has(String(image.form ?? '').toUpperCase()));
-  const selected = candidates
-    .filter((image) => image.default.endsWith('.icon') && !image.default.endsWith('.s.icon'))
-    .sort(
-      (left, right) =>
-        costumeRank(left.default) - costumeRank(right.default) || genderRank(left.gender) - genderRank(right.gender)
-    )[0];
-  if (!selected) {
-    return;
-  }
-  const shiny = selected.shiny?.endsWith('.s.icon')
-    ? selected.shiny
-    : (candidates.find((image) => image.gender === selected.gender && image.default.endsWith('.s.icon'))?.default ??
-      candidates.find((image) => image.default.endsWith('.s.icon'))?.default);
-  return { ...selected, shiny };
-};
+import { selectAssetForm } from '../utils/pokemon-go-asset-form';
 
 export const useAssets = () => {
   const { assetsData } = useDataStore();
@@ -82,7 +50,7 @@ export const useAssets = () => {
       if (!pokemonAssets) {
         return;
       }
-      return selectAssetForm(pokemonAssets.image, formName.replaceAll('-', '_'), pokemonAssets.name);
+      return selectAssetForm(pokemonAssets.image, formName, pokemonAssets.name, id);
     },
     [findAssetsById]
   );
