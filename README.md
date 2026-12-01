@@ -62,7 +62,7 @@ Dependency versions come from `package-lock.json`.
   - Redux 4.2.1 with React-Redux 7.2.9
   - Redux Thunk 2.4.2 for async operations
   - Redux Persist 6.0.0 for browser caching
-- **Routing**: React Router DOM 7.18.3
+- **Routing**: React Router DOM 7.18.5
 - **HTTP Client**: Axios 1.20.0
 
 ### UI & Styling
