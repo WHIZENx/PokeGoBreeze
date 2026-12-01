@@ -418,7 +418,7 @@ Displays the application error page for unmatched URLs. Runtime errors are handl
 ## Getting Started
 
 ### Prerequisites
-- **Node.js**: v24.x (matches `package.json` and CI)
+- **Node.js**: 24.23.0 or a newer 24.x release
 - **npm**: a version compatible with Node.js 24
 - **Git**: For cloning the repository
 
