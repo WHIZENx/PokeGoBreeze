@@ -4,9 +4,9 @@ import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import { IPredictCPCalculate } from '../../../utils/models/calculate.model';
 import { IDynamicInputCPComponent } from '../models/component.model';
-import { getValueOrDefault, isNullOrUndefined } from '../../../utils/extension';
-import { isInvalidIV } from '../../../utils/utils';
-import APIService from '../../../services/api.service';
+import { getValueOrDefault, isNullOrUndefined } from '../../../utils/extensions/extension';
+import { isInvalidIV } from '../../../utils/helpers/utils';
+import APIService from '../../../services/api/api.service';
 import { maxPokemonLevel } from '../../../utils/helpers/options-context.helpers';
 
 const optionLabel = (level: number, cp: number) =>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { IInputMuiComponent } from '../models/component.model';
 import { MenuItem, TextField } from '@mui/material';
-import { combineClasses, isNotEmpty } from '../../../utils/extension';
+import { combineClasses, isNotEmpty } from '../../../utils/extensions/extension';
 
 const InputMui = (props: IInputMuiComponent) => {
   const handleOnChangeSearch = (event: React.ChangeEvent<HTMLInputElement>) => {

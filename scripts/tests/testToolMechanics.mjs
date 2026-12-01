@@ -14,13 +14,13 @@ import {
   normalizeRaidTier,
   raidTierMenuItems,
   SUPER_MEGA_RAID_PROFILE,
-} from '../../src/utils/raid-tier.ts';
+} from '../../src/utils/battle/raid-tier.ts';
 import {
   displayPokemonGoStat,
   displayPokemonGoStatDifference,
 } from '../../src/pages/Tools/CalculateStats/calculate-stats-display.ts';
-import { formatPokemonDisplayNameWithForm } from '../../src/utils/pokemon-display-name.ts';
-import { pokemonGoBattleHp, pokemonGoStatProduct } from '../../src/utils/pokemon-go-stats.ts';
+import { formatPokemonDisplayNameWithForm } from '../../src/utils/pokemon/pokemon-display-name.ts';
+import { pokemonGoBattleHp, pokemonGoStatProduct } from '../../src/utils/battle/pokemon-go-stats.ts';
 import { includeGameMasterSpecialMoves } from '../../src/pages/PVP/pvp-move-options.ts';
 import { isStatsRankingNavigationDisabled } from '../../src/components/Commons/Progress/stat-bar-navigation.ts';
 
@@ -144,7 +144,7 @@ const [
   readFile(new URL('../../src/components/Commons/Tables/Counter/Counter.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/Form/Form.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/Gender.tsx', import.meta.url), 'utf8'),
-  readFile(new URL('../../src/utils/utils.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/utils/helpers/utils.ts', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Trainer/TrainerMoveSelect.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Commons/Selects/SelectCardMove.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Card/CardMoveSmall.tsx', import.meta.url), 'utf8'),

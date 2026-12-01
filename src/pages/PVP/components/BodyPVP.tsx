@@ -1,21 +1,21 @@
 import React, { Fragment, useCallback, useMemo } from 'react';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { BodyComponent } from '../models/component.model';
 import { BackgroundType } from '../enums/model-type.enum';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 import { PokemonVersus } from '../../../core/models/pvp.model';
 import { PokemonType } from '../../../enums/type.enum';
-import APIService from '../../../services/api.service';
-import { computeBgType } from '../../../utils/compute';
-import { getValueOrDefault, isNotEmpty } from '../../../utils/extension';
+import APIService from '../../../services/api/api.service';
+import { computeBgType } from '../../../utils/helpers/compute';
+import { getValueOrDefault, isNotEmpty } from '../../../utils/extensions/extension';
 import {
   convertNameRankingToOri,
   convertNameRankingToForm,
   getValidPokemonImgPath,
   getKeyWithData,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 import { BodyModel, IBody } from '../models/body.model';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 import { ScoreType } from '../../../utils/enums/constants.enum';

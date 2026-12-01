@@ -1,10 +1,10 @@
 import React, { Fragment } from 'react';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import TypeInfo from '../Sprites/Type/Type';
 import { ITypeEffectiveComponent } from '../models/component.model';
-import { combineClasses, isNotEmpty, toFloat } from '../../utils/extension';
+import { combineClasses, isNotEmpty, toFloat } from '../../utils/extensions/extension';
 import { EffectiveType } from './enums/type-effective.enum';
-import { getKeyWithData } from '../../utils/utils';
+import { getKeyWithData } from '../../utils/helpers/utils';
 import Chip from '@mui/material/Chip';
 
 const TypeEffectiveComponent = (props: ITypeEffectiveComponent) => {

@@ -1,7 +1,10 @@
 import PokemonLevel from '../../../components/Info/PokemonLevel';
-import { formatPokemonDisplayName, formatPokemonDisplayNameWithForm } from '../../../utils/pokemon-display-name';
+import {
+  formatPokemonDisplayName,
+  formatPokemonDisplayNameWithForm,
+} from '../../../utils/pokemon/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import Find from '../../../components/Find/Find';
 
@@ -9,18 +12,23 @@ import { Badge, Box } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
 import './SearchBattle.scss';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
-import { capitalize, generateParamForm, getValidPokemonImgPath, splitAndCapitalize } from '../../../utils/utils';
+import {
+  capitalize,
+  generateParamForm,
+  getValidPokemonImgPath,
+  splitAndCapitalize,
+} from '../../../utils/helpers/utils';
 
-import { marks, PokeGoSlider } from '../../../utils/utils';
+import { marks, PokeGoSlider } from '../../../utils/helpers/utils';
 import Candy from '../../../components/Sprites/Candy/Candy';
 import CandyXL from '../../../components/Sprites/Candy/CandyXL';
 import { IBattleBaseStats, IQueryStatesEvoChain } from '../../../utils/models/calculate.model';
 import DynamicInputCP from '../../../components/Commons/Inputs/DynamicInputCP';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { combineClasses, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extension';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+import { combineClasses, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { LinkToTop } from '../../../components/Link/LinkToTop';

@@ -5,7 +5,7 @@ import {
   formatPokemonSpeciesDisplayName,
   getPokemonDetailTableName,
   matchesPokemonDisplayName,
-} from '../../src/utils/pokemon-display-name.ts';
+} from '../../src/utils/pokemon/pokemon-display-name.ts';
 
 for (const [input, expected] of [
   ['Furfrou-natural', 'Furfrou Natural'],

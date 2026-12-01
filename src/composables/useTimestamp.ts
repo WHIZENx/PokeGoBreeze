@@ -1,5 +1,5 @@
-import { UnsupportedProcessedDataSchemaError } from '../services/processed-data.service';
-import { getApiErrorMessage } from '../services/api-error';
+import { UnsupportedProcessedDataSchemaError } from '../services/data/processed-data.service';
+import { getApiErrorMessage } from '../services/api/api-error';
 import { useSelector, useDispatch } from 'react-redux';
 import { TimestampState } from '../store/models/state.model';
 import {

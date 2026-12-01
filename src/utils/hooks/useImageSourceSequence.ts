@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { uniqueImageSources } from '../pokemon-asset-url';
+import { uniqueImageSources } from '../assets/pokemon-asset-url';
 
 export const useImageSourceSequence = (candidates: Array<string | null | undefined>) => {
   const sourceKey = JSON.stringify(uniqueImageSources(candidates));

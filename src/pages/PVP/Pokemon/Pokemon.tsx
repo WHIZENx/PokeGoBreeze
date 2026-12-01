@@ -1,17 +1,17 @@
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
 import '../PVP.scss';
 import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
-import { capitalize, getKeysObj, getKeyWithData, getValidPokemonImgPath } from '../../../utils/utils';
+import { capitalize, getKeysObj, getKeyWithData, getValidPokemonImgPath } from '../../../utils/helpers/utils';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import APIService from '../../../services/api.service';
-import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+import APIService from '../../../services/api/api.service';
+import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 
 import Error from '../../Error/Error';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { IPokemonBattleRanking, PokemonBattleRanking } from '../models/battle.model';
-import { isEqual, toNumber } from '../../../utils/extension';
+import { isEqual, toNumber } from '../../../utils/extensions/extension';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import HeaderPVP from '../components/HeaderPVP';
 import BodyPVP from '../components/BodyPVP';
@@ -20,7 +20,7 @@ import TypeEffectivePVP from '../components/TypeEffectivePVP';
 import OverAllStats from '../components/OverAllStats';
 import { ScoreType } from '../../../utils/enums/constants.enum';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
-import { getValueOrDefault } from '../../../utils/extension';
+import { getValueOrDefault } from '../../../utils/extensions/extension';
 import { IStyleSheetData } from '../../models/page.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
 import { TitleSEOProps } from '../../../utils/models/hook.model';
@@ -28,7 +28,7 @@ import useSpinner from '../../../composables/useSpinner';
 import ToggleGroupMui from '../../../components/Commons/Buttons/ToggleGroupMui';
 import { IPVPInfo } from '../../../core/models/pvp.model';
 import { PvpPokemonApiResponse } from '../../../core/models/API/pvp-pokemon.model';
-import type { PreparedDetail } from '../../../services/detail-route.service';
+import type { PreparedDetail } from '../../../services/routing/detail-route.service';
 import Alert from '@mui/material/Alert';
 
 const PokemonPVP = (props: IStyleSheetData & { preparedDetail?: PreparedDetail<PvpPokemonApiResponse> }) => {

@@ -1,6 +1,6 @@
-import { formatPokemonDisplayName } from '../../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../../utils/pokemon/pokemon-display-name';
 import { PokemonType, TypeAction } from '../../../../enums/type.enum';
-import { getLocalTypeIcon, LocalPokemonGoUi } from '../../../../assets/local-ui-assets';
+import { getLocalTypeIcon, LocalPokemonGoUi } from '../../../../assets/ui/local-ui-assets';
 import { getBattleHp } from '../../utils/battle.utils';
 import { IPokemonBattle, ITimeline } from '../../models/battle.model';
 import { AttackType } from '../enums/attack-type.enum';

@@ -1,7 +1,7 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
 import React, {
   Fragment,
   startTransition,
@@ -15,7 +15,7 @@ import React, {
 import '../PVP.scss';
 
 import SelectPoke, { createMoveAudio, type SelectPokeHandle } from './Select';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import {
   convertNameRankingToOri,
   getArrayBySeq,
@@ -25,9 +25,9 @@ import {
   getStatProd,
   getTime,
   splitAndCapitalize,
-} from '../../../utils/utils';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
-import { calculateCP, calculateStatsByTag, getBaseStatsByIVandLevel } from '../../../utils/calculate';
+} from '../../../utils/helpers/utils';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
+import { calculateCP, calculateStatsByTag, getBaseStatsByIVandLevel } from '../../../utils/battle/calculate';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
 import Timeline from './Timeline/Timeline';
 import TimelineFit from './Timeline/TimelineFit';
@@ -62,9 +62,9 @@ import VolumeDownIcon from '@mui/icons-material/VolumeDown';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import TuneIcon from '@mui/icons-material/Tune';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import DEF_LOGO from '../../../assets/defense.png';
-import HP_LOGO from '../../../assets/hp.png';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../assets/stats/defense.png';
+import HP_LOGO from '../../../assets/stats/hp.png';
 import CircleBar from '../../../components/Sprites/ProgressBar/Circle';
 import HpBar from '../../../components/Sprites/ProgressBar/HpBar';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -96,7 +96,7 @@ import {
   isNotEmpty,
   toFloat,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { BattleType, TimelineType } from './enums/battle.enum';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
@@ -130,7 +130,7 @@ import {
 import useAssets from '../../../composables/useAssets';
 import useSpinner from '../../../composables/useSpinner';
 import usePokemon from '../../../composables/usePokemon';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import useDevice from '../../../composables/useDevice';
 import useDataStore from '../../../composables/useDataStore';
 import InputMui from '../../../components/Commons/Inputs/InputMui';

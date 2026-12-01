@@ -5,19 +5,19 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { buildPokemonFormCatalog, deduplicatePokemonForms } from '../../../api/src/pokemon/forms.ts';
 import { alignPokemonFormsWithDetailPresentation } from '../../../api/src/pokemon/pokedex-catalog.ts';
-import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon-form-identity.ts';
-import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/pokemon-go-asset-form.ts';
+import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon/pokemon-form-identity.ts';
+import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/assets/pokemon-go-asset-form.ts';
 import {
   buildPokemonDetailImageCandidates,
   findPokemonDetailCanonicalForm,
   findPokemonDetailGoForm,
   findPokemonDetailMoveRanking,
   buildPokemonDetailProfilePresentation,
-} from '../../src/utils/pokemon-detail-presentation.ts';
-import { applyPokemonGoFormIdentity, hasPokemonCounterStats } from '../../src/utils/pokemon-detail-form.ts';
-import { resolvePokemonForm } from '../../src/utils/pokemon-form-resolution.ts';
-import { buildPokemonDetailHeroTable } from '../../src/utils/pokemon-detail-hero.ts';
-import { formatPokemonDisplayName } from '../../src/utils/pokemon-display-name.ts';
+} from '../../src/utils/pokemon/pokemon-detail-presentation.ts';
+import { applyPokemonGoFormIdentity, hasPokemonCounterStats } from '../../src/utils/pokemon/pokemon-detail-form.ts';
+import { resolvePokemonForm } from '../../src/utils/pokemon/pokemon-form-resolution.ts';
+import { buildPokemonDetailHeroTable } from '../../src/utils/pokemon/pokemon-detail-hero.ts';
+import { formatPokemonDisplayName } from '../../src/utils/pokemon/pokemon-display-name.ts';
 
 const pokemons = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/pokemons.json'), 'utf8'));
 const canonicalForms = JSON.parse(
@@ -300,7 +300,7 @@ const [pokemonPage, statsRankingPage, formComponent, toolsFind, toolsFormSelect,
   ]);
 
 const profileImageResolver = await readFile(
-  new URL('../../src/utils/pokemon-detail-profile-images.ts', import.meta.url),
+  new URL('../../src/utils/pokemon/pokemon-detail-profile-images.ts', import.meta.url),
   'utf8'
 );
 

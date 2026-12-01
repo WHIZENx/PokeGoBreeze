@@ -1,9 +1,9 @@
 import React from 'react';
 import { IIconTypeComponent } from '../../../models/component.model';
-import APIService from '../../../../services/api.service';
+import APIService from '../../../../services/api/api.service';
 import { EqualMode } from '../../../../utils/enums/string.enum';
-import { combineClasses, isEqual } from '../../../../utils/extension';
-import { getLocalTypeIcon } from '../../../../assets/local-ui-assets';
+import { combineClasses, isEqual } from '../../../../utils/extensions/extension';
+import { getLocalTypeIcon } from '../../../../assets/ui/local-ui-assets';
 
 const IconType = (props: IIconTypeComponent) => {
   return (

@@ -1,6 +1,6 @@
-import type { IImage } from '../core/models/asset.model';
-import { GenderType } from '../core/enums/asset.enum';
-import { normalizePokemonFormIdentity } from './pokemon-form-identity';
+import type { IImage } from '../../core/models/asset.model';
+import { GenderType } from '../../core/enums/asset.enum';
+import { normalizePokemonFormIdentity } from '../pokemon/pokemon-form-identity';
 
 const genderRank = (gender: GenderType | undefined) =>
   gender === GenderType.Male ? 0 : gender === GenderType.GenderLess ? 1 : 2;

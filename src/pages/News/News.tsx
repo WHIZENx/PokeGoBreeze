@@ -1,7 +1,7 @@
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { formatPokemonDisplayName, formatPokemonDisplayNameWithForm } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName, formatPokemonDisplayNameWithForm } from '../../utils/pokemon/pokemon-display-name';
 
 import './News.scss';
 import {
@@ -11,7 +11,7 @@ import {
   getTime,
   getValidPokemonImgPath,
   splitAndCapitalize,
-} from '../../utils/utils';
+} from '../../utils/helpers/utils';
 import {
   combineClasses,
   getValueOrDefault,
@@ -20,8 +20,8 @@ import {
   isNumber,
   toNumber,
   UniqValueInArray,
-} from '../../utils/extension';
-import APIService from '../../services/api.service';
+} from '../../utils/extensions/extension';
+import APIService from '../../services/api/api.service';
 import { DateEvent, TitleName } from './enums/item-type.enum';
 import { IInformation, ITicketReward, RewardPokemon } from '../../core/models/information';
 import { TicketRewardType } from '../../core/enums/information.enum';

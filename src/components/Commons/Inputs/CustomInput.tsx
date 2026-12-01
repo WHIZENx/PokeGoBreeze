@@ -7,7 +7,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import { ICustomInputComponent } from '../models/component.model';
 import { Menu, MenuItem } from '@mui/material';
-import { isNotEmpty } from '../../../utils/extension';
+import { isNotEmpty } from '../../../utils/extensions/extension';
 import { BooleanType } from '../../../enums/type.enum';
 
 const CustomInput = <T,>(props: ICustomInputComponent<T>) => {

@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
-import { computeBgType } from '../../utils/compute';
-import { generateParamForm, setNextPokemonImageFallback } from '../../utils/utils';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
+import { computeBgType } from '../../utils/helpers/compute';
+import { generateParamForm, setNextPokemonImageFallback } from '../../utils/helpers/utils';
 import TypeInfo from '../Sprites/Type/Type';
 import './CardPokemonInfo.scss';
 
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import { ICardPokemonInfoComponent } from '../models/component.model';
-import { combineClasses } from '../../utils/extension';
+import { combineClasses } from '../../utils/extensions/extension';
 import { PokemonType } from '../../enums/type.enum';
 import { LinkToTop } from '../Link/LinkToTop';
 import { useDevice } from '../../composables/useDevice';

@@ -1,4 +1,4 @@
-import type { IPokemonFormChange } from '../core/models/pokemon.model';
+import type { IPokemonFormChange } from '../../core/models/pokemon.model';
 
 export interface PokemonFormChangeTarget {
   target: string;

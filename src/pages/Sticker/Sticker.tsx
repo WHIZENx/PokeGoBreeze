@@ -1,5 +1,5 @@
-import { getApiErrorMessage } from '../../services/api-error';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { getApiErrorMessage } from '../../services/api/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import { CircularProgress, Skeleton, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import CollectionsIcon from '@mui/icons-material/Collections';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -13,11 +13,11 @@ import InputMuiSearch from '../../components/Commons/Inputs/InputMuiSearch';
 import SelectMui from '../../components/Commons/Selects/SelectMui';
 import { ISticker } from '../../core/models/sticker.model';
 import { GlobalType } from '../../enums/type.enum';
-import APIService from '../../services/api.service';
-import { isNotEmpty, toNumber } from '../../utils/extension';
+import APIService from '../../services/api/api.service';
+import { isNotEmpty, toNumber } from '../../utils/extensions/extension';
 import { useTitle } from '../../utils/hooks/useTitle';
 import useSkipStalePageRequest from '../../utils/hooks/useSkipStalePageRequest';
-import { splitAndCapitalize } from '../../utils/utils';
+import { splitAndCapitalize } from '../../utils/helpers/utils';
 import { useSnackbar } from '../../contexts/snackbar.context';
 import { ShopType } from './enums/sticker-type.enum';
 

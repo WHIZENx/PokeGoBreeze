@@ -1,4 +1,4 @@
-import { toNumber } from '../../utils/extension';
+import { toNumber } from '../../utils/extensions/extension';
 
 const convertHexByRgba = (color: string) =>
   `#${color

@@ -1,8 +1,8 @@
 import React, { Fragment } from 'react';
 import { TypeAction } from '../../../../enums/type.enum';
-import { combineClasses, isNotEmpty } from '../../../../utils/extension';
+import { combineClasses, isNotEmpty } from '../../../../utils/extensions/extension';
 import { TimelineElement, TimelineEvent } from '../../../../utils/models/overrides/dom.model';
-import { getKeyWithData } from '../../../../utils/utils';
+import { getKeyWithData } from '../../../../utils/helpers/utils';
 import { IPokemonBattle } from '../../models/battle.model';
 import { AttackType } from '../enums/attack-type.enum';
 import HexagonIcon from '@mui/icons-material/Hexagon';

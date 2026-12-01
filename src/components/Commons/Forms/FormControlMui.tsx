@@ -1,7 +1,7 @@
 import { Box, FormControlLabel } from '@mui/material';
 import React from 'react';
 import { FormControlMuiComponent } from '../models/component.model';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 const FormControlMui = (props: FormControlMuiComponent) => {
   const { labelPrepend, isNotGroup, boxClassName, className, label, children, control, ...controlProps } = props;

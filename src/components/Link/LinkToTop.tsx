@@ -1,7 +1,7 @@
 import React, { MouseEventHandler, useCallback } from 'react';
 import { Link, To, useNavigate } from 'react-router-dom';
 import { LinkToTopProps, NavigateToTopProps } from '../../utils/models/hook.model';
-import { toNumber } from '../../utils/extension';
+import { toNumber } from '../../utils/extensions/extension';
 
 interface PendingNavigationScroll {
   top: number;

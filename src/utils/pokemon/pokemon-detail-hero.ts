@@ -1,6 +1,6 @@
-import type { IPokemonTableComponent } from '../components/Commons/models/component.model';
-import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
-import { PokemonType } from '../enums/type.enum';
+import type { IPokemonTableComponent } from '../../components/Commons/models/component.model';
+import type { PokemonBundle } from '../../core/models/API/pokemon-bundle.model';
+import { PokemonType } from '../../enums/type.enum';
 import { getPokemonDetailCanonicalIdentity } from './pokemon-detail-presentation';
 import { getPokemonDetailTableName } from './pokemon-display-name';
 

@@ -1,5 +1,5 @@
-import APIService from './api.service';
-import { APIUrl } from './constants';
+import APIService from '../api/api.service';
+import { APIUrl } from '../api/constants';
 import type { AxiosRequestConfig } from 'axios';
 
 export const PROCESSED_DATA_SCHEMA_VERSION = 6;

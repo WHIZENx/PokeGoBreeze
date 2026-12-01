@@ -1,8 +1,8 @@
-import './extensions/string.extension';
+import './string.extension';
 import { TableColumn } from 'react-data-table-component';
-import { TableColumnModify } from './models/overrides/data-table.model';
-import { EqualMode, IncludeMode, PaddingMode } from './enums/string.enum';
-import { FloatPaddingOption } from './models/extension.model';
+import { TableColumnModify } from '../models/overrides/data-table.model';
+import { EqualMode, IncludeMode, PaddingMode } from '../enums/string.enum';
+import { FloatPaddingOption } from '../models/extension.model';
 
 export type DynamicObj<S, T extends string | number = string | number> = { [x in T]: S };
 type Constructor =

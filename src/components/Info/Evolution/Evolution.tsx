@@ -1,5 +1,5 @@
 import LabelBadge from '../../Commons/Badges/LabelBadge';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { Skeleton } from '@mui/material';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import FemaleIcon from '@mui/icons-material/Female';
@@ -26,7 +26,7 @@ import QuestRequirements from './QuestRequirements';
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Xarrow from 'react-xarrows';
 import { useParams, useSearchParams } from 'react-router-dom';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import './Evolution.scss';
 import {
@@ -37,13 +37,13 @@ import {
   getItemSpritePath,
   isSpecialMegaFormType,
   splitAndCapitalize,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 
 import Candy from '../../Sprites/Candy/Candy';
 import { EvolutionModel, EvolutionQuest, IEvoList, IEvolution } from '../../../core/models/evolution.model';
 import { IEvolutionComponent } from '../../models/component.model';
 import { PokemonType, TypeSex } from '../../../enums/type.enum';
-import { getValueOrDefault, isEqual, isNotEmpty, isNumber, toNumber } from '../../../utils/extension';
+import { getValueOrDefault, isEqual, isNotEmpty, isNumber, toNumber } from '../../../utils/extensions/extension';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { ConditionType, ItemEvolutionRequireType, QuestType } from '../../../core/enums/option.enum';
 import { IPokemonDetail } from '../../../core/models/API/info.model';
@@ -55,7 +55,7 @@ import Tooltips from '../../Commons/Tooltips/Tooltips';
 import EvolutionPokemonDisplay, { EvolutionPokemonFrame } from './EvolutionPokemonDisplay';
 import { LinkToTop } from '../../Link/LinkToTop';
 import useDataStore from '../../../composables/useDataStore';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 
 const DEFAULT_EVOLUTION_SKELETON_CHAIN = [[undefined], [undefined], [undefined]];
 const EVOLUTION_SKELETON_ARROW_GAP = 12;

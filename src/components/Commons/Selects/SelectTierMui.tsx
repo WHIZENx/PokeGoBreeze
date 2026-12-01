@@ -2,9 +2,9 @@ import React from 'react';
 import { ISelectTierComponent } from '../models/component.model';
 import SelectMui from './SelectMui';
 import { Box } from '@mui/material';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 import useDataStore from '../../../composables/useDataStore';
-import { normalizeRaidSelection, raidTierMenuItems } from '../../../utils/raid-tier';
+import { normalizeRaidSelection, raidTierMenuItems } from '../../../utils/battle/raid-tier';
 
 const SelectTierMui = (props: ISelectTierComponent) => {
   const { optionsData } = useDataStore();

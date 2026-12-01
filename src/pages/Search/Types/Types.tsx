@@ -1,7 +1,7 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useState, useEffect, useRef } from 'react';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import {
   camelCase,
   capitalize,
@@ -9,14 +9,14 @@ import {
   generateParamForm,
   getItemSpritePath,
   splitAndCapitalize,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 import './Types.scss';
-import { computeBgType } from '../../../utils/compute';
+import { computeBgType } from '../../../utils/helpers/compute';
 import { ColumnType, PokemonType } from '../../../enums/type.enum';
 import { IPokemonData } from '../../../core/models/pokemon.model';
 import { ICombat } from '../../../core/models/combat.model';
 import { TableColumnModify } from '../../../utils/models/overrides/data-table.model';
-import { combineClasses, getPropertyName, getValueOrDefault, toNumber } from '../../../utils/extension';
+import { combineClasses, getPropertyName, getValueOrDefault, toNumber } from '../../../utils/extensions/extension';
 import { ItemName } from '../../News/enums/item-type.enum';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import IconType from '../../../components/Sprites/Icon/Type/Type';
@@ -29,11 +29,11 @@ import SelectTypeComponent from '../../../components/Commons/Selects/SelectType'
 import InputReleased from '../../../components/Commons/Inputs/InputReleased';
 import TabsPanel from '../../../components/Commons/Tabs/TabsPanel';
 import useSkipStalePageRequest from '../../../utils/hooks/useSkipStalePageRequest';
-import { formatMaxMoveLevelSummary, getMaxMoveVariantLabel } from '../../../utils/max-move';
+import { formatMaxMoveLevelSummary, getMaxMoveVariantLabel } from '../../../utils/battle/max-move';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
-import { Params } from '../../../utils/constants';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { Params } from '../../../utils/configs/constants';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 
 const nameSort = (rowA: IPokemonData | ICombat, rowB: IPokemonData | ICombat) => {
   const a = getValueOrDefault(String, rowA.name.toLowerCase());

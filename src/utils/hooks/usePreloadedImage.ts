@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { uniqueImageSources } from '../pokemon-asset-url';
+import { uniqueImageSources } from '../assets/pokemon-asset-url';
 
 const loadedImageUrls = new Set<string>();
 const loadingImageUrls = new Map<string, Promise<boolean>>();

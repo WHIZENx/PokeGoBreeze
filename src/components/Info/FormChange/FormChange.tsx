@@ -1,19 +1,19 @@
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { useId } from 'react';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Xarrow, { Xwrapper } from 'react-xarrows';
-import APIService from '../../../services/api.service';
-import { combineClasses } from '../../../utils/extension';
-import { convertModelSpritName, splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { combineClasses } from '../../../utils/extensions/extension';
+import { convertModelSpritName, splitAndCapitalize } from '../../../utils/helpers/utils';
 import { IFromChangeComponent } from '../../models/component.model';
 import useCombats from '../../../composables/useCombats';
 import Candy from '../../Sprites/Candy/Candy';
 import IconType from '../../Sprites/Icon/Type/Type';
 import { LinkToTop } from '../../Link/LinkToTop';
-import { Params } from '../../../utils/constants';
-import { groupPokemonFormChangesByTarget } from '../../../utils/form-change';
+import { Params } from '../../../utils/configs/constants';
+import { groupPokemonFormChangesByTarget } from '../../../utils/pokemon/form-change';
 import EvolutionPokemonDisplay from '../Evolution/EvolutionPokemonDisplay';
 
 const resourceNames: Record<string, string> = {

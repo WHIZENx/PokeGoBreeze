@@ -1,12 +1,12 @@
 import LabelBadge from '../../Badges/LabelBadge';
 import React, { type CSSProperties } from 'react';
-import { splitAndCapitalize } from '../../../../utils/utils';
-import { genRoman } from '../../../../utils/compute';
+import { splitAndCapitalize } from '../../../../utils/helpers/utils';
+import { genRoman } from '../../../../utils/helpers/compute';
 import { IPokemonTableComponent } from '../../models/component.model';
-import { combineClasses, isNumber, isUndefined, toNumber } from '../../../../utils/extension';
+import { combineClasses, isNumber, isUndefined, toNumber } from '../../../../utils/extensions/extension';
 import { Skeleton } from '@mui/material';
 import './PokemonTable.scss';
-import { formatPokemonDisplayName } from '../../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../../utils/pokemon/pokemon-display-name';
 
 const bodyMeasurementFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,

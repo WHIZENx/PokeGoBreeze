@@ -1,14 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './Select.scss';
-import { combineClasses, isInclude, isNotEmpty, isUndefined } from '../../../utils/extension';
+import { combineClasses, isInclude, isNotEmpty, isUndefined } from '../../../utils/extensions/extension';
 import { ISelectCardPokemonComponent } from '../models/component.model';
 import InputMuiSearch from '../Inputs/InputMuiSearch';
 import { CircularProgress, MenuList, MenuItem } from '@mui/material';
 import { SelectPosition } from './enums/select-type.enum';
 import { debounce } from 'lodash';
-import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import { getViewportPrefetchThreshold, isNearScrollEnd, shouldPreventScrollChaining } from '../../../utils/scroll';
-import { getScrollTopToReveal } from '../../../utils/pokemon-keyboard-navigation';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
+import {
+  getViewportPrefetchThreshold,
+  isNearScrollEnd,
+  shouldPreventScrollChaining,
+} from '../../../utils/navigation/scroll';
+import { getScrollTopToReveal } from '../../../utils/navigation/pokemon-keyboard-navigation';
 
 const SelectCardPokemon = <T,>(props: ISelectCardPokemonComponent<T>) => {
   const [showPokemon, setShowPokemon] = useState(props.isShowPokemon);

@@ -15,8 +15,8 @@ import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrow
 import PersonIcon from '@mui/icons-material/Person';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
-import { combineClasses, isInclude, isNotEmpty, toNumber } from '../../../utils/extension';
-import { getMoveType, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/utils';
+import { combineClasses, isInclude, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
+import { getMoveType, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/helpers/utils';
 import { ArcheType } from '../enums/arche-type.enum';
 import { MoveType } from '../../../enums/type.enum';
 import { PokemonRankingMove } from '../../../core/models/pvp.model';

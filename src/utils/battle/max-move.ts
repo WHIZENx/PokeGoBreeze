@@ -1,6 +1,6 @@
-import { ICombat } from '../core/models/combat.model';
-import type { MaxMoveUpgradeCost } from '../core/models/pokemon.model';
-import { MaxMoveEffect, MaxMoveType, MaxMoveVariant } from '../enums/type.enum';
+import { ICombat } from '../../core/models/combat.model';
+import type { MaxMoveUpgradeCost } from '../../core/models/pokemon.model';
+import { MaxMoveEffect, MaxMoveType, MaxMoveVariant } from '../../enums/type.enum';
 
 export const defaultMaxMoveLevel = 3;
 

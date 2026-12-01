@@ -1,5 +1,5 @@
-import type { PokemonGoFormCatalogEntry, PokemonMoveRanking } from '../core/models/API/pokemon-bundle.model';
-import { uniqueImageSources } from './pokemon-asset-url';
+import type { PokemonGoFormCatalogEntry, PokemonMoveRanking } from '../../core/models/API/pokemon-bundle.model';
+import { uniqueImageSources } from '../assets/pokemon-asset-url';
 import {
   findPokemonGoFormIdentityMatch,
   normalizePokemonFormIdentity,

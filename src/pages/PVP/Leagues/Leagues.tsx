@@ -1,11 +1,11 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import './Leagues.scss';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
@@ -16,8 +16,8 @@ import {
   getItemSpritePath,
   getKeyWithData,
   getValidPokemonImgPath,
-} from '../../../utils/utils';
-import { getPokemonBattleLeagueIcon, rankIconCenterName, rankIconName, rankName } from '../../../utils/compute';
+} from '../../../utils/helpers/utils';
+import { getPokemonBattleLeagueIcon, rankIconCenterName, rankIconName, rankName } from '../../../utils/helpers/compute';
 import { Badge, Skeleton } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import Xarrow from 'react-xarrows';
@@ -38,7 +38,7 @@ import {
   isIncludeList,
   isNotEmpty,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { LeagueRewardType, LeagueBattleType, RewardType, LeagueType } from '../../../core/enums/league.enum';
 import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';

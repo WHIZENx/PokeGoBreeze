@@ -1,11 +1,11 @@
-import { PVPInfo } from '../core/models/pvp.model';
-import { ITier, Tier } from './models/constants.model';
-import { DynamicObj } from './extension';
-import { LeagueBattleType } from '../core/enums/league.enum';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from './compute';
-import { BattleLeagueCPType, BattleLeagueIconType } from './enums/compute.enum';
-import { PokemonType } from '../enums/type.enum';
-import { SUPER_MEGA_RAID_PROFILE } from './raid-tier';
+import { PVPInfo } from '../../core/models/pvp.model';
+import { ITier, Tier } from '../models/constants.model';
+import { DynamicObj } from '../extensions/extension';
+import { LeagueBattleType } from '../../core/enums/league.enum';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../helpers/compute';
+import { BattleLeagueCPType, BattleLeagueIconType } from '../enums/compute.enum';
+import { PokemonType } from '../../enums/type.enum';
+import { SUPER_MEGA_RAID_PROFILE } from '../battle/raid-tier';
 
 // Parameters
 export class Params {

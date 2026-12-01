@@ -5,13 +5,19 @@ import {
   getKeyWithData,
   getPokemonClass,
   replaceTempMoveName,
-} from '../../utils/utils';
+} from '../../utils/helpers/utils';
 import { ICombat } from './combat.model';
-import { genList, regionList, versionList } from '../../utils/constants';
+import { genList, regionList, versionList } from '../../utils/configs/constants';
 import { IStatsIV, IStatsPokemon, IStatsPokemonGO, StatsIV, StatsPokemon, StatsPokemonGO } from './stats.model';
 import { ISelectMoveModel } from '../../components/Commons/Inputs/models/select-move.model';
 import { IEvoList, IPokemonTypeCost, ITempEvo } from './evolution.model';
-import { getValueOrDefault, isUndefined, safeObjectEntries, toNumber, UniqValueInArray } from '../../utils/extension';
+import {
+  getValueOrDefault,
+  isUndefined,
+  safeObjectEntries,
+  toNumber,
+  UniqValueInArray,
+} from '../../utils/extensions/extension';
 import { ItemEvolutionType, ItemLureType } from '../enums/option.enum';
 import { GlobalType, MoveType, PokemonClass, PokemonType } from '../../enums/type.enum';
 import { Species, Variety } from './API/species.model';

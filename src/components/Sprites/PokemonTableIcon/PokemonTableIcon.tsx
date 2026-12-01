@@ -1,4 +1,4 @@
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React from 'react';
 
 import iconManifest from '../../../assets/generated/pokemon-icons/pokemon-icon-index.json';

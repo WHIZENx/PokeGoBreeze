@@ -1,5 +1,5 @@
-import { IPokemonData } from '../core/models/pokemon.model';
-import { PokemonType } from '../enums/type.enum';
+import { IPokemonData } from '../../core/models/pokemon.model';
+import { PokemonType } from '../../enums/type.enum';
 
 const hasMoves = (pokemon: IPokemonData, keys: Array<keyof IPokemonData>) =>
   keys.some((key) => {

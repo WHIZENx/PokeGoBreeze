@@ -1,8 +1,8 @@
 import React from 'react';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import { IGenderComponent } from '../models/component.model';
 import { TypeSex } from '../../enums/type.enum';
-import { getKeyWithData } from '../../utils/utils';
+import { getKeyWithData } from '../../utils/helpers/utils';
 import PokemonIconType from '../Sprites/PokemonIconType/PokemonIconType';
 import { Skeleton } from '@mui/material';
 import { useImageSourceSequence } from '../../utils/hooks/useImageSourceSequence';

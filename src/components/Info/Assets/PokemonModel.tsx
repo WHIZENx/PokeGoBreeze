@@ -6,12 +6,12 @@ import ImageNotSupportedOutlinedIcon from '@mui/icons-material/ImageNotSupported
 import VolumeOffOutlinedIcon from '@mui/icons-material/VolumeOffOutlined';
 
 import './PokemonModel.scss';
-import APIService from '../../../services/api.service';
-import { capitalize, getValidPokemonImgPath, splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { capitalize, getValidPokemonImgPath, splitAndCapitalize } from '../../../utils/helpers/utils';
 import { PokemonModelComponent } from './models/pokemon-model.model';
 import { PokemonGender } from '../../../core/models/pokemon.model';
 import { IAssetPokemonModelComponent } from '../../models/component.model';
-import { combineClasses, isNotEmpty, safeObjectEntries, UniqValueInArray } from '../../../utils/extension';
+import { combineClasses, isNotEmpty, safeObjectEntries, UniqValueInArray } from '../../../utils/extensions/extension';
 import { GenderType } from '../../../core/enums/asset.enum';
 import { useSearch } from '../../../composables/useSearch';
 import { Chip, Skeleton } from '@mui/material';

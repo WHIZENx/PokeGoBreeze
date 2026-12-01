@@ -1,12 +1,12 @@
 import axios, { AxiosRequestConfig, AxiosResponse, AxiosStatic, CancelTokenSource } from 'axios';
 import { APIUrl } from './constants';
-import { getPokemonGoAssetPath } from '../utils/pokemon-go-asset-form';
-import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
-import { isPokedexApiResponse, type PokedexApiResponse } from '../core/models/API/pokedex.model';
-import { getValueOrDefault, isEqual, isInclude } from '../utils/extension';
-import { EqualMode, IncludeMode } from '../utils/enums/string.enum';
-import { ItemEvolutionRequireType, ItemLureRequireType } from '../core/enums/option.enum';
-import { getKeyWithData, splitAndCapitalize } from '../utils/utils';
+import { getPokemonGoAssetPath } from '../../utils/assets/pokemon-go-asset-form';
+import type { PokemonBundle } from '../../core/models/API/pokemon-bundle.model';
+import { isPokedexApiResponse, type PokedexApiResponse } from '../../core/models/API/pokedex.model';
+import { getValueOrDefault, isEqual, isInclude } from '../../utils/extensions/extension';
+import { EqualMode, IncludeMode } from '../../utils/enums/string.enum';
+import { ItemEvolutionRequireType, ItemLureRequireType } from '../../core/enums/option.enum';
+import { getKeyWithData, splitAndCapitalize } from '../../utils/helpers/utils';
 import {
   getLocalGenderIcon,
   getLocalHqTypeIcon,
@@ -14,8 +14,8 @@ import {
   getLocalTypeMaskIcon,
   getLocalTypeIcon,
   LocalPokemonGoUi,
-} from '../assets/local-ui-assets';
-import { ScoreType } from '../utils/enums/constants.enum';
+} from '../../assets/ui/local-ui-assets';
+import { ScoreType } from '../../utils/enums/constants.enum';
 import {
   defaultSpriteName,
   formGalar,
@@ -29,7 +29,7 @@ import {
   formStandard,
   pathAssetPokeGo,
   unownId,
-} from '../utils/helpers/options-context.helpers';
+} from '../../utils/helpers/options-context.helpers';
 import type {
   CalculateStatsApiResponse,
   CalculateStatsRequest,
@@ -43,7 +43,7 @@ import type {
   RaidBattleRequest,
   TrainerBattleSimulatorApiResponse,
   TrainerBattleSimulatorRequest,
-} from './models/tools-api.model';
+} from '../models/tools-api.model';
 
 class APIService {
   date: Date;

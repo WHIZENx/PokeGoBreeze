@@ -1,12 +1,12 @@
-import { Color, ICandy } from '../core/models/candy.model';
-import { PokemonClass, PokemonType } from '../enums/type.enum';
-import APIService from '../services/api.service';
-import { BattleLeagueCPType, BattleLeagueIconType } from './enums/compute.enum';
-import { EqualMode } from './enums/string.enum';
-import { getValueOrDefault, isEqual, isIncludeList, toNumber } from './extension';
-import { IStyleData } from './models/util.model';
-import { maxLevel, minLevel, stepLevel } from './helpers/options-context.helpers';
-import { CostPowerUp } from './models/constants.model';
+import { Color, ICandy } from '../../core/models/candy.model';
+import { PokemonClass, PokemonType } from '../../enums/type.enum';
+import APIService from '../../services/api/api.service';
+import { BattleLeagueCPType, BattleLeagueIconType } from '../enums/compute.enum';
+import { EqualMode } from '../enums/string.enum';
+import { getValueOrDefault, isEqual, isIncludeList, toNumber } from '../extensions/extension';
+import { IStyleData } from '../models/util.model';
+import { maxLevel, minLevel, stepLevel } from './options-context.helpers';
+import { CostPowerUp } from '../models/constants.model';
 
 // Lazy-initialized list of Pokemon GO levels. Previously computed at module load,
 // which captured values from the level getters before config was guaranteed to be

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Backdrop, CircularProgress } from '@mui/material';
 import { IBackdropMuiComponent } from '../models/component.model';
-import { combineClasses, isNullOrUndefined } from '../../../utils/extension';
+import { combineClasses, isNullOrUndefined } from '../../../utils/extensions/extension';
 
 const BackdropMui = (props: IBackdropMuiComponent) => {
   return (

@@ -1,4 +1,4 @@
-import { getApiErrorMessage } from './services/api-error';
+import { getApiErrorMessage } from './services/api/api-error';
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { matchRoutes, Route, Routes, useLocation, useNavigationType, type Location } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { LocalStorageConfig } from './store/constants/local-storage';
 import { debounce } from 'lodash';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import { clearLocalStorageExcept } from './utils/configs/local-storage.config';
-import { getStyleList } from './utils/utils';
+import { getStyleList } from './utils/helpers/utils';
 import { defaultOptions, OptionsContext } from './contexts/options.context';
 import useOptionsObserver from './utils/hooks/useOptionsObserver';
 import { loadDataDelay } from './utils/helpers/options-context.helpers';
@@ -28,9 +28,9 @@ import { createProgressHelpers, finishStartupProgress } from './utils/helpers/pr
 import { useDispatch } from 'react-redux';
 import useDataStore from './composables/useDataStore';
 import { getProcessedDataSectionsForRoute } from './utils/configs/processed-data-routes.config';
-import type { ProcessedDataSection } from './services/processed-data.service';
+import type { ProcessedDataSection } from './services/data/processed-data.service';
 import { flushPendingNavigationScroll } from './components/Link/LinkToTop';
-import { prepareRouteDetails, resolvePokemonRouteId, type RouteDetails } from './services/detail-route.service';
+import { prepareRouteDetails, resolvePokemonRouteId, type RouteDetails } from './services/routing/detail-route.service';
 import { appRoutes, type RenderPage } from './app-routes';
 
 const ColorModeContext = createContext({

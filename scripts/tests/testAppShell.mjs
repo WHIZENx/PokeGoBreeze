@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createLatestRequest } from '../../src/utils/hooks/useLatestRequest.ts';
-import { getApiError, getApiErrorMessage } from '../../src/services/api-error.ts';
+import { getApiError, getApiErrorMessage } from '../../src/services/api/api-error.ts';
 
 const results = createLatestRequest();
 const independentResults = createLatestRequest();
@@ -79,7 +79,7 @@ const responsiveAppBarSource = await readFile(
 );
 const [renderedHeaderIcon, headerIcon] = await Promise.all([
   readFile(new URL('../../public/app-icon.png', import.meta.url)),
-  readFile(new URL('../../src/assets/pokedex.png', import.meta.url)),
+  readFile(new URL('../../src/assets/ui/pokedex.png', import.meta.url)),
 ]);
 const vercelConfig = JSON.parse(await readFile(new URL('../../vercel.json', import.meta.url), 'utf8'));
 const vercelPreviewConfig = JSON.parse(await readFile(new URL('../../vercel.preview.json', import.meta.url), 'utf8'));

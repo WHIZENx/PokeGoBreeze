@@ -1,5 +1,5 @@
-import { IPokemonAnimation, IPokemonAnimationSource, PokemonAnimationSource } from '../core/models/asset.model';
-import { PokemonType } from '../enums/type.enum';
+import { IPokemonAnimation, IPokemonAnimationSource, PokemonAnimationSource } from '../../core/models/asset.model';
+import { PokemonType } from '../../enums/type.enum';
 
 export const pokemonAnimationSourcePriority: readonly PokemonAnimationSource[] = ['project', 'pokeapi', 'showdown'];
 

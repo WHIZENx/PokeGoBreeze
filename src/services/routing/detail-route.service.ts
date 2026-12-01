@@ -1,21 +1,21 @@
 import { matchPath } from 'react-router-dom';
-import APIService from './api.service';
-import type { PokemonBundle } from '../core/models/API/pokemon-bundle.model';
-import type { PokedexApiResponse } from '../core/models/API/pokedex.model';
-import type { PvpPokemonApiResponse } from '../core/models/API/pvp-pokemon.model';
-import type { ICombat } from '../core/models/combat.model';
-import type { IPokemonTopMove } from '../utils/models/pokemon-top-move.model';
-import type { IPokemonData } from '../core/models/pokemon.model';
-import { toNumber } from '../utils/extension';
-import { Params } from '../utils/constants';
-import { defaultPokedexQuery } from '../utils/pokedex-query';
+import APIService from '../api/api.service';
+import type { PokemonBundle } from '../../core/models/API/pokemon-bundle.model';
+import type { PokedexApiResponse } from '../../core/models/API/pokedex.model';
+import type { PvpPokemonApiResponse } from '../../core/models/API/pvp-pokemon.model';
+import type { ICombat } from '../../core/models/combat.model';
+import type { IPokemonTopMove } from '../../utils/models/pokemon-top-move.model';
+import type { IPokemonData } from '../../core/models/pokemon.model';
+import { toNumber } from '../../utils/extensions/extension';
+import { Params } from '../../utils/configs/constants';
+import { defaultPokedexQuery } from '../../utils/pokedex/pokedex-query';
 import {
   defaultDamageConst,
   defaultDamageMultiply,
   defaultPokemonDefObj,
   defaultPokemonLevel,
   maxIv,
-} from '../utils/helpers/options-context.helpers';
+} from '../../utils/helpers/options-context.helpers';
 
 export type PreparedDetail<T> = { key: string } & ({ data: T; error?: never } | { data?: never; error: unknown });
 

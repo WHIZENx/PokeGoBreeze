@@ -1,20 +1,20 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import './Pokedex.scss';
 import CardPokemonInfo from '../../components/Card/CardPokemonInfo';
-import { getKeyWithData } from '../../utils/utils';
-import APIService from '../../services/api.service';
-import { genList, regionList, versionList } from '../../utils/constants';
+import { getKeyWithData } from '../../utils/helpers/utils';
+import APIService from '../../services/api/api.service';
+import { genList, regionList, versionList } from '../../utils/configs/constants';
 import { Checkbox, FormControlLabel, ListItemText, Skeleton, Switch } from '@mui/material';
 import { IPokemonHomeModel, PokemonHomeModel } from '../../core/models/pokemon-home.model';
 import type { PokedexApiResponse } from '../../core/models/API/pokedex.model';
-import type { PreparedDetail } from '../../services/detail-route.service';
+import type { PreparedDetail } from '../../services/routing/detail-route.service';
 import { useTitle } from '../../utils/hooks/useTitle';
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
-import { combineClasses, isEqual, isIncludeList, isNotEmpty, toNumber } from '../../utils/extension';
+import { combineClasses, isEqual, isIncludeList, isNotEmpty, toNumber } from '../../utils/extensions/extension';
 import LoadGroup from '../../components/Sprites/Loading/LoadingGroup';
 import { ScrollModifyEvent } from '../../utils/models/overrides/dom.model';
 import { IStyleSheetData } from '../models/page.model';
@@ -27,7 +27,7 @@ import ToggleType from '../../components/Commons/Buttons/ToggleType';
 import FormControlMui from '../../components/Commons/Forms/FormControlMui';
 import BackdropMui from '../../components/Commons/Backdrops/BackdropMui';
 import useSkipStalePageRequest from '../../utils/hooks/useSkipStalePageRequest';
-import { defaultPokedexQuery, serializePokedexSelection } from '../../utils/pokedex-query';
+import { defaultPokedexQuery, serializePokedexSelection } from '../../utils/pokedex/pokedex-query';
 
 const generationOptions = Object.values(genList).map((_, index) => index);
 const versionOptions = versionList.map((_, index) => index);

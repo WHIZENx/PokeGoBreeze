@@ -1,5 +1,5 @@
-import { isNotEmpty, toNumber } from '../../../utils/extension';
-import { pokemonGoBattleHp } from '../../../utils/pokemon-go-stats';
+import { isNotEmpty, toNumber } from '../../../utils/extensions/extension';
+import { pokemonGoBattleHp } from '../../../utils/battle/pokemon-go-stats';
 
 /**
  * Pokémon GO stores battle HP as the floored effective Stamina value, with a

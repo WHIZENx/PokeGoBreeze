@@ -1,4 +1,4 @@
-import { PokemonType } from '../enums/type.enum';
+import { PokemonType } from '../../enums/type.enum';
 
 interface PokemonFormRoutingConfig {
   formGalarian?: string;

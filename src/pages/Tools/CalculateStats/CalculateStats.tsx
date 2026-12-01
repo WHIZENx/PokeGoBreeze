@@ -1,7 +1,7 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 
 import {
@@ -12,24 +12,24 @@ import {
   marks,
   PokeGoSlider,
   TypeRadioGroup,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 import { Box, FormControlLabel, Radio } from '@mui/material';
 
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import './CalculateStats.scss';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import DEF_LOGO from '../../../assets/defense.png';
-import HP_LOGO from '../../../assets/hp.png';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../assets/stats/defense.png';
+import HP_LOGO from '../../../assets/stats/hp.png';
 import Find from '../../../components/Find/Find';
 import Candy from '../../../components/Sprites/Candy/Candy';
 import CandyXL from '../../../components/Sprites/Candy/CandyXL';
 import { IBattleLeagueCalculate, IStatsCalculate } from '../../../utils/models/calculate.model';
 import DynamicInputCP from '../../../components/Commons/Inputs/DynamicInputCP';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { isUndefined, toNumber } from '../../../utils/extension';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+import { isUndefined, toNumber } from '../../../utils/extensions/extension';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
 import { PokemonType } from '../../../enums/type.enum';
 import { ItemName } from '../../News/enums/item-type.enum';

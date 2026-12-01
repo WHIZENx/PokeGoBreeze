@@ -3,11 +3,11 @@ import { Box, Divider, Drawer, ListItemButton, ListItemIcon, ListItemText, Typog
 import { IDrawerSideBarComponent } from '../models/component.model';
 import { pages } from '../constants/app-bar';
 import { IAppMenuItem } from '../models/menu.model';
-import { isEqual, isNotEmpty } from '../../../utils/extension';
+import { isEqual, isNotEmpty } from '../../../utils/extensions/extension';
 import { useNavigateToTop } from '../../Link/LinkToTop';
 import CollapseMui from '../Collapses/CollapseMui';
 
-import logo from '../../../assets/pokedex.png';
+import logo from '../../../assets/ui/pokedex.png';
 import useRouter from '../../../composables/useRouter';
 
 const DrawerSideBar = (props: IDrawerSideBarComponent) => {

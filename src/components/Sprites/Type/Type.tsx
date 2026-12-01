@@ -1,10 +1,10 @@
 import React, { Fragment } from 'react';
-import APIService from '../../../services/api.service';
-import { splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { splitAndCapitalize } from '../../../utils/helpers/utils';
 
 import './Type.scss';
 import { ITypeComponent } from '../../models/component.model';
-import { isNotEmpty, combineClasses, toNumber } from '../../../utils/extension';
+import { isNotEmpty, combineClasses, toNumber } from '../../../utils/extensions/extension';
 import IconType from '../Icon/Type/Type';
 
 const TypeInfo = (props: ITypeComponent) => {

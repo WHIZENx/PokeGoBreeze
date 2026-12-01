@@ -1,13 +1,13 @@
-import type { PokemonGoFormCatalogEntry } from '../core/models/API/pokemon-bundle.model';
-import { PokemonSprite } from '../core/models/API/form.model';
-import type { SpriteInfo } from '../core/models/API/info.model';
-import APIService from '../services/api.service';
+import type { PokemonGoFormCatalogEntry } from '../../core/models/API/pokemon-bundle.model';
+import { PokemonSprite } from '../../core/models/API/form.model';
+import type { SpriteInfo } from '../../core/models/API/info.model';
+import APIService from '../../services/api/api.service';
 import {
   buildPokemonDetailProfilePresentation,
   type PokemonDetailCanonicalForm,
   type PokemonDetailSelection,
 } from './pokemon-detail-presentation';
-import { convertPokemonImageName, getPreferredPokemonFormSprite } from './utils';
+import { convertPokemonImageName, getPreferredPokemonFormSprite } from '../helpers/utils';
 
 interface PokemonDetailProfileCanonicalForm extends PokemonDetailCanonicalForm {
   sprites?: SpriteInfo;

@@ -137,13 +137,16 @@ This tree shows the main `src` directories and selected feature folders.
 ```text
 src/
 ├── assets/                 # Images, icons, global styles, themes, and shared style types
+│   ├── candy/
 │   ├── generated/          # Generated local UI, move-type, and Pokémon icon assets
 │   │   ├── move-type-hq/
 │   │   ├── move-type-mask/
 │   │   ├── pokemon-go-ui/
 │   │   └── pokemon-icons/
+│   ├── stats/
 │   ├── styles/
-│   └── types/
+│   ├── types/
+│   └── ui/
 ├── components/             # Reusable UI and domain components
 │   ├── Card/
 │   ├── Commons/
@@ -204,7 +207,11 @@ src/
 │   ├── Weather/
 │   └── models/
 ├── services/               # API, processed-data, CPM, route-prefetch, and calculation services
-│   └── models/
+│   ├── api/
+│   ├── data/
+│   ├── models/
+│   ├── routing/
+│   └── stats/
 ├── store/                  # Redux state and persistence
 │   ├── actions/
 │   ├── constants/
@@ -213,12 +220,17 @@ src/
 │   └── reducers/
 ├── types/                  # Global TypeScript declarations
 ├── utils/                  # Shared configuration and utilities
+│   ├── assets/
+│   ├── battle/
 │   ├── configs/
 │   ├── enums/
 │   ├── extensions/
 │   ├── helpers/
 │   ├── hooks/
-│   └── models/
+│   ├── models/
+│   ├── navigation/
+│   ├── pokedex/
+│   └── pokemon/
 ├── App.tsx                 # Application bootstrap and route transitions
 ├── app-routes.tsx          # Route patterns and page module loaders
 ├── App.scss

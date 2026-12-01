@@ -1,7 +1,7 @@
-import { getApiError, getApiErrorMessage } from '../../services/api-error';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { getApiError, getApiErrorMessage } from '../../services/api/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import Alert from '@mui/material/Alert';
-import { resolvePokemonRouteId, type PreparedDetail } from '../../services/detail-route.service';
+import { resolvePokemonRouteId, type PreparedDetail } from '../../services/routing/detail-route.service';
 import type { PokemonBundle } from '../../core/models/API/pokemon-bundle.model';
 // @refresh reset
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -32,7 +32,7 @@ import {
   PokemonProgress,
   PokemonSpecie,
 } from '../../core/models/pokemon.model';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import type {
   PokemonBundleVariety,
   PokemonFusionOption,
@@ -52,13 +52,13 @@ import {
   getPreferredPokemonFormSprite,
   getPokemonType,
   splitAndCapitalize,
-} from '../../utils/utils';
+} from '../../utils/helpers/utils';
 import PokemonAssetComponent from '../../components/Info/Assets/PokemonModel';
 import AlertReleased from './components/AlertReleased';
 import SearchBar from './components/SearchBar';
 import SearchBarMain from './components/SearchBarMain';
 import { getPokemonNavigationImageSources } from './components/PokemonNavigationImage';
-import { Params, versionList } from '../../utils/constants';
+import { Params, versionList } from '../../utils/configs/constants';
 import Error from '../Error/Error';
 import { Action } from 'history';
 import FormComponent from '../../components/Info/Form/Form';
@@ -72,7 +72,7 @@ import {
   isNotEmpty,
   isNullOrUndefined,
   toNumber,
-} from '../../utils/extension';
+} from '../../utils/extensions/extension';
 import { LocationState } from '../../core/models/router.model';
 import { EqualMode, IncludeMode } from '../../utils/enums/string.enum';
 import { PokemonType } from '../../enums/type.enum';
@@ -82,7 +82,7 @@ import {
   hasPokemonGoBattleModifierCatalog,
   normalizePokemonFormIdentity,
   pokemonGoFormIdentityKey,
-} from '../../utils/pokemon-form-identity';
+} from '../../utils/pokemon/pokemon-form-identity';
 import { useNavigateToTop } from '../../components/Link/LinkToTop';
 import { SearchingActions } from '../../store/actions';
 import { useTitle } from '../../utils/hooks/useTitle';
@@ -97,7 +97,7 @@ import { useSnackbar } from '../../contexts/snackbar.context';
 import PokemonDetailHero from '../../components/Info/PokemonDetailHero';
 import type { PokemonTableLayout } from '../../components/Commons/Tables/Pokemon/PokemonTable';
 import { getPokemonClassificationLabels } from '../../components/Info/ClassificationBadge';
-import { buildPokemonDetailHeroTable } from '../../utils/pokemon-detail-hero';
+import { buildPokemonDetailHeroTable } from '../../utils/pokemon/pokemon-detail-hero';
 import StableHeightSection from '../../components/Layout/StableHeightSection';
 import {
   applyPokemonGoFormIdentity,
@@ -105,8 +105,8 @@ import {
   getSpeciesGenderRatio,
   hydrateCanonicalPokemonDetail,
   isDuplicatePokemonGoNormalForm,
-} from '../../utils/pokemon-detail-form';
-import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon-detail-profile-images';
+} from '../../utils/pokemon/pokemon-detail-form';
+import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon/pokemon-detail-profile-images';
 
 interface ITypeCost {
   purified: PokemonTypeCost;

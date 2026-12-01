@@ -1,5 +1,5 @@
 import useLatestRequest from '../../utils/hooks/useLatestRequest';
-import { getApiError, getApiErrorMessage } from '../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../services/api/api-error';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Card, CardContent, Chip, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
 import SportsMmaIcon from '@mui/icons-material/SportsMma';
@@ -8,10 +8,10 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useDataStore from '../../composables/useDataStore';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { capitalize, getMoveType } from '../../utils/utils';
+import { capitalize, getMoveType } from '../../utils/helpers/utils';
 import { IPokemonData } from '../../core/models/pokemon.model';
 import { ITrainerBattlePreset } from '../../core/models/trainer.model';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import type { TrainerBattleSimulatorApiResponse } from '../../services/models/tools-api.model';
 import TypeBadge from '../../components/Sprites/TypeBadge/TypeBadge';
 import SelectMui from '../../components/Commons/Selects/SelectMui';
@@ -22,7 +22,7 @@ import TrainerLevelRewards from './Trainer';
 import TrainerBattleTimeline from './TrainerBattleTimeline';
 import TrainerMoveSelect, { createDefaultTrainerMoveSelection, type TrainerMoveSelection } from './TrainerMoveSelect';
 import './TrainerLab.scss';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import DismissibleAlert from '../../components/Commons/Alerts/DismissibleAlert';
 import PokemonTableIcon from '../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import TrainerPokemonSettings, {

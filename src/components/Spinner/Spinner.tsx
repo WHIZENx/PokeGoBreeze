@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import loading from '../../assets/loading.png';
+import loading from '../../assets/ui/loading.png';
 import './Spinner.scss';
 import { clearLocalStorageExcept } from '../../utils/configs/local-storage.config';
 import useSpinner from '../../composables/useSpinner';

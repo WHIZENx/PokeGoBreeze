@@ -1,6 +1,6 @@
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -53,10 +53,10 @@ import type {
 } from '../../core/models/API/game-master-updates.model';
 import IconType from '../../components/Sprites/Icon/Type/Type';
 import { LinkToTop } from '../../components/Link/LinkToTop';
-import APIService from '../../services/api.service';
-import { Params } from '../../utils/constants';
+import APIService from '../../services/api/api.service';
+import { Params } from '../../utils/configs/constants';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { generateParamForm } from '../../utils/utils';
+import { generateParamForm } from '../../utils/helpers/utils';
 
 import './GameMasterUpdates.scss';
 

@@ -23,7 +23,7 @@ const [
   readFile(new URL('../../src/components/Info/Evolution/Evolution.scss', import.meta.url), 'utf8'),
   readFile(new URL('../../src/core/models/API/info.model.ts', import.meta.url), 'utf8'),
   readFile(new URL('../../../api/data/pokemons.json', import.meta.url), 'utf8').then(JSON.parse),
-  readFile(new URL('../../src/utils/pokemon-animation-assets.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/utils/assets/pokemon-animation-assets.ts', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Move/Move.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../../src/assets/generated/pokemon-icons/pokemon-icon-index.json', import.meta.url), 'utf8').then(

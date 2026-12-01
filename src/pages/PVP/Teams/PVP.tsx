@@ -1,9 +1,9 @@
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
-import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../PVP.scss';
 import { useParams } from 'react-router-dom';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import {
   convertNameRankingToForm,
@@ -13,9 +13,9 @@ import {
   getMoveType,
   getValidPokemonImgPath,
   splitAndCapitalize,
-} from '../../../utils/utils';
-import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
-import { calculateStatsByTag } from '../../../utils/calculate';
+} from '../../../utils/helpers/utils';
+import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
+import { calculateStatsByTag } from '../../../utils/battle/calculate';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
@@ -23,7 +23,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import { IPerformers, ITeams, Performers, Teams, TeamsPVP } from '../../../core/models/pvp.model';
 import { PokemonTeamData } from '../models/battle.model';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import {
   combineClasses,
   DynamicObj,
@@ -34,7 +34,7 @@ import {
   isNotEmpty,
   toFloatWithPadding,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { SortType } from '../enums/pvp-team.enum';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';

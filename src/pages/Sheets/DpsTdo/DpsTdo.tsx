@@ -1,6 +1,6 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useEffect, useRef, useState } from 'react';
 
 import {
@@ -11,10 +11,10 @@ import {
   getKeyWithData,
   generateParamForm,
   createDataRows,
-} from '../../../utils/utils';
-import { getLevelList } from '../../../utils/compute';
+} from '../../../utils/helpers/utils';
+import { getLevelList } from '../../../utils/helpers/compute';
 
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import { Checkbox, Chip, FormControlLabel, Switch } from '@mui/material';
 import { Box } from '@mui/system';
@@ -40,7 +40,7 @@ import {
   toFloat,
   toFloatWithPadding,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 import IconType from '../../../components/Sprites/Icon/Type/Type';
@@ -69,8 +69,8 @@ import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import ToggleType from '../../../components/Commons/Buttons/ToggleType';
 import SelectCardMove from '../../../components/Commons/Selects/SelectCardMove';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
-import { ProcessedDataPage } from '../../../services/processed-data.service';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { ProcessedDataPage } from '../../../services/data/processed-data.service';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 
 interface PokemonSheetData {
   pokemon: IPokemonData;

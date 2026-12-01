@@ -1,11 +1,11 @@
 import React from 'react';
 import styled from 'styled-components';
-import { computeCandyBgColor, computeCandyColor } from '../../../utils/compute';
+import { computeCandyBgColor, computeCandyColor } from '../../../utils/helpers/compute';
 
-import bgCandyXL from '../../../assets/bg_CandyXL.png';
+import bgCandyXL from '../../../assets/candy/bg_CandyXL.png';
 
 import { ICandyComponent } from '../../models/component.model';
-import { combineClasses, toNumber } from '../../../utils/extension';
+import { combineClasses, toNumber } from '../../../utils/extensions/extension';
 import useCandy from '../../../composables/useCandy';
 
 const DEFAULT_SIZE = 30;

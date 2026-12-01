@@ -1,5 +1,5 @@
-import type { IPokemonData } from '../core/models/pokemon.model';
-import { PokemonType } from '../enums/type.enum';
+import type { IPokemonData } from '../../core/models/pokemon.model';
+import { PokemonType } from '../../enums/type.enum';
 import { normalizePokemonFormIdentity, selectPreferredPokemonGoFormIdentity } from './pokemon-form-identity';
 import { getPokemonFormWithNoneSpecialForm } from './pokemon-form-routing';
 

@@ -1,9 +1,9 @@
 import PokemonLevel from '../../../components/Info/PokemonLevel';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 
-import { createDataRows, HundoRate, isInvalidIV, marks, PokeGoSlider } from '../../../utils/utils';
+import { createDataRows, HundoRate, isInvalidIV, marks, PokeGoSlider } from '../../../utils/helpers/utils';
 
 import { ConditionalStyles, TableColumn, TableStyles } from 'react-data-table-component';
 import { Box, Rating } from '@mui/material';
@@ -16,7 +16,13 @@ import {
   IPredictCPCalculate,
 } from '../../../utils/models/calculate.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { getValueOrDefault, isEqual, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extension';
+import {
+  getValueOrDefault,
+  isEqual,
+  isNotEmpty,
+  toFloatWithPadding,
+  toNumber,
+} from '../../../utils/extensions/extension';
 import { ColumnType } from '../../../enums/type.enum';
 import CustomDataTable from '../../../components/Commons/Tables/CustomDataTable/CustomDataTable';
 import { minCp, minIv, maxIv, minLevel, maxLevel, stepLevel } from '../../../utils/helpers/options-context.helpers';

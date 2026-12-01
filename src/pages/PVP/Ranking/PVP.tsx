@@ -1,5 +1,5 @@
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
-import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { useState, useEffect, Fragment, useRef, useCallback, useMemo } from 'react';
 import '../PVP.scss';
 
@@ -9,15 +9,15 @@ import {
   getKeysObj,
   getValidPokemonImgPath,
   getKeyWithData,
-} from '../../../utils/utils';
-import APIService from '../../../services/api.service';
-import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+} from '../../../utils/helpers/utils';
+import APIService from '../../../services/api/api.service';
+import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { IPokemonBattleRanking, PokemonBattleRanking } from '../models/battle.model';
 import {
   combineClasses,
@@ -29,7 +29,7 @@ import {
   isIncludeList,
   isNotEmpty,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { SortType } from '../enums/pvp-ranking.enum';
@@ -53,7 +53,7 @@ import ToggleGroupMui from '../../../components/Commons/Buttons/ToggleGroupMui';
 import InputMuiSearch from '../../../components/Commons/Inputs/InputMuiSearch';
 import AccordionMui from '../../../components/Commons/Accordions/AccordionMui';
 import { Skeleton } from '@mui/material';
-import { isNearScrollEnd } from '../../../utils/scroll';
+import { isNearScrollEnd } from '../../../utils/navigation/scroll';
 import TableLoadingProgress from '../../../components/Commons/Tables/TableLoadingProgress';
 
 const RankingPVP = (props: IStyleSheetData) => {

@@ -1,6 +1,6 @@
 import { RadioGroup, Rating, Slider, styled } from '@mui/material';
 import Moment from 'moment';
-import { IPokemonData } from '../core/models/pokemon.model';
+import { IPokemonData } from '../../core/models/pokemon.model';
 import {
   IStatsAtk,
   IStatsDef,
@@ -12,11 +12,11 @@ import {
   StatsPokemon,
   OptionsRank,
   IStatsPokemonGO,
-} from '../core/models/stats.model';
-import { IPokemonDetail, IPokemonDetailInfo, Stats } from '../core/models/API/info.model';
-import { versionList } from './constants';
-import { IPokemonFormModify, IPokemonSprite, PokemonFormModifyModel } from '../core/models/API/form.model';
-import APIService from '../services/api.service';
+} from '../../core/models/stats.model';
+import { IPokemonDetail, IPokemonDetailInfo, Stats } from '../../core/models/API/info.model';
+import { versionList } from '../configs/constants';
+import { IPokemonFormModify, IPokemonSprite, PokemonFormModifyModel } from '../../core/models/API/form.model';
+import APIService from '../../services/api/api.service';
 import { TableStyles } from 'react-data-table-component';
 import {
   DynamicObj,
@@ -29,36 +29,36 @@ import {
   isUndefined,
   toNumber,
   safeObjectEntries,
-} from './extension';
-import { EqualMode, IncludeMode } from './enums/string.enum';
-import { MoveType, PokemonClass, PokemonType, TypeAction, TypeMove } from '../enums/type.enum';
-import { ISelectMoveModel, SelectMoveModel } from '../components/Commons/Inputs/models/select-move.model';
-import { TypeEffectiveChart } from '../core/models/type-effective.model';
-import { EffectiveType } from '../components/Effective/enums/type-effective.enum';
-import { ItemTicketRewardType, TicketRewardType } from '../core/enums/information.enum';
+} from '../extensions/extension';
+import { EqualMode, IncludeMode } from '../enums/string.enum';
+import { MoveType, PokemonClass, PokemonType, TypeAction, TypeMove } from '../../enums/type.enum';
+import { ISelectMoveModel, SelectMoveModel } from '../../components/Commons/Inputs/models/select-move.model';
+import { TypeEffectiveChart } from '../../core/models/type-effective.model';
+import { EffectiveType } from '../../components/Effective/enums/type-effective.enum';
+import { ItemTicketRewardType, TicketRewardType } from '../../core/enums/information.enum';
 import {
   ItemEvolutionRequireType,
   ItemEvolutionType,
   ItemLureRequireType,
   ItemLureType,
-} from '../core/enums/option.enum';
-import { ItemName } from '../pages/News/enums/item-type.enum';
-import { APIUrl } from '../services/constants';
-import { BonusType } from '../core/enums/bonus-type.enum';
-import { LeagueBattleType } from '../core/enums/league.enum';
-import { BattleLeagueCPType } from './enums/compute.enum';
-import { IStyleData } from './models/util.model';
-import { getPokemonFormWithNoneSpecialForm, isSpecialFormType } from './pokemon-form-routing';
-import { uniqueImageSources } from './pokemon-asset-url';
-import { getItemSpriteAssetName } from './item-sprite';
-import { pokemonGoStatProduct } from './pokemon-go-stats';
-import { findPokemonStatsForm } from './pokemon-form-identity';
+} from '../../core/enums/option.enum';
+import { ItemName } from '../../pages/News/enums/item-type.enum';
+import { APIUrl } from '../../services/api/constants';
+import { BonusType } from '../../core/enums/bonus-type.enum';
+import { LeagueBattleType } from '../../core/enums/league.enum';
+import { BattleLeagueCPType } from '../enums/compute.enum';
+import { IStyleData } from '../models/util.model';
+import { getPokemonFormWithNoneSpecialForm, isSpecialFormType } from '../pokemon/pokemon-form-routing';
+import { uniqueImageSources } from '../assets/pokemon-asset-url';
+import { getItemSpriteAssetName } from '../assets/item-sprite';
+import { pokemonGoStatProduct } from '../battle/pokemon-go-stats';
+import { findPokemonStatsForm } from '../pokemon/pokemon-form-identity';
 export {
   generateParamForm,
   getPokemonFormWithNoneSpecialForm,
   getPokemonType,
   isSpecialFormType,
-} from './pokemon-form-routing';
+} from '../pokemon/pokemon-form-routing';
 import {
   classLegendary,
   classMythic,
@@ -81,7 +81,7 @@ import {
   formStandard,
   maxIv,
   minIv,
-} from './helpers/options-context.helpers';
+} from './options-context.helpers';
 
 class Mask {
   value: number;

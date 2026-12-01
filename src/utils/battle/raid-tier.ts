@@ -1,4 +1,4 @@
-import type { PokemonClass, PokemonType } from '../enums/type.enum';
+import type { PokemonClass, PokemonType } from '../../enums/type.enum';
 
 const POKEMON_TYPE_MEGA = 4;
 const POKEMON_TYPE_PRIMAL = 5;

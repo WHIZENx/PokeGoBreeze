@@ -1,19 +1,19 @@
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import { Checkbox, FormControlLabel } from '@mui/material';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import SelectBadge from '../../../components/Commons/Selects/SelectBadge';
 import Find from '../../../components/Find/Find';
 import Circle from '../../../components/Sprites/Circle/Circle';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import {
   createDataRows,
   getItemSpritePath,
   getKeyWithData,
   getPokemonFormWithNoneSpecialForm,
   LevelSlider,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 
 import './CatchChance.scss';
 import {
@@ -22,7 +22,7 @@ import {
   isUndefined,
   safeObjectEntries,
   toFloatWithPadding,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import {
   Medal,
   MedalType,

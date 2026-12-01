@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { camelCase } from '../../utils/utils';
+import { camelCase } from '../../utils/helpers/utils';
 import { WeatherBoost } from '../../core/models/weather-boost.model';
-import { DynamicObj, getPropertyName } from '../../utils/extension';
+import { DynamicObj, getPropertyName } from '../../utils/extensions/extension';
 import { getWeatherBoost } from '../../utils/helpers/options-context.helpers';
 import SelectTypeComponent from '../../components/Commons/Selects/SelectType';
 import { CardType } from '../../enums/type.enum';

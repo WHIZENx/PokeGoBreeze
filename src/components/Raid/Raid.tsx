@@ -1,17 +1,17 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
-import { raidEgg } from '../../utils/compute';
-import { RAID_BOSS_TIER } from '../../utils/constants';
-import { calculateRaidBattleStat, calculateRaidCP } from '../../utils/calculate';
+import { raidEgg } from '../../utils/helpers/compute';
+import { RAID_BOSS_TIER } from '../../utils/configs/constants';
+import { calculateRaidBattleStat, calculateRaidCP } from '../../utils/battle/calculate';
 
-import { isSpecialMegaFormType } from '../../utils/utils';
+import { isSpecialMegaFormType } from '../../utils/helpers/utils';
 import { IRaidComponent } from '../models/component.model';
-import { toNumber } from '../../utils/extension';
+import { toNumber } from '../../utils/extensions/extension';
 import { PokemonClass } from '../../enums/type.enum';
 import usePokemon from '../../composables/usePokemon';
 import StatsTable from '../Commons/Tables/Stats/StatsTable';
 import SelectTierMui from '../Commons/Selects/SelectTierMui';
-import { normalizeRaidSelection } from '../../utils/raid-tier';
+import { normalizeRaidSelection } from '../../utils/battle/raid-tier';
 import useDataStore from '../../composables/useDataStore';
 
 const Raid = (props: IRaidComponent) => {

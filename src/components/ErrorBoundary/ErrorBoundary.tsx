@@ -3,7 +3,7 @@ import { Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { VariantType } from '../../enums/type.enum';
 import ButtonMui from '../Commons/Buttons/ButtonMui';
-import loading from '../../assets/loading.png';
+import loading from '../../assets/ui/loading.png';
 
 interface Props {
   children: ReactNode;

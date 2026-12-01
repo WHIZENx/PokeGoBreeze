@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNod
 
 import type { IPokemonTableComponent } from '../Commons/models/component.model';
 import PokemonTable, { type PokemonTableLayout } from '../Commons/Tables/Pokemon/PokemonTable';
-import APIService from '../../services/api.service';
-import { combineClasses } from '../../utils/extension';
+import APIService from '../../services/api/api.service';
+import { combineClasses } from '../../utils/extensions/extension';
 import { useImageSourceSequence } from '../../utils/hooks/useImageSourceSequence';
 import { markImageAsPreloaded } from '../../utils/hooks/usePreloadedImage';
 import ClassificationBadge from './ClassificationBadge';

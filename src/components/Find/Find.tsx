@@ -5,17 +5,17 @@ import { IPokemonSearching } from '../../core/models/pokemon-searching.model';
 
 import { IFindComponent } from '../models/component.model';
 import { TypeAction } from '../../enums/type.enum';
-import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extension';
-import { matchesPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extensions/extension';
+import { matchesPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import { debounce } from 'lodash';
 import useSearch from '../../composables/useSearch';
 import usePokemon from '../../composables/usePokemon';
 import InputMuiSearch from '../Commons/Inputs/InputMuiSearch';
 import { Skeleton } from '@mui/material';
 import PokemonTableIcon from '../Sprites/PokemonTableIcon/PokemonTableIcon';
-import { isNearScrollEnd } from '../../utils/scroll';
+import { isNearScrollEnd } from '../../utils/navigation/scroll';
 import { toolPokemonOptionId } from './find-navigation';
-import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../utils/pokemon-keyboard-navigation';
+import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../utils/navigation/pokemon-keyboard-navigation';
 
 const Find = (props: IFindComponent) => {
   const [startIndex, setStartIndex] = useState(0);

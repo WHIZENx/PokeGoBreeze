@@ -28,8 +28,8 @@ import { IPVPDataModel } from '../core/models/pvp.model';
 import { IStatsRank } from '../core/models/stats.model';
 import { StoreActions, StatsActions, TimestampActions } from '../store/actions';
 import { createProgressHelpers } from '../utils/helpers/progress-helpers';
-import ProcessedDataService, { ProcessedDataSection } from '../services/processed-data.service';
-import { setCpmData as configureCpmData } from '../services/cpm.service';
+import ProcessedDataService, { ProcessedDataSection } from '../services/data/processed-data.service';
+import { setCpmData as configureCpmData } from '../services/stats/cpm.service';
 
 /**
  * Custom hook to access and update the data from Redux store

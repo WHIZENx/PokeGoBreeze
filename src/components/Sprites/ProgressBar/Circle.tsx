@@ -1,8 +1,8 @@
 import React from 'react';
 import styled from 'styled-components';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import { ICircleBarComponent } from '../../models/component.model';
-import { toNumber } from '../../../utils/extension';
+import { toNumber } from '../../../utils/extensions/extension';
 
 interface Element {
   $energy?: number;

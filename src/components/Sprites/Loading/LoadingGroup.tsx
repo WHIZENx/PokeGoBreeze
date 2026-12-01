@@ -1,10 +1,10 @@
 import React, { Fragment } from 'react';
-import loadingImg from '../../../assets/loading.png';
+import loadingImg from '../../../assets/ui/loading.png';
 import styled from 'styled-components';
 import { ILoadGroupComponent } from '../../models/component.model';
 
 import '../../../App.scss';
-import { combineClasses, getValueOrDefault } from '../../../utils/extension';
+import { combineClasses, getValueOrDefault } from '../../../utils/extensions/extension';
 
 interface Element {
   $isShow: boolean;

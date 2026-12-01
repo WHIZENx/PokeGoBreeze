@@ -6,12 +6,12 @@ import { resolve } from 'node:path';
 import { buildPokemonFormCatalog, deduplicatePokemonForms } from '../../../api/src/pokemon/forms.ts';
 import { alignPokemonFormsWithDetailPresentation } from '../../../api/src/pokemon/pokedex-catalog.ts';
 import { calculateTheoreticalPokemonGoStats } from '../../../api/src/pokemon/pokeapi-stats.ts';
-import { pokemonGoBaseStatProduct } from '../../src/utils/pokemon-go-stats.ts';
+import { pokemonGoBaseStatProduct } from '../../src/utils/battle/pokemon-go-stats.ts';
 import {
   findPokemonStatsForm,
   normalizePokemonFormIdentity,
   pokemonGoFormIdentityKey,
-} from '../../src/utils/pokemon-form-identity.ts';
+} from '../../src/utils/pokemon/pokemon-form-identity.ts';
 
 const apiData = resolve(import.meta.dirname, '../../../api/data');
 const canonicalFormsPath = resolve(import.meta.dirname, '../../../api/src/generator/data/pokeapi-forms.json');

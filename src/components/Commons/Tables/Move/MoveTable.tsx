@@ -1,6 +1,6 @@
 import LabelBadge from '../../Badges/LabelBadge';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { getKeyWithData, splitAndCapitalize } from '../../../../utils/utils';
+import { getKeyWithData, splitAndCapitalize } from '../../../../utils/helpers/utils';
 
 import './MoveTable.scss';
 
@@ -8,7 +8,13 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { ICombat } from '../../../../core/models/combat.model';
 import { IPokemonQueryMove, IPokemonQueryRankMove } from '../../../../utils/models/pokemon-top-move.model';
 import { ITableMoveComponent } from '../../models/component.model';
-import { combineClasses, DynamicObj, getPropertyName, toFloatWithPadding, toNumber } from '../../../../utils/extension';
+import {
+  combineClasses,
+  DynamicObj,
+  getPropertyName,
+  toFloatWithPadding,
+  toNumber,
+} from '../../../../utils/extensions/extension';
 import { TableType, TypeSorted } from './enums/table-type.enum';
 import { MoveType } from '../../../../enums/type.enum';
 import { LinkToTop } from '../../../Link/LinkToTop';
@@ -16,7 +22,11 @@ import { FloatPaddingOption } from '../../../../utils/models/extension.model';
 import IconType from '../../../Sprites/Icon/Type/Type';
 import TabsPanel from '../../Tabs/TabsPanel';
 import Tooltips from '../../Tooltips/Tooltips';
-import { formatMaxMoveEffect, formatMaxMoveTrainingCost, getMaxMoveVariantLabel } from '../../../../utils/max-move';
+import {
+  formatMaxMoveEffect,
+  formatMaxMoveTrainingCost,
+  getMaxMoveVariantLabel,
+} from '../../../../utils/battle/max-move';
 import useDataStore from '../../../../composables/useDataStore';
 import DataTableSortIcon from '../DataTableSortIcon';
 import TableLoadingProgress from '../TableLoadingProgress';

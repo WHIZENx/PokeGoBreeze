@@ -1,5 +1,5 @@
-import { IStatsPokemonGO } from '../core/models/stats.model';
-import { BattleBaseStats, IBattleBaseStats } from '../utils/models/calculate.model';
+import { IStatsPokemonGO } from '../../core/models/stats.model';
+import { BattleBaseStats, IBattleBaseStats } from '../../utils/models/calculate.model';
 import {
   cpDiffRatio,
   maxIv,
@@ -8,8 +8,8 @@ import {
   minIv,
   minLevel,
   stepLevel,
-} from '../utils/helpers/options-context.helpers';
-import APIService from './api.service';
+} from '../../utils/helpers/options-context.helpers';
+import APIService from '../api/api.service';
 
 class StatsCalculationService {
   async getTopRank(

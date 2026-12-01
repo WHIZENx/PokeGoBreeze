@@ -3,9 +3,9 @@ import '../Commons/Selects/Select.scss';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import CloseIcon from '@mui/icons-material/Close';
 
-import { getKeyWithData, splitAndCapitalize } from '../../utils/utils';
+import { getKeyWithData, splitAndCapitalize } from '../../utils/helpers/utils';
 import { ICardSmallComponent } from '../models/component.model';
-import { combineClasses } from '../../utils/extension';
+import { combineClasses } from '../../utils/extensions/extension';
 import { MoveType } from '../../enums/type.enum';
 import { ICombat } from '../../core/models/combat.model';
 import IconType from '../Sprites/Icon/Type/Type';

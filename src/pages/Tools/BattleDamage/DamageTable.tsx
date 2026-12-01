@@ -3,14 +3,14 @@ import React, { Fragment } from 'react';
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import HP_LOGO from '../../../assets/hp.png';
-import APIService from '../../../services/api.service';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import HP_LOGO from '../../../assets/stats/hp.png';
+import APIService from '../../../services/api/api.service';
 
-import { capitalize, splitAndCapitalize } from '../../../utils/utils';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { capitalize, splitAndCapitalize } from '../../../utils/helpers/utils';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { IDamageTableComponent } from '../../models/page.model';
-import { toFloat, toFloatWithPadding, toNumber } from '../../../utils/extension';
+import { toFloat, toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
 import { PokemonType, TypeMove } from '../../../enums/type.enum';
 import { EffectiveType } from '../../../components/Effective/enums/type-effective.enum';
 import { getThrowCharge } from '../../../utils/helpers/options-context.helpers';
