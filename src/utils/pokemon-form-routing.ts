@@ -52,7 +52,7 @@ const convertPokemonApiDataName = (text: string | undefined | null, defaultName 
     .replace(/_HISUI$/, `_${formHisuian()}`);
 };
 
-const isSpecialFormType = (pokemonType: PokemonType | undefined) =>
+export const isSpecialFormType = (pokemonType: PokemonType | undefined) =>
   pokemonType === PokemonType.Shadow || pokemonType === PokemonType.Purified;
 
 const isPokemonNoneSpecialForm = (form: string | undefined, pokemonType = PokemonType.None) =>

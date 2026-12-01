@@ -50,7 +50,7 @@ import {
   isEqual,
   isNotEmpty,
   safeObjectEntries,
-  toFloat,
+  compareRowsByNumber,
   toFloatWithPadding,
   toNumber,
 } from '../../utils/extension';
@@ -80,18 +80,6 @@ const nameSort = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
   const a = rowA.name.toLowerCase();
   const b = rowB.name.toLowerCase();
   return a === b ? 0 : a > b ? 1 : -1;
-};
-
-const numSortDps = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
-  const a = toFloat(rowA.dps);
-  const b = toFloat(rowB.dps);
-  return a - b;
-};
-
-const numSortTdo = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
-  const a = toFloat(rowA.tdo);
-  const b = toFloat(rowB.tdo);
-  return a - b;
 };
 
 const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
@@ -146,7 +134,7 @@ const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
     name: 'DPS',
     selector: (row) => toFloatWithPadding(row.dps, 2),
     sortable: true,
-    sortFunction: numSortDps,
+    sortFunction: compareRowsByNumber<IPokemonTopMove>((row) => row.dps),
     minWidth: '90px',
   },
   {
@@ -154,7 +142,7 @@ const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
     name: 'TDO',
     selector: (row) => toFloatWithPadding(row.tdo, 2),
     sortable: true,
-    sortFunction: numSortTdo,
+    sortFunction: compareRowsByNumber<IPokemonTopMove>((row) => row.tdo),
     minWidth: '90px',
   }
 );

@@ -36,6 +36,7 @@ import {
   isEqual,
   isIncludeList,
   isNotEmpty,
+  compareRowsByNumber,
   toFloat,
   toFloatWithPadding,
   toNumber,
@@ -131,28 +132,6 @@ const cMoveSort = (rowA: PokemonSheetData, rowB: PokemonSheetData) => {
   const b = getValueOrDefault(String, rowB.cMove?.name.toLowerCase());
   return a === b ? 0 : a > b ? 1 : -1;
 };
-
-const numSortDps = (rowA: PokemonSheetData, rowB: PokemonSheetData) => {
-  const a = toFloat(rowA.dps);
-  const b = toFloat(rowB.dps);
-  return a - b;
-};
-
-const numSortTdo = (rowA: PokemonSheetData, rowB: PokemonSheetData) => {
-  const a = toFloat(rowA.tdo);
-  const b = toFloat(rowB.tdo);
-  return a - b;
-};
-
-const numSortMulti = (rowA: PokemonSheetData, rowB: PokemonSheetData) => {
-  const a = toFloat(rowA.multiDpsTdo);
-  const b = toFloat(rowB.multiDpsTdo);
-  return a - b;
-};
-
-const numericSort =
-  (value: (row: PokemonSheetData) => number | undefined) => (rowA: PokemonSheetData, rowB: PokemonSheetData) =>
-    toFloat(value(rowA)) - toFloat(value(rowB));
 
 const columns = createDataRows<TableColumnModify<PokemonSheetData>>(
   {
@@ -276,7 +255,7 @@ const columns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'DPS',
     selector: (row) => toFloatWithPadding(row.dps, 3),
     sortable: true,
-    sortFunction: numSortDps,
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.dps),
     minWidth: '80px',
   },
   {
@@ -284,7 +263,7 @@ const columns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'TDO',
     selector: (row) => toFloatWithPadding(row.tdo, 3),
     sortable: true,
-    sortFunction: numSortTdo,
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.tdo),
     minWidth: '100px',
   },
   {
@@ -292,7 +271,7 @@ const columns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'DPS³ × TDO',
     selector: (row) => toFloatWithPadding(row.multiDpsTdo, 3),
     sortable: true,
-    sortFunction: numSortMulti,
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.multiDpsTdo),
     minWidth: '140px',
   },
   {
@@ -310,7 +289,7 @@ const defenderColumns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'Defender DPS',
     selector: (row) => toFloatWithPadding(row.dpsDef, 3),
     sortable: true,
-    sortFunction: numericSort((row) => row.dpsDef),
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.dpsDef),
     minWidth: '130px',
   },
   {
@@ -318,7 +297,7 @@ const defenderColumns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'Defender TDO',
     selector: (row) => toFloatWithPadding(row.tdoDef, 3),
     sortable: true,
-    sortFunction: numericSort((row) => row.tdoDef),
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.tdoDef),
     minWidth: '140px',
   },
   {
@@ -326,7 +305,7 @@ const defenderColumns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'Time to Win',
     selector: (row) => `${toFloatWithPadding(row.ttkAtk, 2)}s`,
     sortable: true,
-    sortFunction: numericSort((row) => row.ttkAtk),
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.ttkAtk),
     minWidth: '110px',
   },
   {
@@ -334,7 +313,7 @@ const defenderColumns = createDataRows<TableColumnModify<PokemonSheetData>>(
     name: 'Survival Time',
     selector: (row) => `${toFloatWithPadding(row.ttkDef, 2)}s`,
     sortable: true,
-    sortFunction: numericSort((row) => row.ttkDef),
+    sortFunction: compareRowsByNumber<PokemonSheetData>((row) => row.ttkDef),
     minWidth: '130px',
   }
 );

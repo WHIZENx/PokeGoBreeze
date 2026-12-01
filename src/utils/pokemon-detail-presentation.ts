@@ -1,4 +1,5 @@
 import type { PokemonGoFormCatalogEntry, PokemonMoveRanking } from '../core/models/API/pokemon-bundle.model';
+import { uniqueImageSources } from './pokemon-asset-url';
 import {
   findPokemonGoFormIdentityMatch,
   normalizePokemonFormIdentity,
@@ -79,9 +80,7 @@ export const buildPokemonDetailImageCandidates = ({
   hybridImage,
   fullAssetImage,
 }: PokemonDetailImageCandidateInput) =>
-  [
-    ...new Set([preferredImage, pokemonGoImage, officialImage, hybridImage, fullAssetImage].filter(Boolean)),
-  ] as string[];
+  uniqueImageSources([preferredImage, pokemonGoImage, officialImage, hybridImage, fullAssetImage]);
 
 interface PokemonDetailProfilePresentationInput<T extends PokemonDetailCanonicalForm> {
   canonicalForms?: readonly T[];

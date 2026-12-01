@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { uniqueImageSources } from '../pokemon-asset-url';
 
 const loadedImageUrls = new Set<string>();
 const loadingImageUrls = new Map<string, Promise<boolean>>();
@@ -49,10 +50,6 @@ const loadImageOnce = (url: string) => {
   return request;
 };
 
-const uniqueUrls = (candidates: Array<string | null | undefined>) => [
-  ...new Set(candidates.filter((candidate): candidate is string => Boolean(candidate))),
-];
-
 const getCachedOrderedImage = (candidateUrls: string[], candidateKey: string) =>
   isImagePreloaded(candidateUrls[0]) ? candidateUrls[0] : orderedFallbacks.get(candidateKey);
 
@@ -67,7 +64,7 @@ const rememberOrderedFallback = (candidateKey: string, url: string) => {
 };
 
 export const preloadFirstAvailableImage = async (candidates: Array<string | null | undefined>) => {
-  for (const url of uniqueUrls(candidates)) {
+  for (const url of uniqueImageSources(candidates)) {
     if (await loadImageOnce(url)) {
       return url;
     }
@@ -81,12 +78,12 @@ export const usePreloadedImage = (
   cacheCandidates: Array<string | null | undefined> = candidates,
   enforceCandidateOrder = false
 ) => {
-  const candidateKey = JSON.stringify(uniqueUrls(candidates));
-  const cacheCandidateKey = JSON.stringify(uniqueUrls(cacheCandidates));
+  const candidateKey = JSON.stringify(uniqueImageSources(candidates));
+  const cacheCandidateKey = JSON.stringify(uniqueImageSources(cacheCandidates));
   const imageKey = `${candidateKey}:${cacheCandidateKey}`;
   const candidateUrls = useMemo(() => JSON.parse(candidateKey) as string[], [candidateKey]);
   const cacheCandidateUrls = useMemo(() => JSON.parse(cacheCandidateKey) as string[], [cacheCandidateKey]);
-  const urls = useMemo(() => uniqueUrls([...candidateUrls, fallback]), [candidateUrls, fallback]);
+  const urls = useMemo(() => uniqueImageSources([...candidateUrls, fallback]), [candidateUrls, fallback]);
   const cachedCandidate = enforceCandidateOrder
     ? getCachedOrderedImage(candidateUrls, candidateKey)
     : cacheCandidateUrls.find(isImagePreloaded);

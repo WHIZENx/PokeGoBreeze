@@ -115,6 +115,11 @@ export const toFloat = (value: string | number | null | undefined, fixedRounding
   return parseFloat(result.toFixed(fixedRounding));
 };
 
+export const compareRowsByNumber =
+  <T>(value: (row: T) => string | number | null | undefined) =>
+  (left: T, right: T) =>
+    toFloat(value(left)) - toFloat(value(right));
+
 export const padding = (num: number, plusLength: number, mode = PaddingMode.End, fillString = '0') => {
   let result = num.toString();
   const [integer, point] = result.split('.');

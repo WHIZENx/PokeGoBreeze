@@ -48,11 +48,17 @@ import { BonusType } from '../core/enums/bonus-type.enum';
 import { LeagueBattleType } from '../core/enums/league.enum';
 import { BattleLeagueCPType } from './enums/compute.enum';
 import { IStyleData } from './models/util.model';
-import { getPokemonFormWithNoneSpecialForm } from './pokemon-form-routing';
+import { getPokemonFormWithNoneSpecialForm, isSpecialFormType } from './pokemon-form-routing';
+import { uniqueImageSources } from './pokemon-asset-url';
 import { getItemSpriteAssetName } from './item-sprite';
 import { pokemonGoStatProduct } from './pokemon-go-stats';
 import { findPokemonStatsForm } from './pokemon-form-identity';
-export { generateParamForm, getPokemonFormWithNoneSpecialForm, getPokemonType } from './pokemon-form-routing';
+export {
+  generateParamForm,
+  getPokemonFormWithNoneSpecialForm,
+  getPokemonType,
+  isSpecialFormType,
+} from './pokemon-form-routing';
 import {
   classLegendary,
   classMythic,
@@ -901,7 +907,7 @@ export const getPreferredPokemonFormSprite = (sprites: IPokemonSprite | undefine
   sprites?.frontArtwork || sprites?.frontHome || sprites?.frontDefault || '';
 
 export const setNextPokemonImageFallback = (image: HTMLImageElement, candidates: Array<string | null | undefined>) => {
-  const urls = [...new Set(candidates.filter((candidate): candidate is string => Boolean(candidate)))];
+  const urls = uniqueImageSources(candidates);
   const current = image.currentSrc || image.src;
   const currentIndex = urls.findIndex((url) => current === url || current.endsWith(url));
   const storedIndex = Number(image.dataset.fallbackIndex ?? -1);
@@ -1289,9 +1295,6 @@ export const updateSpecificForm = (id: number, form: string | undefined) => {
   }
   return result;
 };
-
-export const isSpecialFormType = (pokemonType: PokemonType | undefined) =>
-  pokemonType === PokemonType.Shadow || pokemonType === PokemonType.Purified;
 
 export const isSpecialMegaFormType = (pokemonType: PokemonType | undefined) =>
   pokemonType === PokemonType.Mega || pokemonType === PokemonType.Primal;

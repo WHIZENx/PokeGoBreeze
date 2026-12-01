@@ -107,6 +107,17 @@ assert.deepEqual(
   ['go/150:armor', 'official/150'],
   'Mewtwo Armor must display its exact GO asset before species-level fallbacks'
 );
+assert.deepEqual(
+  buildPokemonDetailImageCandidates({
+    preferredImage: 'canonical/150',
+    pokemonGoImage: 'go/150',
+    officialImage: 'canonical/150',
+    hybridImage: '',
+    fullAssetImage: 'sprite/150',
+  }),
+  ['canonical/150', 'go/150', 'sprite/150'],
+  'Duplicate or empty candidates must not change the first available image order on either route'
+);
 assert.equal(
   findPokemonDetailCanonicalForm(mewtwoCanonicalForms, {
     num: 150,

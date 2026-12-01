@@ -212,7 +212,7 @@ assert.match(
 );
 assert.match(
   imagePreloader,
-  /export const preloadFirstAvailableImage = async[\s\S]*for \(const url of uniqueUrls\(candidates\)\)[\s\S]*await loadImageOnce\(url\)/,
+  /export const preloadFirstAvailableImage = async[\s\S]*for \(const url of uniqueImageSources\(candidates\)\)[\s\S]*await loadImageOnce\(url\)/,
   'Search form switching must preload and cache the next Gender sprite before committing its snapshot.'
 );
 assert.match(
