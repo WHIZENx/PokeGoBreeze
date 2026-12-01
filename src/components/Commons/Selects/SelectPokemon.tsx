@@ -3,8 +3,8 @@ import CardPokemon from '../../Card/CardPokemon';
 import React from 'react';
 
 import './Select.scss';
-import { addSelectMovesByType, isSpecialMegaFormType } from '../../../utils/utils';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { addSelectMovesByType, isSpecialMegaFormType } from '../../../utils/helpers/utils';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { TypeMove } from '../../../enums/type.enum';
 import { IPokemonData } from '../../../core/models/pokemon.model';
 import { ISelectPokemonComponent } from '../models/component.model';

@@ -1,10 +1,11 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import './Leagues.scss';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
@@ -15,8 +16,8 @@ import {
   getItemSpritePath,
   getKeyWithData,
   getValidPokemonImgPath,
-} from '../../../utils/utils';
-import { getPokemonBattleLeagueIcon, rankIconCenterName, rankIconName, rankName } from '../../../utils/compute';
+} from '../../../utils/helpers/utils';
+import { getPokemonBattleLeagueIcon, rankIconCenterName, rankIconName, rankName } from '../../../utils/helpers/compute';
 import { Badge, Skeleton } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import Xarrow from 'react-xarrows';
@@ -37,7 +38,7 @@ import {
   isIncludeList,
   isNotEmpty,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { LeagueRewardType, LeagueBattleType, RewardType, LeagueType } from '../../../core/enums/league.enum';
 import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
@@ -385,14 +386,14 @@ const Leagues = () => {
                 className="img-link tw-text-center"
                 key={index}
                 to={pokemonDetailPath(item)}
-                title={`#${item.id} ${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}`}
+                title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
               >
                 <div className="tw-flex tw-justify-center">
                   <span className="!tw-w-16">
                     <img
                       className="pokemon-sprite-medium filter-shadow-hover"
                       alt="Pokémon Image"
-                      title={splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}
+                      title={formatPokemonDisplayName(item.name)}
                       src={APIService.getPokemonModel(findAssetForm(item.id, item.form), item.id)}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -406,7 +407,7 @@ const Leagues = () => {
                   </span>
                 </div>
                 <span className="caption">
-                  {`${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')} ${
+                  {`${formatPokemonDisplayName(item.name)} ${
                     item.pokemonType === PokemonType.Normal
                       ? ''
                       : `${splitAndCapitalize(item.form?.toLowerCase(), '_', ' ')}`
@@ -424,14 +425,14 @@ const Leagues = () => {
                 className="img-link tw-text-center"
                 key={index}
                 to={pokemonDetailPath(item)}
-                title={`#${item.id} ${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}`}
+                title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
               >
                 <div className="tw-flex tw-justify-center">
                   <span className="!tw-w-16">
                     <img
                       className="pokemon-sprite-medium filter-shadow-hover"
                       alt="Pokémon Image"
-                      title={splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}
+                      title={formatPokemonDisplayName(item.name)}
                       src={APIService.getPokemonModel(findAssetForm(item.id, item.form), item.id)}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -445,7 +446,7 @@ const Leagues = () => {
                   </span>
                 </div>
                 <span className="caption">
-                  {`${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')} ${
+                  {`${formatPokemonDisplayName(item.name)} ${
                     item.pokemonType === PokemonType.Normal
                       ? ''
                       : `${splitAndCapitalize(item.form?.toLowerCase(), '_', ' ')}`
@@ -831,14 +832,14 @@ const Leagues = () => {
                     className="img-link tw-text-center"
                     key={index}
                     to={pokemonDetailPath(item)}
-                    title={`#${item.id} ${splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}`}
+                    title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
                   >
                     <div className="tw-flex tw-justify-center">
                       <span className="!tw-w-16">
                         <img
                           className="pokemon-sprite-medium filter-shadow-hover"
                           alt="Pokémon Image"
-                          title={splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                          title={formatPokemonDisplayName(item.name)}
                           src={APIService.getPokemonModel(findAssetForm(item.id, item.form))}
                           onError={(e) => {
                             e.currentTarget.onerror = null;
@@ -852,7 +853,7 @@ const Leagues = () => {
                       </span>
                     </div>
                     <span className="caption">
-                      {splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                      {formatPokemonDisplayName(item.name)}
                       {item.form && item.pokemonType !== PokemonType.Normal
                         ? ` ${splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}`
                         : ''}
@@ -870,14 +871,14 @@ const Leagues = () => {
                         className="img-link tw-text-center"
                         key={index}
                         to={pokemonDetailPath(item)}
-                        title={`#${item.id} ${splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}`}
+                        title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
                       >
                         <div className="tw-flex tw-justify-center">
                           <span className="!tw-w-16">
                             <img
                               className="pokemon-sprite-medium filter-shadow-hover"
                               alt="Pokémon Image"
-                              title={splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                              title={formatPokemonDisplayName(item.name)}
                               src={APIService.getPokemonModel(findAssetForm(item.id, item.form))}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
@@ -891,7 +892,7 @@ const Leagues = () => {
                           </span>
                         </div>
                         <span className="caption">
-                          {splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                          {formatPokemonDisplayName(item.name)}
                           {item.form && item.pokemonType !== PokemonType.Normal
                             ? ` ${splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}`
                             : ''}

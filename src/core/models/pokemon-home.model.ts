@@ -1,11 +1,11 @@
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
-import APIService from '../../services/api.service';
-import { versionList } from '../../utils/constants';
-import { getValueOrDefault, toNumber } from '../../utils/extension';
+import APIService from '../../services/api/api.service';
+import { versionList } from '../../utils/configs/constants';
+import { getValueOrDefault, toNumber } from '../../utils/extensions/extension';
 import { formNormal } from '../../utils/helpers/options-context.helpers';
-import { buildPokedexCardImageCandidates } from '../../utils/pokedex-card-image';
-import { hasPokemon256AssetFallback } from '../../utils/pokemon-asset-url';
-import { convertPokemonImageName, splitAndCapitalize } from '../../utils/utils';
+import { buildPokedexCardImageCandidates } from '../../utils/pokedex/pokedex-card-image';
+import { hasPokemon256AssetFallback } from '../../utils/assets/pokemon-asset-url';
+import { convertPokemonImageName, splitAndCapitalize } from '../../utils/helpers/utils';
 import { IImage, ImageModel } from './asset.model';
 import { IPokemonData } from './pokemon.model';
 import { IStatsPokemon, IStatsPokemonGO, StatsPokemon, StatsPokemonGO } from './stats.model';

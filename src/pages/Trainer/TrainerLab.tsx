@@ -1,5 +1,5 @@
 import useLatestRequest from '../../utils/hooks/useLatestRequest';
-import { getApiError, getApiErrorMessage } from '../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../services/api/api-error';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Card, CardContent, Chip, LinearProgress, Tab, Tabs, Typography } from '@mui/material';
 import SportsMmaIcon from '@mui/icons-material/SportsMma';
@@ -8,10 +8,10 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useDataStore from '../../composables/useDataStore';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { capitalize, getMoveType, splitAndCapitalize } from '../../utils/utils';
+import { capitalize, getMoveType } from '../../utils/helpers/utils';
 import { IPokemonData } from '../../core/models/pokemon.model';
 import { ITrainerBattlePreset } from '../../core/models/trainer.model';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import type { TrainerBattleSimulatorApiResponse } from '../../services/models/tools-api.model';
 import TypeBadge from '../../components/Sprites/TypeBadge/TypeBadge';
 import SelectMui from '../../components/Commons/Selects/SelectMui';
@@ -22,7 +22,7 @@ import TrainerLevelRewards from './Trainer';
 import TrainerBattleTimeline from './TrainerBattleTimeline';
 import TrainerMoveSelect, { createDefaultTrainerMoveSelection, type TrainerMoveSelection } from './TrainerMoveSelect';
 import './TrainerLab.scss';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import DismissibleAlert from '../../components/Commons/Alerts/DismissibleAlert';
 import PokemonTableIcon from '../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import TrainerPokemonSettings, {
@@ -40,7 +40,7 @@ const leagueLabels: Record<League, string> = {
   master: 'Master League · No CP limit',
 };
 
-const displayPokemonName = (value: string) => splitAndCapitalize(value.replace(/_NORMAL$/, ''), '_', ' ');
+const displayPokemonName = (value: string) => formatPokemonDisplayName(value.replace(/_NORMAL$/, ''));
 const normalizeMoveName = (value: string) => value.toUpperCase().replaceAll('-', '_');
 const normalizeTrainerForm = (pokemonId: string, form?: string) => {
   const normalizedId = normalizeMoveName(pokemonId);
@@ -514,7 +514,7 @@ const TrainerLab = () => {
                             />
                             <Box className="tw-flex-1">
                               <Box className="tw-flex tw-justify-between tw-gap-2">
-                                <strong>{pokemon.name}</strong>
+                                <strong>{formatPokemonDisplayName(resolvedPokemon?.name ?? pokemon.name)}</strong>
                                 <span>CP {pokemon.cp}</span>
                               </Box>
                               <LinearProgress

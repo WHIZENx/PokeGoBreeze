@@ -1,9 +1,9 @@
 import React, { Fragment } from 'react';
 import './Select.scss';
-import APIService from '../../../services/api.service';
-import { priorityBadge } from '../../../utils/compute';
-import { capitalize, getDataWithKey, getKeysObj, getKeyWithData } from '../../../utils/utils';
-import { combineClasses } from '../../../utils/extension';
+import APIService from '../../../services/api/api.service';
+import { priorityBadge } from '../../../utils/helpers/compute';
+import { capitalize, getDataWithKey, getKeysObj, getKeyWithData } from '../../../utils/helpers/utils';
+import { combineClasses } from '../../../utils/extensions/extension';
 import { BadgeType } from '../../enums/badge-type.enum';
 import { ISelectBadgeComponent } from '../models/component.model';
 

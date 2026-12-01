@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 const colors = {
   neutral: 'tw-bg-slate-200 tw-text-slate-900',

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 const [
   evolution,
+  evolutionStyles,
   evolutionPokemonDisplay,
   assets,
   gender,
@@ -31,6 +32,7 @@ const [
   variables,
 ] = await Promise.all([
   readFile(new URL('../../src/components/Info/Evolution/Evolution.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Info/Evolution/Evolution.scss', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/Evolution/EvolutionPokemonDisplay.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/Assets/PokemonModel.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/Gender.tsx', import.meta.url), 'utf8'),
@@ -237,7 +239,11 @@ assert.match(assets, /const areAssetImagesLoaded = props\.isLoadedForms/);
 assert.match(assets, /aria-busy=\{!areAssetImagesLoaded\}/);
 assert.match(assets, /\{!areAssetImagesLoaded \? \(/);
 assert.match(assets, /\{visiblePokeAssets\.map\(\(assets\) => \(/);
-assert.match(assets, /key=\{assets\.form\}/);
+assert.match(
+  assets,
+  /key=\{assets\.form\} className="group-model tw-w-fit tw-max-w-full tw-overflow-x-auto">\s*<div className="tw-w-max">\s*<div className="tw-flex">/,
+  'Each asset form must keep its gender groups on one row and scroll within the form on narrow screens.'
+);
 assert.match(assets, /key=\{`\$\{assets\.form\}:\$\{value\.gender/);
 assert.match(assets, /variant="rounded"/);
 assert.match(assets, /className="group-model tw-h-\[206px\] tw-w-\[234px\] tw-max-w-full"/);
@@ -554,6 +560,16 @@ assert.match(
   theme,
   /&\[data-skeleton-surface="page"\][\s\S]*backgroundColor: 'var\(--skeleton-page-background\)'[\s\S]*opacity: 'var\(--skeleton-page-wave-opacity\)'/,
   'Standalone skeleton surfaces must blend into the active page theme.'
+);
+assert.match(
+  evolution,
+  /\{\.\.\.\(isSkeleton \? \{ color: 'var\(--skeleton-page-background\)' \} : \{\}\)\}/,
+  'Loading evolution arrows must use the same theme color as the page skeletons.'
+);
+assert.match(
+  evolutionStyles,
+  /\.evolution-skeleton-connector :is\(\.evo-arrow-details, \.evo-arrow-requirements\)\s*\{\s*@apply tw-border-surface-skeleton-page;/,
+  'Loading evolution detail borders and dividers must share the page skeleton color.'
 );
 assert.match(lightThemeVariables, /--skeleton-page-background: rgb\(0 0 0 \/ 10%\)/);
 assert.match(lightThemeVariables, /--skeleton-page-wave-opacity: 0\.7/);

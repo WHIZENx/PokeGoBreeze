@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { getPvpokeSpeciesCandidates } from '../../src/utils/pvpoke-species.ts';
+import { getPvpokeSpeciesCandidates } from '../../src/utils/pokemon/pvpoke-species.ts';
 
 const repository = 'pvpoke/pvpoke';
 const treeUrl = `https://api.github.com/repos/${repository}/git/trees/master?recursive=1`;

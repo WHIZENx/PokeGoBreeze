@@ -1,6 +1,10 @@
 import PokemonLevel from '../../../components/Info/PokemonLevel';
+import {
+  formatPokemonDisplayName,
+  formatPokemonDisplayNameWithForm,
+} from '../../../utils/pokemon/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import Find from '../../../components/Find/Find';
 
@@ -8,18 +12,23 @@ import { Badge, Box } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
 import './SearchBattle.scss';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
-import { capitalize, generateParamForm, getValidPokemonImgPath, splitAndCapitalize } from '../../../utils/utils';
+import {
+  capitalize,
+  generateParamForm,
+  getValidPokemonImgPath,
+  splitAndCapitalize,
+} from '../../../utils/helpers/utils';
 
-import { marks, PokeGoSlider } from '../../../utils/utils';
+import { marks, PokeGoSlider } from '../../../utils/helpers/utils';
 import Candy from '../../../components/Sprites/Candy/Candy';
 import CandyXL from '../../../components/Sprites/Candy/CandyXL';
 import { IBattleBaseStats, IQueryStatesEvoChain } from '../../../utils/models/calculate.model';
 import DynamicInputCP from '../../../components/Commons/Inputs/DynamicInputCP';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { combineClasses, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extension';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+import { combineClasses, isNotEmpty, toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
@@ -39,7 +48,6 @@ import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import AccordionMui from '../../../components/Commons/Accordions/AccordionMui';
 import { useSnackbar } from '../../../contexts/snackbar.context';
 import type { BattleLeagueApiItem } from '../../../services/models/tools-api.model';
-import { formatBattleStatsPokemonName } from './search-battle-display';
 
 const FindBattle = () => {
   useTitle({
@@ -98,7 +106,7 @@ const FindBattle = () => {
         return showSnackbar(`Please input CP greater than or equal to ${minCp()}`, 'error');
       }
       const pokemonId = toNumber(searchingToolCurrentData?.form?.defaultId);
-      const name = splitAndCapitalize(searchingToolCurrentData?.pokemon?.fullName, '_', ' ');
+      const name = formatPokemonDisplayName(searchingToolCurrentData?.pokemon?.fullName);
       if (!pokemonId) {
         return showSnackbar('Please select a Pokémon before searching Battle League stats', 'error');
       }
@@ -357,14 +365,14 @@ const FindBattle = () => {
                   to={`/pokemon/${value.id}${generateParamForm(value.form, value.pokemonType)}`}
                   className="tw-inline-block contain-poke-best-league border-best-poke"
                   key={index}
-                  title={`#${value.id} ${formatBattleStatsPokemonName(value.name, value.form)}`}
+                  title={`#${value.id} ${formatPokemonDisplayNameWithForm(value.name, value.form)}`}
                 >
                   <div className="tw-flex tw-items-center tw-h-full">
                     <div className="border-best-poke tw-h-full">
                       {renderPokemon(value, 'poke-best-league', 102)}
                       <span className="caption border-best-poke best-name">
                         <b>
-                          #{value.id} {formatBattleStatsPokemonName(value.name, value.form)}
+                          #{value.id} {formatPokemonDisplayNameWithForm(value.name, value.form)}
                         </b>
                       </span>
                     </div>
@@ -419,13 +427,13 @@ const FindBattle = () => {
                                 <div className="pokemon-best-league">
                                   <LinkToTop
                                     to={`/pokemon/${item.id}${generateParamForm(item.form, item.pokemonType)}`}
-                                    title={`#${item.id} ${formatBattleStatsPokemonName(item.name, item.form)}`}
+                                    title={`#${item.id} ${formatPokemonDisplayNameWithForm(item.name, item.form)}`}
                                   >
                                     <Badge color="primary" overlap="circular" badgeContent={index + 1}>
                                       {renderPokemon(item)}
                                     </Badge>
                                     <div>
-                                      <b>{`#${item.id} ${formatBattleStatsPokemonName(item.name, item.form)}`}</b>
+                                      <b>{`#${item.id} ${formatPokemonDisplayNameWithForm(item.name, item.form)}`}</b>
                                     </div>
                                   </LinkToTop>
                                 </div>

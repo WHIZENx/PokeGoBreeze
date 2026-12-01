@@ -1,6 +1,6 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useEffect, useState } from 'react';
 import SelectMove from '../../../components/Commons/Selects/SelectMove';
 import Raid from '../../../components/Raid/Raid';
@@ -13,13 +13,13 @@ import {
   isInvalidIV,
   isSpecialMegaFormType,
   splitAndCapitalize,
-} from '../../../utils/utils';
-import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES, RAID_BOSS_TIER } from '../../../utils/constants';
-import { isRaidBattlePokemonEligible } from '../../../utils/raid-battle';
+} from '../../../utils/helpers/utils';
+import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES, RAID_BOSS_TIER } from '../../../utils/configs/constants';
+import { isRaidBattlePokemonEligible } from '../../../utils/battle/raid-battle';
 import { Badge, Checkbox, FormControlLabel, IconButton, LinearProgress, Switch } from '@mui/material';
 
 import './RaidBattle.scss';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
 
@@ -57,7 +57,7 @@ import {
   toFloat,
   toFloatWithPadding,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import {
   BattleResult,
   MovePokemon,
@@ -77,14 +77,14 @@ import PokemonIconType from '../../../components/Sprites/PokemonIconType/Pokemon
 import PokemonTableIcon, {
   resolveExactPokemonIconIndex,
 } from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { StatsIV } from '../../../core/models/stats.model';
 import { defaultPokemonLevel, maxIv, minIv } from '../../../utils/helpers/options-context.helpers';
 import useAssets from '../../../composables/useAssets';
 import useSpinner from '../../../composables/useSpinner';
 import usePokemon from '../../../composables/usePokemon';
 import useSearch from '../../../composables/useSearch';
-import { getLevelList } from '../../../utils/compute';
+import { getLevelList } from '../../../utils/helpers/compute';
 import InputMui from '../../../components/Commons/Inputs/InputMui';
 import FormControlMui from '../../../components/Commons/Forms/FormControlMui';
 import InputReleased from '../../../components/Commons/Inputs/InputReleased';
@@ -95,9 +95,9 @@ import Tooltips from '../../../components/Commons/Tooltips/Tooltips';
 import type { RaidApiResponse, RaidBattleRequest } from '../../../services/models/tools-api.model';
 import useDataStore from '../../../composables/useDataStore';
 import DismissibleAlert from '../../../components/Commons/Alerts/DismissibleAlert';
-import { isSuperMegaRaidLevel } from '../../../utils/raid-tier';
+import { isSuperMegaRaidLevel } from '../../../utils/battle/raid-tier';
 import { useImageSourceSequence } from '../../../utils/hooks/useImageSourceSequence';
-import { normalizePokemonFormIdentity } from '../../../utils/pokemon-form-identity';
+import { normalizePokemonFormIdentity } from '../../../utils/pokemon/pokemon-form-identity';
 
 const SORT_MENU_ITEMS = [
   { value: SortType.DPS, label: 'Damage Per Second' },

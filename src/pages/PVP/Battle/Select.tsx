@@ -1,23 +1,24 @@
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { Fragment, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
-import { getKeyWithData, getMoveType, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/utils';
-import { calculateStatsByTag } from '../../../utils/calculate';
+import { getKeyWithData, getMoveType, replaceTempMovePvpName } from '../../../utils/helpers/utils';
+import { calculateStatsByTag } from '../../../utils/battle/calculate';
 import CardPokemon from '../../../components/Card/CardPokemon';
 import { Checkbox } from '@mui/material';
 import { Combat, ICombat } from '../../../core/models/combat.model';
 import { IBattlePokemonData } from '../../../core/models/pvp.model';
 import { ISelectPokeComponent } from '../../models/page.model';
 import { ChargeType, PokemonBattle, PokemonBattleData } from '../models/battle.model';
-import { combineClasses, getValueOrDefault, isEqual, isNotEmpty, toNumber } from '../../../utils/extension';
+import { combineClasses, getValueOrDefault, isEqual, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
 import { PokemonType } from '../../../enums/type.enum';
 import useSpinner from '../../../composables/useSpinner';
 import useCombats from '../../../composables/useCombats';
 import SelectCardPokemon from '../../../components/Commons/Selects/SelectCardPokemon';
 import { SelectMovePokemonModel } from '../../../components/Commons/Inputs/models/select-move.model';
 import SelectCardMove from '../../../components/Commons/Selects/SelectCardMove';
-import StatsCalculationService from '../../../services/stats-calculation.service';
+import StatsCalculationService from '../../../services/stats/stats-calculation.service';
 import { useSnackbar } from '../../../contexts/snackbar.context';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { includeGameMasterSpecialMoves } from '../pvp-move-options';
@@ -249,8 +250,8 @@ const SelectPoke = React.forwardRef<SelectPokeHandle, ISelectPokeComponent>((pro
       <SelectCardPokemon
         key={props.league}
         pokemonList={props.data}
-        value={pokemon ? splitAndCapitalize(pokemon.name?.replaceAll('_', '-'), '-', ' ') : ''}
-        onSelect={(pokemon) => splitAndCapitalize(pokemon.name?.replaceAll('_', '-'), '-', ' ')}
+        value={formatPokemonDisplayName(pokemon?.name)}
+        onSelect={(pokemon) => formatPokemonDisplayName(pokemon.name)}
         onFilter={(pokemon) => ({ name: pokemon.name, id: pokemon.id })}
         onIsSelectedPokemon={(result) => result === pokemon}
         onSetPokemon={(value) => {

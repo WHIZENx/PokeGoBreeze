@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
 import { ISelectCardMoveComponent } from '../models/component.model';
-import { addSelectMovesByType } from '../../../utils/utils';
+import { addSelectMovesByType } from '../../../utils/helpers/utils';
 import SelectMui from './SelectMui';
 import CardMoveSmall from '../../Card/CardMoveSmall';
 import usePokemon from '../../../composables/usePokemon';
 import { TypeMove } from '../../../enums/type.enum';
 import { ISelectMoveModel } from '../Inputs/models/select-move.model';
-import { combineClasses, getValueOrDefault, isNotEmpty, toNumber } from '../../../utils/extension';
+import { combineClasses, getValueOrDefault, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
 import { Box, InputAdornment, IconButton } from '@mui/material';
 import { ICombat } from '../../../core/models/combat.model';
 import CloseIcon from '@mui/icons-material/Close';

@@ -1,11 +1,11 @@
 import { Badge, Skeleton } from '@mui/material';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { PokemonType } from '../../../enums/type.enum';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import useAssets from '../../../composables/useAssets';
 import PokemonIconType from '../../Sprites/PokemonIconType/PokemonIconType';
 import PokemonTableIcon, { resolveExactPokemonIconIndex } from '../../Sprites/PokemonTableIcon/PokemonTableIcon';
-import { sortAnimationSources } from '../../../utils/pokemon-animation-assets';
+import { sortAnimationSources } from '../../../utils/assets/pokemon-animation-assets';
 import { useImageSourceSequence } from '../../../utils/hooks/useImageSourceSequence';
 
 interface EvolutionPokemonDisplayProps {

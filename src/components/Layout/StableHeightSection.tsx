@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { combineClasses } from '../../utils/extension';
+import { combineClasses } from '../../utils/extensions/extension';
 
 interface StableHeightSectionProps {
   animateHeight?: boolean;

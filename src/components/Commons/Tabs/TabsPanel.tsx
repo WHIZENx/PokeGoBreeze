@@ -3,7 +3,7 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import { ITab, TabPanelComponent } from '../models/component.model';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 const CustomTabPanel = (props: ITab) => {
   const { children, value, tabValue } = props;

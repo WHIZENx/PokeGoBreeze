@@ -1,6 +1,7 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
 import React, {
   Fragment,
   startTransition,
@@ -14,7 +15,7 @@ import React, {
 import '../PVP.scss';
 
 import SelectPoke, { createMoveAudio, type SelectPokeHandle } from './Select';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import {
   convertNameRankingToOri,
   getArrayBySeq,
@@ -24,9 +25,9 @@ import {
   getStatProd,
   getTime,
   splitAndCapitalize,
-} from '../../../utils/utils';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
-import { calculateCP, calculateStatsByTag, getBaseStatsByIVandLevel } from '../../../utils/calculate';
+} from '../../../utils/helpers/utils';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
+import { calculateCP, calculateStatsByTag, getBaseStatsByIVandLevel } from '../../../utils/battle/calculate';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
 import Timeline from './Timeline/Timeline';
 import TimelineFit from './Timeline/TimelineFit';
@@ -61,9 +62,9 @@ import VolumeDownIcon from '@mui/icons-material/VolumeDown';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import TuneIcon from '@mui/icons-material/Tune';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import DEF_LOGO from '../../../assets/defense.png';
-import HP_LOGO from '../../../assets/hp.png';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../assets/stats/defense.png';
+import HP_LOGO from '../../../assets/stats/hp.png';
 import CircleBar from '../../../components/Sprites/ProgressBar/Circle';
 import HpBar from '../../../components/Sprites/ProgressBar/HpBar';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -95,7 +96,7 @@ import {
   isNotEmpty,
   toFloat,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { BattleType, TimelineType } from './enums/battle.enum';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
@@ -129,7 +130,7 @@ import {
 import useAssets from '../../../composables/useAssets';
 import useSpinner from '../../../composables/useSpinner';
 import usePokemon from '../../../composables/usePokemon';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import useDevice from '../../../composables/useDevice';
 import useDataStore from '../../../composables/useDataStore';
 import InputMui from '../../../components/Commons/Inputs/InputMui';
@@ -2023,7 +2024,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                   >
                     <VisibilityIcon className="view-pokemon tw-text-default" fontSize="large" />
                   </LinkToTop>
-                  <b>{`#${pokemon.pokemonData?.id} ${splitAndCapitalize(pokemon.pokemonData?.name, '-', ' ')}`}</b>
+                  <b>{`#${pokemon.pokemonData?.id} ${formatPokemonDisplayName(pokemon.pokemonData?.name)}`}</b>
                 </div>
                 <h6>
                   <b>Stats</b>
@@ -2538,7 +2539,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               )}
             >
               {pokemon.pokemonData
-                ? splitAndCapitalize(pokemon.pokemonData.name, '-', ' ')
+                ? formatPokemonDisplayName(pokemon.pokemonData.name)
                 : `${sideLabel} Pokémon ${slot}`}
             </b>
             {pokemon.pokemonData && (
@@ -2555,7 +2556,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             <div
               className="tw-h-2 tw-min-w-0 tw-flex-1 tw-overflow-hidden tw-rounded-full tw-bg-divider"
               role="progressbar"
-              aria-label={`${pokemon.pokemonData.name} HP`}
+              aria-label={`${formatPokemonDisplayName(pokemon.pokemonData.name)} HP`}
               aria-valuemin={0}
               aria-valuemax={maxHp}
               aria-valuenow={hp}
@@ -2752,7 +2753,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               />
             </PokemonIconType>
           </div>
-          <b>{splitAndCapitalize(pokemonCurr.pokemonData?.name, '-', ' ')}</b>
+          <b>{formatPokemonDisplayName(pokemonCurr.pokemonData?.name)}</b>
         </div>
       </div>
       <div className="tw-flex tw-items-center tw-justify-center tw-px-1 tw-cursor-pointer tw-bg-inherit">
@@ -2774,7 +2775,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               />
             </PokemonIconType>
           </div>
-          <b>{splitAndCapitalize(pokemonObj.pokemonData?.name, '-', ' ')}</b>
+          <b>{formatPokemonDisplayName(pokemonObj.pokemonData?.name)}</b>
         </div>
       </div>
     </div>
@@ -2785,7 +2786,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const initialHp = Math.max(0, Math.min(maxHp, pokemon.startingHp ?? maxHp));
     const hp = Math.max(0, Math.min(maxHp, timelineCursor >= 0 ? toNumber(currentHp, initialHp) : initialHp));
     const percentage = maxHp > 0 ? (hp / maxHp) * 100 : 0;
-    const name = splitAndCapitalize(pokemon.pokemonData?.name, '-', ' ') || 'Pokémon';
+    const name = formatPokemonDisplayName(pokemon.pokemonData?.name) || 'Pokémon';
     const hpColor = percentage > 50 ? 'success.main' : percentage > 25 ? 'warning.main' : 'error.main';
     return (
       <div
@@ -3169,7 +3170,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             pokemonType={item.pokemonType}
             size={28}
           />
-          <span>{item.name ? splitAndCapitalize(item.name.toLowerCase(), '_', ' ') : `#${item.id ?? '?'}`}</span>
+          <span>{item.name ? formatPokemonDisplayName(item.name) : `#${item.id ?? '?'}`}</span>
           {item.form && item.form.toLowerCase() !== 'normal' && (
             <LabelBadge>{splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}</LabelBadge>
           )}

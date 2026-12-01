@@ -3,9 +3,9 @@ import TypeEffectiveComponent from '../Effective/TypeEffective';
 import TypeInfo from '../Sprites/Type/Type';
 
 import { TypeEffectiveChart } from '../../core/models/type-effective.model';
-import { DynamicObj, isIncludeList, isNotEmpty, safeObjectEntries, toNumber } from '../../utils/extension';
+import { DynamicObj, isIncludeList, isNotEmpty, safeObjectEntries, toNumber } from '../../utils/extensions/extension';
 import { IncludeMode } from '../../utils/enums/string.enum';
-import { camelCase, getMultiplyTypeEffect } from '../../utils/utils';
+import { camelCase, getMultiplyTypeEffect } from '../../utils/helpers/utils';
 import { getWeatherBoost, getTypeEffective } from '../../utils/helpers/options-context.helpers';
 import useSearch from '../../composables/useSearch';
 import Weather from '../Sprites/Weather';

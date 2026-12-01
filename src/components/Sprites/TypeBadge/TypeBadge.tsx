@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import APIService from '../../../services/api.service';
-import { getKeyWithData, splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { getKeyWithData, splitAndCapitalize } from '../../../utils/helpers/utils';
 
 import './TypeBadge.scss';
 import { ICombat } from '../../../core/models/combat.model';
 import { ITypeBadgeComponent } from '../../models/component.model';
-import { combineClasses, getValueOrDefault } from '../../../utils/extension';
+import { combineClasses, getValueOrDefault } from '../../../utils/extensions/extension';
 import { MoveType } from '../../../enums/type.enum';
 import { LinkToTop } from '../../Link/LinkToTop';
 import useCombats from '../../../composables/useCombats';

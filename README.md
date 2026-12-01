@@ -62,7 +62,7 @@ Dependency versions come from `package-lock.json`.
   - Redux 4.2.1 with React-Redux 7.2.9
   - Redux Thunk 2.4.2 for async operations
   - Redux Persist 6.0.0 for browser caching
-- **Routing**: React Router DOM 7.18.3
+- **Routing**: React Router DOM 7.18.5
 - **HTTP Client**: Axios 1.20.0
 
 ### UI & Styling
@@ -137,13 +137,16 @@ This tree shows the main `src` directories and selected feature folders.
 ```text
 src/
 ├── assets/                 # Images, icons, global styles, themes, and shared style types
+│   ├── candy/
 │   ├── generated/          # Generated local UI, move-type, and Pokémon icon assets
 │   │   ├── move-type-hq/
 │   │   ├── move-type-mask/
 │   │   ├── pokemon-go-ui/
 │   │   └── pokemon-icons/
+│   ├── stats/
 │   ├── styles/
-│   └── types/
+│   ├── types/
+│   └── ui/
 ├── components/             # Reusable UI and domain components
 │   ├── Card/
 │   ├── Commons/
@@ -204,7 +207,11 @@ src/
 │   ├── Weather/
 │   └── models/
 ├── services/               # API, processed-data, CPM, route-prefetch, and calculation services
-│   └── models/
+│   ├── api/
+│   ├── data/
+│   ├── models/
+│   ├── routing/
+│   └── stats/
 ├── store/                  # Redux state and persistence
 │   ├── actions/
 │   ├── constants/
@@ -213,12 +220,17 @@ src/
 │   └── reducers/
 ├── types/                  # Global TypeScript declarations
 ├── utils/                  # Shared configuration and utilities
+│   ├── assets/
+│   ├── battle/
 │   ├── configs/
 │   ├── enums/
 │   ├── extensions/
 │   ├── helpers/
 │   ├── hooks/
-│   └── models/
+│   ├── models/
+│   ├── navigation/
+│   ├── pokedex/
+│   └── pokemon/
 ├── App.tsx                 # Application bootstrap and route transitions
 ├── app-routes.tsx          # Route patterns and page module loaders
 ├── App.scss

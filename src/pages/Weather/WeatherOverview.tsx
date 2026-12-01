@@ -1,8 +1,8 @@
 import React from 'react';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import TypeInfo from '../../components/Sprites/Type/Type';
-import { getWeatherDisplayName } from '../../utils/utils';
-import { safeObjectEntries } from '../../utils/extension';
+import { getWeatherDisplayName } from '../../utils/helpers/utils';
+import { safeObjectEntries } from '../../utils/extensions/extension';
 import { getWeatherBoost } from '../../utils/helpers/options-context.helpers';
 
 const WeatherOverview = () => {

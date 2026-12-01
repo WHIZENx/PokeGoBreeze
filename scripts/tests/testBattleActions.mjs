@@ -184,7 +184,7 @@ assert.match(
 );
 assert.match(
   battleSelect,
-  /<SelectCardPokemon[\s\S]*value=\{pokemon \? splitAndCapitalize/,
+  /<SelectCardPokemon[\s\S]*value=\{formatPokemonDisplayName\(pokemon\?\.name\)\}/,
   'The Pokémon input must stay synchronized with Random selection state.'
 );
 assert.match(

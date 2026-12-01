@@ -1,7 +1,7 @@
 import React from 'react';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import { ICardPokemonComponent } from '../models/component.model';
-import { isNullOrUndefined } from '../../utils/extension';
+import { isNullOrUndefined } from '../../utils/extensions/extension';
 import PokemonIconType from '../Sprites/PokemonIconType/PokemonIconType';
 import PokemonTableIcon from '../Sprites/PokemonTableIcon/PokemonTableIcon';
 

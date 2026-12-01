@@ -1,4 +1,5 @@
 import LabelBadge from '../../Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { Skeleton } from '@mui/material';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import FemaleIcon from '@mui/icons-material/Female';
@@ -11,6 +12,7 @@ import SportsMartialArtsIcon from '@mui/icons-material/SportsMartialArts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import HikingIcon from '@mui/icons-material/Hiking';
 import PetsIcon from '@mui/icons-material/Pets';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -24,7 +26,7 @@ import QuestRequirements from './QuestRequirements';
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Xarrow from 'react-xarrows';
 import { useParams, useSearchParams } from 'react-router-dom';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import './Evolution.scss';
 import {
@@ -35,13 +37,13 @@ import {
   getItemSpritePath,
   isSpecialMegaFormType,
   splitAndCapitalize,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 
 import Candy from '../../Sprites/Candy/Candy';
 import { EvolutionModel, EvolutionQuest, IEvoList, IEvolution } from '../../../core/models/evolution.model';
 import { IEvolutionComponent } from '../../models/component.model';
 import { PokemonType, TypeSex } from '../../../enums/type.enum';
-import { getValueOrDefault, isEqual, isNotEmpty, isNumber, toNumber } from '../../../utils/extension';
+import { getValueOrDefault, isEqual, isNotEmpty, isNumber, toNumber } from '../../../utils/extensions/extension';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { ConditionType, ItemEvolutionRequireType, QuestType } from '../../../core/enums/option.enum';
 import { IPokemonDetail } from '../../../core/models/API/info.model';
@@ -53,7 +55,7 @@ import Tooltips from '../../Commons/Tooltips/Tooltips';
 import EvolutionPokemonDisplay, { EvolutionPokemonFrame } from './EvolutionPokemonDisplay';
 import { LinkToTop } from '../../Link/LinkToTop';
 import useDataStore from '../../../composables/useDataStore';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 
 const DEFAULT_EVOLUTION_SKELETON_CHAIN = [[undefined], [undefined], [undefined]];
 const EVOLUTION_SKELETON_ARROW_GAP = 12;
@@ -145,7 +147,7 @@ const renderEvolutionConnector = (
     key={sourceIndex}
     labels={anchor === 'source' ? { start: details } : anchor === 'target' ? { end: details } : { middle: details }}
     strokeWidth={2}
-    {...(isSkeleton ? { color: 'var(--text-secondary)' } : {})}
+    {...(isSkeleton ? { color: 'var(--skeleton-page-background)' } : {})}
     divContainerProps={
       {
         className: isSkeleton ? 'evolution-connector evolution-skeleton-connector' : 'evolution-connector',
@@ -196,12 +198,10 @@ const renderEvolutionStages = <T,>(
 const getEvolutionNodeLabels = (value: IPokemonEvo, form: string, stageCount: number) => {
   const hasAlternateForm = isNotEmpty(form) && !isEqual(form, formNormal(), EqualMode.IgnoreCaseSensitive);
   return {
-    name: splitAndCapitalize(
+    name: formatPokemonDisplayName(
       stageCount === 1 && hasAlternateForm && !value.formVaries
         ? `${value.name}-${form.replaceAll('_', '-')}`
-        : value.name,
-      '-',
-      ' '
+        : value.name
     ),
     formLabel:
       stageCount > 1 && hasAlternateForm
@@ -748,10 +748,7 @@ const Evolution = (props: IEvolutionComponent) => {
                           data-evolution-icon={data.quest.isMustBeBuddy ? 'walk-current-buddy' : 'buddy-walk'}
                         >
                           {data.quest.isMustBeBuddy ? (
-                            <div className="tw-flex tw-items-end">
-                              <DirectionsWalkIcon fontSize="small" />
-                              <PetsIcon className="tw-text-sm" />
-                            </div>
+                            <HikingIcon fontSize="small" titleAccess="Walk, then keep as current Buddy" />
                           ) : (
                             <DirectionsWalkIcon fontSize="small" />
                           )}
@@ -868,7 +865,13 @@ const Evolution = (props: IEvolutionComponent) => {
                           data-evolution-detail-condition="nickname"
                           data-evolution-icon="nickname"
                         >
-                          <DriveFileRenameOutlineIcon fontSize="small" /> {data.quest.nickname} · Once per Trainer
+                          <span>
+                            <span className="tw-inline-flex tw-items-center tw-gap-1 tw-whitespace-nowrap tw-align-middle">
+                              <DriveFileRenameOutlineIcon fontSize="small" />
+                              {data.quest.nickname}
+                            </span>
+                            {' · Once per Trainer'}
+                          </span>
                         </span>
                       )}
                       {Boolean(data?.quest?.requirements?.length) && (
@@ -1119,8 +1122,7 @@ const Evolution = (props: IEvolutionComponent) => {
                   data-evolution-condition="kmBuddyDistanceRequirementWithCurrentBuddy"
                   data-evolution-icon="walk-current-buddy"
                 >
-                  - <DirectionsWalkIcon fontSize="small" />
-                  <PetsIcon className="tw-text-sm" /> : Walk, then keep as current Buddy.
+                  - <HikingIcon fontSize="small" /> : Walk, then keep as current Buddy.
                 </span>
                 <span
                   className="tw-block caption"
@@ -1298,7 +1300,7 @@ const Evolution = (props: IEvolutionComponent) => {
                   selectPendingEvolution(value);
                   props.setSearchOption?.({ id: value.id, form: value.form, pokemonType: value.pokemonType });
                 }}
-                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+                title={`#${value.id} ${formatPokemonDisplayName(value.name)}`}
               >
                 {renderImageEvo(value, evo, index, arrEvoList.length)}
               </div>
@@ -1307,7 +1309,7 @@ const Evolution = (props: IEvolutionComponent) => {
                 className="select-evo"
                 funcOnClick={() => selectPendingEvolution(value)}
                 to={`/pokemon/${value.id}${generateParamForm(value.form, value.pokemonType)}`}
-                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+                title={`#${value.id} ${formatPokemonDisplayName(value.name)}`}
               >
                 {renderImageEvo(value, evo, index, arrEvoList.length)}
               </LinkToTop>

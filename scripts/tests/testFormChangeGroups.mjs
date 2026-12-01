@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { groupPokemonFormChangesByTarget } from '../../src/utils/form-change.ts';
+import { groupPokemonFormChangesByTarget } from '../../src/utils/pokemon/form-change.ts';
 
 const pokemon = JSON.parse(await readFile(new URL('../../../api/data/pokemons.json', import.meta.url), 'utf8'));
 

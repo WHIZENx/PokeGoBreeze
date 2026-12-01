@@ -11,7 +11,7 @@ import {
   pokemonGoFormIdentityKey,
   pokemonGoFormIdentityPriority,
   selectPreferredPokemonGoFormIdentity,
-} from '../../src/utils/pokemon-form-identity.ts';
+} from '../../src/utils/pokemon/pokemon-form-identity.ts';
 import { buildPokemonFormCatalog } from '../../../api/src/pokemon/forms.ts';
 
 const duplicateSelectionFixture = [

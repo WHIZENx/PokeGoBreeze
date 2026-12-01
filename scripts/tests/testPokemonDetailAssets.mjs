@@ -5,14 +5,14 @@ import {
   getAvailableOriginSoundCries,
   getPokemonGoCryFormLabel,
 } from '../../src/components/Info/Assets/pokemon-sound.utils.ts';
-import { findPokemonStatsForm } from '../../src/utils/pokemon-form-identity.ts';
+import { findPokemonStatsForm } from '../../src/utils/pokemon/pokemon-form-identity.ts';
 
 const [pokemons, assets, pokemonPage, linkToTop, serviceConstants] = await Promise.all([
   readFile(new URL('../../../api/data/pokemons.json', import.meta.url), 'utf8').then(JSON.parse),
   readFile(new URL('../../../api/data/assets.json', import.meta.url), 'utf8').then(JSON.parse),
   readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Link/LinkToTop.tsx', import.meta.url), 'utf8'),
-  readFile(new URL('../../src/services/constants.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/services/api/constants.ts', import.meta.url), 'utf8'),
 ]);
 
 assert.match(

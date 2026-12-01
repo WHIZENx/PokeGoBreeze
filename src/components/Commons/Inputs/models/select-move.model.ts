@@ -1,5 +1,5 @@
 import { MoveType, PokemonType } from '../../../../enums/type.enum';
-import { getValueOrDefault } from '../../../../utils/extension';
+import { getValueOrDefault } from '../../../../utils/extensions/extension';
 
 export interface ISelectMoveModel {
   name: string;

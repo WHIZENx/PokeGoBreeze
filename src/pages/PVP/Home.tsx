@@ -1,10 +1,10 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import React, { useEffect, useState } from 'react';
-import { leaguesTeamBattle } from '../../utils/constants';
+import { leaguesTeamBattle } from '../../utils/configs/constants';
 import { PVPInfo } from '../../core/models/pvp.model';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { getTime } from '../../utils/utils';
-import { isEqual } from '../../utils/extension';
+import { getTime } from '../../utils/helpers/utils';
+import { isEqual } from '../../utils/extensions/extension';
 import useDataStore from '../../composables/useDataStore';
 import useSpinner from '../../composables/useSpinner';
 import useTimestamp from '../../composables/useTimestamp';

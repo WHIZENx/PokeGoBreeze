@@ -1,4 +1,4 @@
-import { toNumber } from '../../utils/extension';
+import { toNumber } from '../../utils/extensions/extension';
 
 export interface ICPM {
   level: number;

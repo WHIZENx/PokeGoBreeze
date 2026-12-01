@@ -1,9 +1,9 @@
 import React, { Fragment } from 'react';
 import HexagonIcon from '@mui/icons-material/Hexagon';
-import { getKeyWithData } from '../../../../utils/utils';
+import { getKeyWithData } from '../../../../utils/helpers/utils';
 import { IPokemonBattle, ITimeline } from '../../models/battle.model';
 import { AttackType } from '../enums/attack-type.enum';
-import { combineClasses, isNotEmpty, toNumber } from '../../../../utils/extension';
+import { combineClasses, isNotEmpty, toNumber } from '../../../../utils/extensions/extension';
 import { TypeAction } from '../../../../enums/type.enum';
 import { TimelineElement, TimelineEvent } from '../../../../utils/models/overrides/dom.model';
 import TimelineTeamEvent from './TimelineTeamEvent';

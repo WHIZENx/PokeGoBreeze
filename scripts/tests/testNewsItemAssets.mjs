@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getItemSpriteAssetName } from '../../src/utils/item-sprite.ts';
+import { getItemSpriteAssetName } from '../../src/utils/assets/item-sprite.ts';
 
 const expectedNewsItemAssets = new Map([
   ['ITEM_LUCKY_EGG', 'luckyegg'],

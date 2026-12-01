@@ -1,4 +1,5 @@
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { useState, useEffect, Fragment, useRef, useCallback, useMemo } from 'react';
 import '../PVP.scss';
 
@@ -8,15 +9,15 @@ import {
   getKeysObj,
   getValidPokemonImgPath,
   getKeyWithData,
-} from '../../../utils/utils';
-import APIService from '../../../services/api.service';
-import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+} from '../../../utils/helpers/utils';
+import APIService from '../../../services/api/api.service';
+import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { IPokemonBattleRanking, PokemonBattleRanking } from '../models/battle.model';
 import {
   combineClasses,
@@ -28,8 +29,8 @@ import {
   isIncludeList,
   isNotEmpty,
   toNumber,
-} from '../../../utils/extension';
-import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
+} from '../../../utils/extensions/extension';
+import { EqualMode } from '../../../utils/enums/string.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { SortType } from '../enums/pvp-ranking.enum';
 import HeaderPVP from '../components/HeaderPVP';
@@ -52,7 +53,7 @@ import ToggleGroupMui from '../../../components/Commons/Buttons/ToggleGroupMui';
 import InputMuiSearch from '../../../components/Commons/Inputs/InputMuiSearch';
 import AccordionMui from '../../../components/Commons/Accordions/AccordionMui';
 import { Skeleton } from '@mui/material';
-import { isNearScrollEnd } from '../../../utils/scroll';
+import { isNearScrollEnd } from '../../../utils/navigation/scroll';
 import TableLoadingProgress from '../../../components/Commons/Tables/TableLoadingProgress';
 
 const RankingPVP = (props: IStyleSheetData) => {
@@ -218,7 +219,7 @@ const RankingPVP = (props: IStyleSheetData) => {
         </span>
       </div>
       <div className="ranking-group tw-w-full">
-        <b>{`#${data.id} ${splitAndCapitalize(data.name, '-', ' ')}`}</b>
+        <b>{`#${data.id} ${formatPokemonDisplayName(data.name)}`}</b>
         <div className="tw-ml-3">
           <span className="ranking-score score-ic tw-text-black">{data.data?.score}</span>
         </div>
@@ -299,10 +300,7 @@ const RankingPVP = (props: IStyleSheetData) => {
     () =>
       rankingData
         .filter(
-          (pokemon) =>
-            pokemon.id &&
-            (isInclude(splitAndCapitalize(pokemon.name, '-', ' '), search, IncludeMode.IncludeIgnoreCaseSensitive) ||
-              isInclude(pokemon.id, search))
+          (pokemon) => pokemon.id && (matchesPokemonDisplayName(pokemon.name, search) || isInclude(pokemon.id, search))
         )
         .sort(setSortedPokemonBattle),
     [rankingData, search, setSortedPokemonBattle]

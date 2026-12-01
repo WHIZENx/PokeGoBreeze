@@ -1,7 +1,7 @@
 import React from 'react';
 import { Skeleton } from '@mui/material';
 import type { PokemonEncounterSummary } from '../../../core/models/API/pokemon-bundle.model';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 interface EncounterTrainingProps {
   summary?: PokemonEncounterSummary;
