@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from '../../services/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
 import { CircularProgress, Skeleton, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import CollectionsIcon from '@mui/icons-material/Collections';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -167,7 +168,7 @@ const Sticker = () => {
       { value: GlobalType.None, label: 'No Pokémon' },
       ...selectPokemon.map((value) => ({
         value: toNumber(value.id),
-        label: `#${value.id} ${splitAndCapitalize(value.name, '_', ' ')}`,
+        label: `#${value.id} ${formatPokemonDisplayName(value.name)}`,
       })),
     ],
     [selectPokemon]
@@ -295,7 +296,7 @@ const Sticker = () => {
                 <h3 title={stickerName(value.id)}>{stickerName(value.id)}</h3>
                 <span className="sticker-pokemon">
                   {value.pokemonId
-                    ? `#${value.pokemonId} ${splitAndCapitalize(value.pokemonName, '_', ' ')}`
+                    ? `#${value.pokemonId} ${formatPokemonDisplayName(value.pokemonName)}`
                     : 'No Pokémon assigned'}
                 </span>
                 <div className="sticker-meta">

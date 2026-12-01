@@ -1,8 +1,9 @@
 import React from 'react';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { HeaderComponent } from '../models/component.model';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
-import { splitAndCapitalize, getMoveType } from '../../../utils/utils';
+import { getMoveType } from '../../../utils/utils';
 
 const HeaderPVP = (props: HeaderComponent) => {
   return (
@@ -11,7 +12,7 @@ const HeaderPVP = (props: HeaderComponent) => {
         {props.data && (
           <h3 className="tw-text-white text-shadow-black">
             <b>
-              #{props.data.id} {splitAndCapitalize(props.data.name, '-', ' ')}
+              #{props.data.id} {formatPokemonDisplayName(props.data.name)}
             </b>
           </h3>
         )}

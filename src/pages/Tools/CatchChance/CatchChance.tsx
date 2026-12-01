@@ -1,3 +1,4 @@
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { useSnackbar } from '../../../contexts/snackbar.context';
 import { getApiErrorMessage } from '../../../services/api-error';
 import { Checkbox, FormControlLabel } from '@mui/material';
@@ -12,7 +13,6 @@ import {
   getKeyWithData,
   getPokemonFormWithNoneSpecialForm,
   LevelSlider,
-  splitAndCapitalize,
 } from '../../../utils/utils';
 
 import './CatchChance.scss';
@@ -328,11 +328,7 @@ const CatchChance = () => {
             <div className="tw-flex tw-justify-center tw-items-center tw-text-center">
               <h5 className="text-not-encounter">
                 <b>
-                  {splitAndCapitalize(
-                    getPokemonFormWithNoneSpecialForm(form?.form.name, form?.form.pokemonType),
-                    '_',
-                    ' '
-                  )}
+                  {formatPokemonDisplayName(getPokemonFormWithNoneSpecialForm(form?.form.name, form?.form.pokemonType))}
                 </b>{' '}
                 cannot be encountered in wild.
               </h5>

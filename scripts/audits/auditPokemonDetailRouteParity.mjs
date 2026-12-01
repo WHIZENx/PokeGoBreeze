@@ -16,6 +16,8 @@ import {
 } from '../../src/utils/pokemon-detail-presentation.ts';
 import { applyPokemonGoFormIdentity, hasPokemonCounterStats } from '../../src/utils/pokemon-detail-form.ts';
 import { resolvePokemonForm } from '../../src/utils/pokemon-form-resolution.ts';
+import { buildPokemonDetailHeroTable } from '../../src/utils/pokemon-detail-hero.ts';
+import { formatPokemonDisplayName } from '../../src/utils/pokemon-display-name.ts';
 
 const pokemons = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/pokemons.json'), 'utf8'));
 const canonicalForms = JSON.parse(
@@ -25,6 +27,16 @@ const counterOptions = JSON.parse(
   await readFile(resolve(import.meta.dirname, '../../../api/data/options.json'), 'utf8')
 );
 const generatedForms = deduplicatePokemonForms(pokemons);
+const unownForms = generatedForms.filter((pokemon) => pokemon.num === 201);
+assert.equal(unownForms.length, 28, 'All 28 Unown letter and punctuation forms must be covered');
+for (const pokemon of unownForms) {
+  const table = buildPokemonDetailHeroTable(pokemon, true);
+  assert.equal(
+    formatPokemonDisplayName(table.formName),
+    formatPokemonDisplayName(pokemon.name),
+    `The shared Details and Stats Ranking name must include Unown for form ${pokemon.form}`
+  );
+}
 const assets = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/assets.json'), 'utf8'));
 const assetsById = new Map(assets.map((asset) => [asset.id, asset]));
 const findExactAsset = (id, form) => {

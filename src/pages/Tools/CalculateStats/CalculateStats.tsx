@@ -1,4 +1,5 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
@@ -10,7 +11,6 @@ import {
   LevelSlider,
   marks,
   PokeGoSlider,
-  splitAndCapitalize,
   TypeRadioGroup,
 } from '../../../utils/utils';
 import { Box, FormControlLabel, Radio } from '@mui/material';
@@ -136,7 +136,7 @@ const Calculate = () => {
       return;
     }
     const pokemonId = toNumber(searchingToolCurrentDetails?.id);
-    const name = splitAndCapitalize(searchingToolCurrentDetails?.fullName, '_', ' ');
+    const name = formatPokemonDisplayName(searchingToolCurrentDetails?.fullName);
     if (!pokemonId) {
       showSnackbar('Please select a Pokémon before calculating stats', 'error');
       return;

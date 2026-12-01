@@ -1,4 +1,5 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
 import { getApiError, getApiErrorMessage } from '../../../services/api-error';
 import React, {
@@ -2023,7 +2024,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                   >
                     <VisibilityIcon className="view-pokemon tw-text-default" fontSize="large" />
                   </LinkToTop>
-                  <b>{`#${pokemon.pokemonData?.id} ${splitAndCapitalize(pokemon.pokemonData?.name, '-', ' ')}`}</b>
+                  <b>{`#${pokemon.pokemonData?.id} ${formatPokemonDisplayName(pokemon.pokemonData?.name)}`}</b>
                 </div>
                 <h6>
                   <b>Stats</b>
@@ -2538,7 +2539,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               )}
             >
               {pokemon.pokemonData
-                ? splitAndCapitalize(pokemon.pokemonData.name, '-', ' ')
+                ? formatPokemonDisplayName(pokemon.pokemonData.name)
                 : `${sideLabel} Pokémon ${slot}`}
             </b>
             {pokemon.pokemonData && (
@@ -2555,7 +2556,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             <div
               className="tw-h-2 tw-min-w-0 tw-flex-1 tw-overflow-hidden tw-rounded-full tw-bg-divider"
               role="progressbar"
-              aria-label={`${pokemon.pokemonData.name} HP`}
+              aria-label={`${formatPokemonDisplayName(pokemon.pokemonData.name)} HP`}
               aria-valuemin={0}
               aria-valuemax={maxHp}
               aria-valuenow={hp}
@@ -2752,7 +2753,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               />
             </PokemonIconType>
           </div>
-          <b>{splitAndCapitalize(pokemonCurr.pokemonData?.name, '-', ' ')}</b>
+          <b>{formatPokemonDisplayName(pokemonCurr.pokemonData?.name)}</b>
         </div>
       </div>
       <div className="tw-flex tw-items-center tw-justify-center tw-px-1 tw-cursor-pointer tw-bg-inherit">
@@ -2774,7 +2775,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               />
             </PokemonIconType>
           </div>
-          <b>{splitAndCapitalize(pokemonObj.pokemonData?.name, '-', ' ')}</b>
+          <b>{formatPokemonDisplayName(pokemonObj.pokemonData?.name)}</b>
         </div>
       </div>
     </div>
@@ -2785,7 +2786,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const initialHp = Math.max(0, Math.min(maxHp, pokemon.startingHp ?? maxHp));
     const hp = Math.max(0, Math.min(maxHp, timelineCursor >= 0 ? toNumber(currentHp, initialHp) : initialHp));
     const percentage = maxHp > 0 ? (hp / maxHp) * 100 : 0;
-    const name = splitAndCapitalize(pokemon.pokemonData?.name, '-', ' ') || 'Pokémon';
+    const name = formatPokemonDisplayName(pokemon.pokemonData?.name) || 'Pokémon';
     const hpColor = percentage > 50 ? 'success.main' : percentage > 25 ? 'warning.main' : 'error.main';
     return (
       <div
@@ -3169,7 +3170,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
             pokemonType={item.pokemonType}
             size={28}
           />
-          <span>{item.name ? splitAndCapitalize(item.name.toLowerCase(), '_', ' ') : `#${item.id ?? '?'}`}</span>
+          <span>{item.name ? formatPokemonDisplayName(item.name) : `#${item.id ?? '?'}`}</span>
           {item.form && item.form.toLowerCase() !== 'normal' && (
             <LabelBadge>{splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}</LabelBadge>
           )}

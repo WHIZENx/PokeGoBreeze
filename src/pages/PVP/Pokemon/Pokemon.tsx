@@ -1,14 +1,9 @@
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { getApiError, getApiErrorMessage } from '../../../services/api-error';
 import '../PVP.scss';
 import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  capitalize,
-  getKeysObj,
-  getKeyWithData,
-  getValidPokemonImgPath,
-  splitAndCapitalize,
-} from '../../../utils/utils';
+import { capitalize, getKeysObj, getKeyWithData, getValidPokemonImgPath } from '../../../utils/utils';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import APIService from '../../../services/api.service';
 import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
@@ -126,6 +121,7 @@ const PokemonPVP = (props: IStyleSheetData & { preparedDetail?: PreparedDetail<P
         return;
       }
       const { id, name, form } = result;
+      const displayName = formatPokemonDisplayName(name);
 
       setIsFound(true);
       setLeague(result.league);
@@ -133,19 +129,13 @@ const PokemonPVP = (props: IStyleSheetData & { preparedDetail?: PreparedDetail<P
       setLoadedRequestKey(`${cp}:${params.serie}:${type}:${params.pokemon}`.toLowerCase());
       setLoadedLeagueType(type);
       setTitleProps({
-        title: `#${toNumber(id)} ${splitAndCapitalize(name, '-', ' ')} - ${getPokemonBattleLeagueName(
-          cp
-        )} (${capitalize(params.serie)})`,
-        description: `PVP analysis and battle stats for ${splitAndCapitalize(
-          name,
-          '-',
-          ' '
-        )} in ${getPokemonBattleLeagueName(cp)} ${capitalize(
+        title: `#${toNumber(id)} ${displayName} - ${getPokemonBattleLeagueName(cp)} (${capitalize(params.serie)})`,
+        description: `PVP analysis and battle stats for ${displayName} in ${getPokemonBattleLeagueName(cp)} ${capitalize(
           params.serie
         )}. Find optimal movesets, counters, and performance metrics.`,
         keywords: [
           'Pokémon GO',
-          `${splitAndCapitalize(name, '-', ' ')}`,
+          displayName,
           `${getPokemonBattleLeagueName(cp)}`,
           `${capitalize(params.serie)}`,
           'PVP stats',

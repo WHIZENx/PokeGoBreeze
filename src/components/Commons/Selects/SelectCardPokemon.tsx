@@ -6,8 +6,7 @@ import InputMuiSearch from '../Inputs/InputMuiSearch';
 import { CircularProgress, MenuList, MenuItem } from '@mui/material';
 import { SelectPosition } from './enums/select-type.enum';
 import { debounce } from 'lodash';
-import { IncludeMode } from '../../../utils/enums/string.enum';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { getViewportPrefetchThreshold, isNearScrollEnd, shouldPreventScrollChaining } from '../../../utils/scroll';
 import { getScrollTopToReveal } from '../../../utils/pokemon-keyboard-navigation';
 
@@ -53,16 +52,7 @@ const SelectCardPokemon = <T,>(props: ISelectCardPokemonComponent<T>) => {
         const results = props.pokemonList.filter((item) => {
           if (props.onFilter) {
             const { name, id } = props.onFilter(item);
-            return (
-              isInclude(formatPokemonDisplayName(name), search, IncludeMode.IncludeIgnoreCaseSensitive) ||
-              isInclude(name, search, IncludeMode.IncludeIgnoreCaseSensitive) ||
-              isInclude(
-                name?.replace(/[-_]/g, ' '),
-                search?.replace(/[-_]/g, ' '),
-                IncludeMode.IncludeIgnoreCaseSensitive
-              ) ||
-              isInclude(id, search)
-            );
+            return matchesPokemonDisplayName(name, search) || isInclude(id, search);
           }
           return true;
         });

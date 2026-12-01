@@ -1,8 +1,9 @@
 import PokemonLevel from '../../../components/Info/PokemonLevel';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { getApiErrorMessage } from '../../../services/api-error';
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 
-import { createDataRows, HundoRate, isInvalidIV, marks, PokeGoSlider, splitAndCapitalize } from '../../../utils/utils';
+import { createDataRows, HundoRate, isInvalidIV, marks, PokeGoSlider } from '../../../utils/utils';
 
 import { ConditionalStyles, TableColumn, TableStyles } from 'react-data-table-component';
 import { Box, Rating } from '@mui/material';
@@ -190,7 +191,7 @@ const FindTable = () => {
     'percent',
     (error) => showSnackbar(getApiErrorMessage(error, 'Unable to calculate IVs.'), 'error'),
     (result) => {
-      const name = splitAndCapitalize(searchingToolCurrentDetails?.fullName ?? '', '_', ' ');
+      const name = formatPokemonDisplayName(searchingToolCurrentDetails?.fullName);
       showSnackbar(`No IV combination gives ${name} CP ${result.CP}.`, 'info');
     }
   );

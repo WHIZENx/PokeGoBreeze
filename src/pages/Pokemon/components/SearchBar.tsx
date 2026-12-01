@@ -1,5 +1,5 @@
 import React from 'react';
-import { splitAndCapitalize } from '../../../utils/utils';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
@@ -24,7 +24,7 @@ const SearchBar = (props: ISearchBarComponent) => {
             onClick={() => {
               props.onDecId?.();
             }}
-            title={`#${props.data.prev.id} ${splitAndCapitalize(props.data.prev.name, '-', ' ')}`}
+            title={`#${props.data.prev.id} ${formatPokemonDisplayName(props.data.prev.name)}`}
           >
             <div className="tw-cursor-pointer">
               <b>
@@ -41,7 +41,7 @@ const SearchBar = (props: ISearchBarComponent) => {
               <div className="tw-text-left">
                 <b>#{props.data.prev.id}</b>
               </div>
-              <div className="text-navigate">{splitAndCapitalize(props.data.prev.name, '-', ' ')}</div>
+              <div className="text-navigate">{formatPokemonDisplayName(props.data.prev.name)}</div>
             </div>
           </div>
         </div>
@@ -60,13 +60,13 @@ const SearchBar = (props: ISearchBarComponent) => {
             onClick={() => {
               props.onIncId?.();
             }}
-            title={`#${props.data.next.id} ${splitAndCapitalize(props.data.next.name, '-', ' ')}`}
+            title={`#${props.data.next.id} ${formatPokemonDisplayName(props.data.next.name)}`}
           >
             <div className="tw-w-full tw-cursor-pointer tw-text-right tw-overflow-hidden">
               <div className="tw-text-right">
                 <b>#{props.data.next.id}</b>
               </div>
-              <div className="text-navigate">{splitAndCapitalize(props.data.next.name, '-', ' ')}</div>
+              <div className="text-navigate">{formatPokemonDisplayName(props.data.next.name)}</div>
             </div>
             <div className="tw-h-full tw-cursor-pointer tw-w-15">
               <PokemonNavigationImage

@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from '../../services/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
 import React, {
   Fragment,
   useCallback,
@@ -20,7 +21,6 @@ import {
   getItemSpritePath,
   getPokemonType,
   isSpecialFormType,
-  splitAndCapitalize,
   TypeRadioGroup,
 } from '../../utils/utils';
 import TypeInfo from '../Sprites/Type/Type';
@@ -377,9 +377,7 @@ const FormSelect = (props: IFormSelectComponent) => {
   }, [requestedPokemonId, selected, mapBundle, showSnackbar]);
 
   useEffect(() => {
-    props.setName?.(
-      currentForm ? splitAndCapitalize(currentForm.form.name, '-', ' ') : getValueOrDefault(String, props.name)
-    );
+    props.setName?.(formatPokemonDisplayName(currentForm?.form.name ?? props.name));
   }, [props.setName, props.name, currentForm]);
 
   useEffect(() => {
@@ -571,7 +569,7 @@ const FormSelect = (props: IFormSelectComponent) => {
           currentForm || props.name || dataStorePokemon?.current?.id ? (
             <>
               {dataStorePokemon?.current?.id && <>{`#${dataStorePokemon.current.id} `}</>}
-              {currentForm ? splitAndCapitalize(convertSexName(currentForm.form.name), '-', ' ') : props.name}
+              {formatPokemonDisplayName(currentForm ? convertSexName(currentForm.form.name) : props.name)}
             </>
           ) : undefined
         }

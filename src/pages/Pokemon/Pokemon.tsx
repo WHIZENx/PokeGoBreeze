@@ -1,4 +1,5 @@
 import { getApiError, getApiErrorMessage } from '../../services/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
 import Alert from '@mui/material/Alert';
 import { resolvePokemonRouteId, type PreparedDetail } from '../../services/detail-route.service';
 import type { PokemonBundle } from '../../core/models/API/pokemon-bundle.model';
@@ -835,7 +836,7 @@ const PokemonDetails = (
       setFormName(convertSexName(nameInfo));
       const originForm = splitAndCapitalize(searchingMainForm.form?.formName, '-', '-');
       if (params.id) {
-        const pokemonName = splitAndCapitalize(nameInfo, '-', ' ');
+        const pokemonName = formatPokemonDisplayName(nameInfo);
         setTitleProps({
           title: `${pokemonName} (#${data.id}) - Stats, Moves & PVP | PokéGO Breeze`,
           description: `Complete Pokémon GO stats, movesets, and PVP analysis for ${pokemonName} (#${data.id}). View IV ranges, evolution chain, shadow/purified forms, and battle league rankings.`,

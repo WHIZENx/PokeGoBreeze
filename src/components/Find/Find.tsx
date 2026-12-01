@@ -6,7 +6,7 @@ import { IPokemonSearching } from '../../core/models/pokemon-searching.model';
 import { IFindComponent } from '../models/component.model';
 import { TypeAction } from '../../enums/type.enum';
 import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extension';
-import { IncludeMode } from '../../utils/enums/string.enum';
+import { matchesPokemonDisplayName } from '../../utils/pokemon-display-name';
 import { debounce } from 'lodash';
 import useSearch from '../../composables/useSearch';
 import usePokemon from '../../composables/usePokemon';
@@ -54,8 +54,7 @@ const Find = (props: IFindComponent) => {
       debouncedSearchTerm
         ? pokemonList.filter(
             (item) =>
-              isInclude(item.name, debouncedSearchTerm, IncludeMode.IncludeIgnoreCaseSensitive) ||
-              isInclude(item.id, debouncedSearchTerm)
+              matchesPokemonDisplayName(item.name, debouncedSearchTerm) || isInclude(item.id, debouncedSearchTerm)
           )
         : pokemonList,
     [pokemonList, debouncedSearchTerm]

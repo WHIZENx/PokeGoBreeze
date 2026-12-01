@@ -15,10 +15,35 @@ const speciesNames: Record<string, string> = {
   'type-null': 'Type: Null',
   farfetchd: 'Farfetch’d',
   sirfetchd: 'Sirfetch’d',
-  'nidoran-female': 'Nidoran Female',
-  'nidoran-male': 'Nidoran Male',
-  'nidoran-f': 'Nidoran Female',
-  'nidoran-m': 'Nidoran Male',
+  'nidoran-female': 'Nidoran♀',
+  'nidoran-male': 'Nidoran♂',
+  'nidoran-f': 'Nidoran♀',
+  'nidoran-m': 'Nidoran♂',
+  flabebe: 'Flabébé',
+  greattusk: 'Great Tusk',
+  screamtail: 'Scream Tail',
+  brutebonnet: 'Brute Bonnet',
+  fluttermane: 'Flutter Mane',
+  slitherwing: 'Slither Wing',
+  sandyshocks: 'Sandy Shocks',
+  irontreads: 'Iron Treads',
+  ironbundle: 'Iron Bundle',
+  ironhands: 'Iron Hands',
+  ironjugulis: 'Iron Jugulis',
+  ironmoth: 'Iron Moth',
+  ironthorns: 'Iron Thorns',
+  wochien: 'Wo-Chien',
+  chienpao: 'Chien-Pao',
+  tinglu: 'Ting-Lu',
+  chiyu: 'Chi-Yu',
+  roaringmoon: 'Roaring Moon',
+  ironvaliant: 'Iron Valiant',
+  walkingwake: 'Walking Wake',
+  ironleaves: 'Iron Leaves',
+  gougingfire: 'Gouging Fire',
+  ragingbolt: 'Raging Bolt',
+  ironboulder: 'Iron Boulder',
+  ironcrown: 'Iron Crown',
 };
 const words: Record<string, string> = { gmax: 'Gigantamax', phd: 'PhD', x: 'X', y: 'Y' };
 const titleCase = (value: string) =>
@@ -32,7 +57,13 @@ export const formatPokemonDisplayName = (name?: string | null): string => {
   if (!name) {
     return '';
   }
-  const normalized = name.trim().toLowerCase().replaceAll('_', '-').replace(/\s+/g, '-');
+  const normalized = name
+    .trim()
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/^(farfetch|sirfetch)['’]d/, '$1d')
+    .replaceAll('_', '-')
+    .replace(/\s+/g, '-');
   for (const [key, display] of Object.entries(speciesNames)) {
     if (normalized === key) {
       return display;
@@ -46,6 +77,34 @@ export const formatPokemonDisplayName = (name?: string | null): string => {
 
 export const formatPokemonSpeciesDisplayName = (name?: string | null, baseSpecies?: string | null): string =>
   formatPokemonDisplayName(baseSpecies || name);
+
+const genericForms = new Set(['', 'BASE', 'DEFAULT', 'NONE', 'NORMAL', 'ORDINARY', 'STANDARD']);
+const formIdentity = (value?: string) =>
+  (value ?? '')
+    .trim()
+    .replace(/[-\s]+/g, '_')
+    .toUpperCase();
+
+export const formatPokemonDisplayNameWithForm = (name?: string, form?: string) => {
+  const pokemon = formIdentity(name);
+  const variant = formIdentity(form);
+  return formatPokemonDisplayName(
+    genericForms.has(variant) || variant === pokemon || pokemon.endsWith(`_${variant}`)
+      ? name
+      : `${name ?? ''}_${variant}`
+  );
+};
+
+const pokemonNameSearchKey = (name: string) =>
+  name
+    .normalize('NFD')
+    .toLowerCase()
+    .replaceAll('♀', 'female')
+    .replaceAll('♂', 'male')
+    .replace(/[\u0300-\u036f\s.'’:_-]/g, '');
+
+export const matchesPokemonDisplayName = (name: string | undefined, query = '') =>
+  pokemonNameSearchKey(formatPokemonDisplayName(name)).includes(pokemonNameSearchKey(query));
 
 export const getPokemonDetailTableName = (name: string | undefined, pokemonType: number | undefined) => {
   if (!name) {

@@ -4,6 +4,8 @@ import { PokemonType } from '../enums/type.enum';
 import { getPokemonDetailCanonicalIdentity } from './pokemon-detail-presentation';
 import { getPokemonDetailTableName } from './pokemon-display-name';
 
+const UNOWN_POKEDEX_ID = 201;
+
 export interface PokemonDetailHeroData {
   num?: number;
   fullName?: string;
@@ -32,10 +34,14 @@ export const buildPokemonDetailHeroTable = (
     : undefined;
   const missingMeasurement = isLoadedForms ? null : undefined;
   const isGoModifier = pokemon?.pokemonType === PokemonType.Shadow || pokemon?.pokemonType === PokemonType.Purified;
+  const name = pokemon?.fullName || pokemon?.name;
+  // Game Master uses standalone form keys such as A or QUESTION_MARK for Unown.
+  const displayName =
+    name && pokemon?.num === UNOWN_POKEDEX_ID && !/^unown(?:[-_\s]|$)/i.test(name) ? `Unown-${name}` : name;
   return {
     id: pokemon?.num,
     gen: pokemon?.gen,
-    formName: getPokemonDetailTableName(pokemon?.fullName || pokemon?.name, pokemon?.pokemonType),
+    formName: getPokemonDetailTableName(displayName, pokemon?.pokemonType),
     region: pokemon?.region,
     version: isGoModifier ? 'Pokémon GO' : pokemon?.version,
     weightKg: canonicalBody?.weightKg ?? generatedWeight ?? missingMeasurement,

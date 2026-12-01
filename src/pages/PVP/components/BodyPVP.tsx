@@ -1,4 +1,5 @@
 import React, { Fragment, useCallback, useMemo } from 'react';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { BodyComponent } from '../models/component.model';
 import { BackgroundType } from '../enums/model-type.enum';
 import TypeInfo from '../../../components/Sprites/Type/Type';
@@ -10,7 +11,6 @@ import { getValueOrDefault, isNotEmpty } from '../../../utils/extension';
 import {
   convertNameRankingToOri,
   convertNameRankingToForm,
-  splitAndCapitalize,
   getValidPokemonImgPath,
   getKeyWithData,
 } from '../../../utils/utils';
@@ -89,7 +89,7 @@ const BodyPVP = (props: BodyComponent) => {
         </div>
         <div>
           <b className="tw-text-white text-shadow-black">
-            #{data.id} {splitAndCapitalize(data.name, '-', ' ')}
+            #{data.id} {formatPokemonDisplayName(data.name)}
           </b>
           <TypeInfo isShowShadow isHideText height={20} arr={data.pokemon?.types} />
         </div>

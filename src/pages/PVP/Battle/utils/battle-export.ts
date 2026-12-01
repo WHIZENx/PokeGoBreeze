@@ -1,3 +1,4 @@
+import { formatPokemonDisplayName } from '../../../../utils/pokemon-display-name';
 import { PokemonType, TypeAction } from '../../../../enums/type.enum';
 import { getLocalTypeIcon, LocalPokemonGoUi } from '../../../../assets/local-ui-assets';
 import { getBattleHp } from '../../utils/battle.utils';
@@ -69,6 +70,8 @@ const formatName = (value: string | undefined) =>
     .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
     .join(' ');
 
+const formatBattlePokemonName = (value?: string) => formatPokemonDisplayName(value ?? 'Unknown');
+
 const formatNumber = (value: number | undefined, digits = 0) =>
   Number.isFinite(value) ? Number(value).toFixed(digits) : '—';
 
@@ -100,7 +103,7 @@ const getActionText = (entry: ITimeline | undefined) => {
   const detail = [move, buff].filter(Boolean).join(' · ');
   const switchAction =
     entry.switchedFromIndex !== undefined && entry.type !== AttackType.Switch
-      ? `Switch ${formatName(entry.switchedFromPokemonName)} → ${formatName(entry.pokemonName)}`
+      ? `Switch ${formatBattlePokemonName(entry.switchedFromPokemonName)} → ${formatBattlePokemonName(entry.pokemonName)}`
       : '';
   const switchPrefix = switchAction ? `${switchAction} · ` : '';
   switch (entry.type) {
@@ -113,7 +116,7 @@ const getActionText = (entry: ITimeline | undefined) => {
     case AttackType.Block:
       return `${switchPrefix}Shield`;
     case AttackType.Switch:
-      return `${entry.faintedPokemonName ? `${formatName(entry.faintedPokemonName)} fainted · ` : ''}Switch to ${formatName(entry.pokemonName)}`;
+      return `${entry.faintedPokemonName ? `${formatBattlePokemonName(entry.faintedPokemonName)} fainted · ` : ''}Switch to ${formatBattlePokemonName(entry.pokemonName)}`;
     case AttackType.Dead:
       return 'Knocked out';
     case AttackType.Win:
@@ -168,23 +171,23 @@ export const createBattleEventRows = (
       turn,
       timeSeconds: turn * turnDurationSeconds,
       playerAction: getActionText(player),
-      playerPokemon: formatName(playerTeam[playerPokemonIndex]?.pokemonData?.name),
+      playerPokemon: formatBattlePokemonName(playerTeam[playerPokemonIndex]?.pokemonData?.name),
       playerPokemonIndex,
       playerSwitchedFromPokemon:
         player?.switchedFromIndex === undefined
           ? undefined
-          : formatName(playerTeam[player.switchedFromIndex]?.pokemonData?.name),
+          : formatBattlePokemonName(playerTeam[player.switchedFromIndex]?.pokemonData?.name),
       playerSwitchedFromIndex: player?.switchedFromIndex,
       playerFainted: player?.faintedIndex !== undefined || player?.type === AttackType.Dead,
       playerMoveType: player?.move?.type,
       playerState: player ? `HP ${Math.max(0, player.hp)} · E ${player.energy} · S ${player.block}` : '—',
       opponentAction: getActionText(opponent),
-      opponentPokemon: formatName(opponentTeam[opponentPokemonIndex]?.pokemonData?.name),
+      opponentPokemon: formatBattlePokemonName(opponentTeam[opponentPokemonIndex]?.pokemonData?.name),
       opponentPokemonIndex,
       opponentSwitchedFromPokemon:
         opponent?.switchedFromIndex === undefined
           ? undefined
-          : formatName(opponentTeam[opponent.switchedFromIndex]?.pokemonData?.name),
+          : formatBattlePokemonName(opponentTeam[opponent.switchedFromIndex]?.pokemonData?.name),
       opponentSwitchedFromIndex: opponent?.switchedFromIndex,
       opponentFainted: opponent?.faintedIndex !== undefined || opponent?.type === AttackType.Dead,
       opponentMoveType: opponent?.move?.type,
@@ -452,7 +455,7 @@ const drawPokemonCard = (
     font: `700 28px ${fontStack}`,
     align: 'center',
   });
-  drawText(context, formatName(pokemon.pokemonData?.name), textX, y + 48, {
+  drawText(context, formatBattlePokemonName(pokemon.pokemonData?.name), textX, y + 48, {
     color: accent,
     font: `700 30px ${fontStack}`,
     maxWidth: textWidth,

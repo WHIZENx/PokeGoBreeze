@@ -1,4 +1,5 @@
 import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import React, { useState, useEffect, Fragment, useRef, useCallback, useMemo } from 'react';
 import '../PVP.scss';
 
@@ -29,7 +30,7 @@ import {
   isNotEmpty,
   toNumber,
 } from '../../../utils/extension';
-import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
+import { EqualMode } from '../../../utils/enums/string.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { SortType } from '../enums/pvp-ranking.enum';
 import HeaderPVP from '../components/HeaderPVP';
@@ -218,7 +219,7 @@ const RankingPVP = (props: IStyleSheetData) => {
         </span>
       </div>
       <div className="ranking-group tw-w-full">
-        <b>{`#${data.id} ${splitAndCapitalize(data.name, '-', ' ')}`}</b>
+        <b>{`#${data.id} ${formatPokemonDisplayName(data.name)}`}</b>
         <div className="tw-ml-3">
           <span className="ranking-score score-ic tw-text-black">{data.data?.score}</span>
         </div>
@@ -299,10 +300,7 @@ const RankingPVP = (props: IStyleSheetData) => {
     () =>
       rankingData
         .filter(
-          (pokemon) =>
-            pokemon.id &&
-            (isInclude(splitAndCapitalize(pokemon.name, '-', ' '), search, IncludeMode.IncludeIgnoreCaseSensitive) ||
-              isInclude(pokemon.id, search))
+          (pokemon) => pokemon.id && (matchesPokemonDisplayName(pokemon.name, search) || isInclude(pokemon.id, search))
         )
         .sort(setSortedPokemonBattle),
     [rankingData, search, setSortedPokemonBattle]

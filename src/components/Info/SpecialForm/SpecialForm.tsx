@@ -1,4 +1,5 @@
 import React, { Fragment, useId, useMemo, useState } from 'react';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { Collapse } from '@mui/material';
 import APIService from '../../../services/api.service';
 import { getKeyWithData, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/utils';
@@ -97,7 +98,7 @@ const SpecialFormPokemonImage = ({ id, form }: SpecialFormPokemonImageProps) => 
       data-testid="mega-evolution-pokemon-image"
       height="96"
       width="96"
-      alt={splitAndCapitalize(form.name, '-', ' ')}
+      alt={formatPokemonDisplayName(form.name)}
       src={activeSource}
       loading="lazy"
       decoding="async"
@@ -211,7 +212,7 @@ const SpecialForm = (props: IFormSpecialComponent) => {
                       <div className="tw-min-w-0">
                         <b className="tw-block tw-text-sm">#{props.id}</b>
                         <b className="link-title tw-block tw-text-lg tw-leading-tight">
-                          {splitAndCapitalize(value.name, '-', ' ')}
+                          {formatPokemonDisplayName(value.name)}
                         </b>
                         {quest.energyVariant && (
                           <span className="caption tw-mt-1 tw-block">Mega Energy {quest.energyVariant}</span>

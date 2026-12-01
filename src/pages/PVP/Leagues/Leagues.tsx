@@ -1,4 +1,5 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { getApiErrorMessage } from '../../../services/api-error';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
@@ -385,14 +386,14 @@ const Leagues = () => {
                 className="img-link tw-text-center"
                 key={index}
                 to={pokemonDetailPath(item)}
-                title={`#${item.id} ${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}`}
+                title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
               >
                 <div className="tw-flex tw-justify-center">
                   <span className="!tw-w-16">
                     <img
                       className="pokemon-sprite-medium filter-shadow-hover"
                       alt="Pokémon Image"
-                      title={splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}
+                      title={formatPokemonDisplayName(item.name)}
                       src={APIService.getPokemonModel(findAssetForm(item.id, item.form), item.id)}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -406,7 +407,7 @@ const Leagues = () => {
                   </span>
                 </div>
                 <span className="caption">
-                  {`${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')} ${
+                  {`${formatPokemonDisplayName(item.name)} ${
                     item.pokemonType === PokemonType.Normal
                       ? ''
                       : `${splitAndCapitalize(item.form?.toLowerCase(), '_', ' ')}`
@@ -424,14 +425,14 @@ const Leagues = () => {
                 className="img-link tw-text-center"
                 key={index}
                 to={pokemonDetailPath(item)}
-                title={`#${item.id} ${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}`}
+                title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
               >
                 <div className="tw-flex tw-justify-center">
                   <span className="!tw-w-16">
                     <img
                       className="pokemon-sprite-medium filter-shadow-hover"
                       alt="Pokémon Image"
-                      title={splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')}
+                      title={formatPokemonDisplayName(item.name)}
                       src={APIService.getPokemonModel(findAssetForm(item.id, item.form), item.id)}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -445,7 +446,7 @@ const Leagues = () => {
                   </span>
                 </div>
                 <span className="caption">
-                  {`${splitAndCapitalize(item.name?.toLowerCase(), '_', ' ')} ${
+                  {`${formatPokemonDisplayName(item.name)} ${
                     item.pokemonType === PokemonType.Normal
                       ? ''
                       : `${splitAndCapitalize(item.form?.toLowerCase(), '_', ' ')}`
@@ -831,14 +832,14 @@ const Leagues = () => {
                     className="img-link tw-text-center"
                     key={index}
                     to={pokemonDetailPath(item)}
-                    title={`#${item.id} ${splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}`}
+                    title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
                   >
                     <div className="tw-flex tw-justify-center">
                       <span className="!tw-w-16">
                         <img
                           className="pokemon-sprite-medium filter-shadow-hover"
                           alt="Pokémon Image"
-                          title={splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                          title={formatPokemonDisplayName(item.name)}
                           src={APIService.getPokemonModel(findAssetForm(item.id, item.form))}
                           onError={(e) => {
                             e.currentTarget.onerror = null;
@@ -852,7 +853,7 @@ const Leagues = () => {
                       </span>
                     </div>
                     <span className="caption">
-                      {splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                      {formatPokemonDisplayName(item.name)}
                       {item.form && item.pokemonType !== PokemonType.Normal
                         ? ` ${splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}`
                         : ''}
@@ -870,14 +871,14 @@ const Leagues = () => {
                         className="img-link tw-text-center"
                         key={index}
                         to={pokemonDetailPath(item)}
-                        title={`#${item.id} ${splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}`}
+                        title={`#${item.id} ${formatPokemonDisplayName(item.name)}`}
                       >
                         <div className="tw-flex tw-justify-center">
                           <span className="!tw-w-16">
                             <img
                               className="pokemon-sprite-medium filter-shadow-hover"
                               alt="Pokémon Image"
-                              title={splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                              title={formatPokemonDisplayName(item.name)}
                               src={APIService.getPokemonModel(findAssetForm(item.id, item.form))}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
@@ -891,7 +892,7 @@ const Leagues = () => {
                           </span>
                         </div>
                         <span className="caption">
-                          {splitAndCapitalize(item.name.toLowerCase(), '_', ' ')}
+                          {formatPokemonDisplayName(item.name)}
                           {item.form && item.pokemonType !== PokemonType.Normal
                             ? ` ${splitAndCapitalize(item.form.toLowerCase(), '_', ' ')}`
                             : ''}

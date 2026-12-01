@@ -332,15 +332,6 @@ export interface IHpBarComponent {
   dmg?: number;
 }
 
-export interface IProgressBarComponent {
-  height: number;
-  value: number | undefined;
-  maxValue: number | undefined;
-  bgColor: string;
-  color: string;
-  style?: React.CSSProperties;
-}
-
 export interface IStatsBarComponent {
   tag: string;
   class: string;
@@ -381,15 +372,6 @@ export interface ITypeBadgeComponent {
 
 export interface ITypeBarComponent {
   type: string | undefined;
-}
-
-export interface ILoadingComponent {
-  isShow: boolean;
-  size?: number;
-  fontSize?: number;
-  opacity?: number;
-  bgColor?: string;
-  isVertical?: boolean;
 }
 
 export interface ILoadGroupComponent {

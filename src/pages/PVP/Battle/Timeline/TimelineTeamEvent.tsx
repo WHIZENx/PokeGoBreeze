@@ -1,3 +1,4 @@
+import { formatPokemonDisplayName } from '../../../../utils/pokemon-display-name';
 import React from 'react';
 import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt';
 import CloseIcon from '@mui/icons-material/Close';
@@ -14,12 +15,6 @@ interface TimelineTeamEventProps {
 }
 
 const normalizeName = (value?: string) => value?.toLowerCase().replaceAll(/[^a-z0-9]+/g, '') ?? '';
-const formatName = (value: string) =>
-  value
-    .split(/[_-]/)
-    .filter(Boolean)
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
-    .join(' ');
 
 const TimelineTeamEvent = ({ entry, index, team, timeline }: TimelineTeamEventProps) => {
   const hasSwitch = entry.type === AttackType.Switch || entry.switchedFromIndex !== undefined;
@@ -48,8 +43,8 @@ const TimelineTeamEvent = ({ entry, index, team, timeline }: TimelineTeamEventPr
     'Pokémon';
   const targetName = target?.pokemonData?.name ?? entry.pokemonName ?? 'Pokémon';
   const label = isSwitch
-    ? `${formatName(sourceName)}${isFaint ? ' fainted and' : ''} switched to ${formatName(targetName)}`
-    : `${formatName(sourceName)} fainted`;
+    ? `${formatPokemonDisplayName(sourceName)}${isFaint ? ' fainted and' : ''} switched to ${formatPokemonDisplayName(targetName)}`
+    : `${formatPokemonDisplayName(sourceName)} fainted`;
 
   const renderPokemonIcon = (pokemon: IPokemonBattle | undefined, fainted = false) => (
     <span className="tw-relative tw-flex tw-h-6 tw-w-7 tw-items-center tw-justify-center">

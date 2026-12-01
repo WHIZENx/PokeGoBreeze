@@ -1,4 +1,5 @@
 import LabelBadge from '../../Commons/Badges/LabelBadge';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import { Skeleton } from '@mui/material';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import FemaleIcon from '@mui/icons-material/Female';
@@ -197,12 +198,10 @@ const renderEvolutionStages = <T,>(
 const getEvolutionNodeLabels = (value: IPokemonEvo, form: string, stageCount: number) => {
   const hasAlternateForm = isNotEmpty(form) && !isEqual(form, formNormal(), EqualMode.IgnoreCaseSensitive);
   return {
-    name: splitAndCapitalize(
+    name: formatPokemonDisplayName(
       stageCount === 1 && hasAlternateForm && !value.formVaries
         ? `${value.name}-${form.replaceAll('_', '-')}`
-        : value.name,
-      '-',
-      ' '
+        : value.name
     ),
     formLabel:
       stageCount > 1 && hasAlternateForm
@@ -1301,7 +1300,7 @@ const Evolution = (props: IEvolutionComponent) => {
                   selectPendingEvolution(value);
                   props.setSearchOption?.({ id: value.id, form: value.form, pokemonType: value.pokemonType });
                 }}
-                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+                title={`#${value.id} ${formatPokemonDisplayName(value.name)}`}
               >
                 {renderImageEvo(value, evo, index, arrEvoList.length)}
               </div>
@@ -1310,7 +1309,7 @@ const Evolution = (props: IEvolutionComponent) => {
                 className="select-evo"
                 funcOnClick={() => selectPendingEvolution(value)}
                 to={`/pokemon/${value.id}${generateParamForm(value.form, value.pokemonType)}`}
-                title={`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}
+                title={`#${value.id} ${formatPokemonDisplayName(value.name)}`}
               >
                 {renderImageEvo(value, evo, index, arrEvoList.length)}
               </LinkToTop>

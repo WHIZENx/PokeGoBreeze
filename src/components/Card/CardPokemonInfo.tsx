@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
+import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
 import { computeBgType } from '../../utils/compute';
-import { generateParamForm, setNextPokemonImageFallback, splitAndCapitalize } from '../../utils/utils';
+import { generateParamForm, setNextPokemonImageFallback } from '../../utils/utils';
 import TypeInfo from '../Sprites/Type/Type';
 import './CardPokemonInfo.scss';
 
@@ -125,8 +126,8 @@ const CardPokemonInfo = (props: ICardPokemonInfoComponent) => {
               <span className="tw-relative tw-block tw-h-24 tw-w-24 tw-shrink-0">
                 <img
                   className="pokemon-sprite-large"
-                  alt={`#${props.id} ${splitAndCapitalize(props.name.replaceAll('_', '-'), '-', ' ')}`}
-                  title={`#${props.id} ${splitAndCapitalize(props.name.replaceAll('_', '-'), '-', ' ')}`}
+                  alt={`#${props.id} ${formatPokemonDisplayName(props.name)}`}
+                  title={`#${props.id} ${formatPokemonDisplayName(props.name)}`}
                   src={props.image.default}
                   loading="lazy"
                   decoding="async"
@@ -145,7 +146,7 @@ const CardPokemonInfo = (props: ICardPokemonInfoComponent) => {
                 {shouldLoadShiny && props.image.shiny && (
                   <ProgressiveShinyImage
                     key={props.image.shiny}
-                    alt={`Shiny #${props.id} ${splitAndCapitalize(props.name.replaceAll('_', '-'), '-', ' ')}`}
+                    alt={`Shiny #${props.id} ${formatPokemonDisplayName(props.name)}`}
                     fallbacks={props.image.shinyFallbacks}
                     src={props.image.shiny}
                     visible={showShiny}
@@ -155,11 +156,7 @@ const CardPokemonInfo = (props: ICardPokemonInfoComponent) => {
             </div>
             <TypeInfo arr={props.types} isHideText height={24} />
             <b>
-              <span className="tw-text-sm tw-text-center tw-text-default">{`#${props.id} ${splitAndCapitalize(
-                props.name.replaceAll('_', '-'),
-                '-',
-                ' '
-              )}`}</span>
+              <span className="tw-text-sm tw-text-center tw-text-default">{`#${props.id} ${formatPokemonDisplayName(props.name)}`}</span>
             </b>
           </div>
           <div>

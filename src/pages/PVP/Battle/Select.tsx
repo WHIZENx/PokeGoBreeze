@@ -1,8 +1,9 @@
 import { getApiErrorMessage } from '../../../services/api-error';
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import React, { Fragment, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import APIService from '../../../services/api.service';
 
-import { getKeyWithData, getMoveType, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/utils';
+import { getKeyWithData, getMoveType, replaceTempMovePvpName } from '../../../utils/utils';
 import { calculateStatsByTag } from '../../../utils/calculate';
 import CardPokemon from '../../../components/Card/CardPokemon';
 import { Checkbox } from '@mui/material';
@@ -249,8 +250,8 @@ const SelectPoke = React.forwardRef<SelectPokeHandle, ISelectPokeComponent>((pro
       <SelectCardPokemon
         key={props.league}
         pokemonList={props.data}
-        value={pokemon ? splitAndCapitalize(pokemon.name?.replaceAll('_', '-'), '-', ' ') : ''}
-        onSelect={(pokemon) => splitAndCapitalize(pokemon.name?.replaceAll('_', '-'), '-', ' ')}
+        value={formatPokemonDisplayName(pokemon?.name)}
+        onSelect={(pokemon) => formatPokemonDisplayName(pokemon.name)}
         onFilter={(pokemon) => ({ name: pokemon.name, id: pokemon.id })}
         onIsSelectedPokemon={(result) => result === pokemon}
         onSetPokemon={(value) => {

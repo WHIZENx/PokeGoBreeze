@@ -1,3 +1,4 @@
+import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
 import React from 'react';
 
 import iconManifest from '../../../assets/generated/pokemon-icons/pokemon-icon-index.json';
@@ -121,7 +122,7 @@ const PokemonTableIcon = ({ className = '', size = 48, ...pokemon }: PokemonTabl
   const scale = size / cellWidth;
   const left = (index % columns) * cellWidth;
   const top = Math.floor(index / columns) * cellHeight;
-  const label = pokemon.name || pokemon.baseSpecies || `Pokémon #${pokemon.num}`;
+  const label = formatPokemonDisplayName(pokemon.name || pokemon.baseSpecies) || `Pokémon #${pokemon.num}`;
 
   return (
     <span

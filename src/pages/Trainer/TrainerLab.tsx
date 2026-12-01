@@ -8,7 +8,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import useDataStore from '../../composables/useDataStore';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { capitalize, getMoveType, splitAndCapitalize } from '../../utils/utils';
+import { capitalize, getMoveType } from '../../utils/utils';
 import { IPokemonData } from '../../core/models/pokemon.model';
 import { ITrainerBattlePreset } from '../../core/models/trainer.model';
 import APIService from '../../services/api.service';
@@ -40,7 +40,7 @@ const leagueLabels: Record<League, string> = {
   master: 'Master League · No CP limit',
 };
 
-const displayPokemonName = (value: string) => splitAndCapitalize(value.replace(/_NORMAL$/, ''), '_', ' ');
+const displayPokemonName = (value: string) => formatPokemonDisplayName(value.replace(/_NORMAL$/, ''));
 const normalizeMoveName = (value: string) => value.toUpperCase().replaceAll('-', '_');
 const normalizeTrainerForm = (pokemonId: string, form?: string) => {
   const normalizedId = normalizeMoveName(pokemonId);
@@ -514,7 +514,7 @@ const TrainerLab = () => {
                             />
                             <Box className="tw-flex-1">
                               <Box className="tw-flex tw-justify-between tw-gap-2">
-                                <strong>{pokemon.name}</strong>
+                                <strong>{formatPokemonDisplayName(resolvedPokemon?.name ?? pokemon.name)}</strong>
                                 <span>CP {pokemon.cp}</span>
                               </Box>
                               <LinearProgress
