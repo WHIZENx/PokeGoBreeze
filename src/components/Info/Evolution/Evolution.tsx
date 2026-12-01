@@ -11,6 +11,7 @@ import SportsMartialArtsIcon from '@mui/icons-material/SportsMartialArts';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
+import HikingIcon from '@mui/icons-material/Hiking';
 import PetsIcon from '@mui/icons-material/Pets';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -748,10 +749,7 @@ const Evolution = (props: IEvolutionComponent) => {
                           data-evolution-icon={data.quest.isMustBeBuddy ? 'walk-current-buddy' : 'buddy-walk'}
                         >
                           {data.quest.isMustBeBuddy ? (
-                            <div className="tw-flex tw-items-end">
-                              <DirectionsWalkIcon fontSize="small" />
-                              <PetsIcon className="tw-text-sm" />
-                            </div>
+                            <HikingIcon fontSize="small" titleAccess="Walk, then keep as current Buddy" />
                           ) : (
                             <DirectionsWalkIcon fontSize="small" />
                           )}
@@ -868,7 +866,13 @@ const Evolution = (props: IEvolutionComponent) => {
                           data-evolution-detail-condition="nickname"
                           data-evolution-icon="nickname"
                         >
-                          <DriveFileRenameOutlineIcon fontSize="small" /> {data.quest.nickname} · Once per Trainer
+                          <span>
+                            <span className="tw-inline-flex tw-items-center tw-gap-1 tw-whitespace-nowrap tw-align-middle">
+                              <DriveFileRenameOutlineIcon fontSize="small" />
+                              {data.quest.nickname}
+                            </span>
+                            {' · Once per Trainer'}
+                          </span>
                         </span>
                       )}
                       {Boolean(data?.quest?.requirements?.length) && (
@@ -1119,8 +1123,7 @@ const Evolution = (props: IEvolutionComponent) => {
                   data-evolution-condition="kmBuddyDistanceRequirementWithCurrentBuddy"
                   data-evolution-icon="walk-current-buddy"
                 >
-                  - <DirectionsWalkIcon fontSize="small" />
-                  <PetsIcon className="tw-text-sm" /> : Walk, then keep as current Buddy.
+                  - <HikingIcon fontSize="small" /> : Walk, then keep as current Buddy.
                 </span>
                 <span
                   className="tw-block caption"
