@@ -1,18 +1,18 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import { Box, FormControlLabel, Radio } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { LevelSlider, TypeRadioGroup, getKeyWithData, isSpecialFormType } from '../../../utils/utils';
+import { LevelSlider, TypeRadioGroup, getKeyWithData, isSpecialFormType } from '../../../utils/helpers/utils';
 
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import DEF_LOGO from '../../../assets/defense.png';
-import HP_LOGO from '../../../assets/hp.png';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../assets/stats/defense.png';
+import HP_LOGO from '../../../assets/stats/hp.png';
 import { IStatsDamageTableComponent } from '../../models/page.model';
 import { PokemonType } from '../../../enums/type.enum';
-import { toNumber } from '../../../utils/extension';
+import { toNumber } from '../../../utils/extensions/extension';
 import { maxIv, minLevel, maxLevel, maxPokemonLevel, stepLevel } from '../../../utils/helpers/options-context.helpers';
 import type { DamageCalculatedStats } from '../../../services/models/tools-api.model';
 

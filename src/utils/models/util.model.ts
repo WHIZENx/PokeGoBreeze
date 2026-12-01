@@ -1,5 +1,5 @@
 import { IStatsPokemon, IStatsPokemonGO, StatsPokemon, StatsPokemonGO } from '../../core/models/stats.model';
-import { DynamicObj } from '../extension';
+import { DynamicObj } from '../extensions/extension';
 
 export interface IArrayStats {
   id: number;

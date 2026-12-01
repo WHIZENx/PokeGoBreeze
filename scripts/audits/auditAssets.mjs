@@ -60,7 +60,7 @@ const auditLocalUiAssets = async () => {
     totalBytes += data.byteLength;
   }
 
-  const service = await readFile(resolve(webRoot, 'src/services/api.service.ts'), 'utf8');
+  const service = await readFile(resolve(webRoot, 'src/services/api/api.service.ts'), 'utf8');
   for (const helper of [
     'getLocalTypeIcon',
     'getLocalHqTypeIcon',
@@ -81,7 +81,7 @@ const auditLocalUiAssets = async () => {
     fail('getTypeIcon does not use the dedicated local CSS-mask artwork.');
   }
 
-  const placeholder = await readFile(resolve(webRoot, 'src/assets/error.png'));
+  const placeholder = await readFile(resolve(webRoot, 'src/assets/ui/error.png'));
   const { width, height } = pngDimensions(placeholder, 'Local placeholder');
   if (width !== 192 || height !== 192 || placeholder[25] !== 6) {
     fail('Local placeholder must preserve the transparent 192x192 circular artwork.');

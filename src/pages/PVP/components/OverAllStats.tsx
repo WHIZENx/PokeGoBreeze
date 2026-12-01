@@ -1,8 +1,8 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useEffect, useState } from 'react';
 import { OverAllStatsComponent } from '../models/component.model';
-import { toNumber, combineClasses, isEqual, getValueOrDefault } from '../../../utils/extension';
+import { toNumber, combineClasses, isEqual, getValueOrDefault } from '../../../utils/extensions/extension';
 import Stats from '../../../components/Info/Stats/Stats';
 import Hexagon from '../../../components/Sprites/Hexagon/Hexagon';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
@@ -10,14 +10,14 @@ import CandyXL from '../../../components/Sprites/Candy/CandyXL';
 import IVBar from '../../../components/Sprites/IVBar/IVBar';
 import { IPokemonAllStats, PokemonAllStats } from '../models/over-all-stats.model';
 import { BattleBaseStats } from '../../../utils/models/calculate.model';
-import { getKeyWithData } from '../../../utils/utils';
+import { getKeyWithData } from '../../../utils/helpers/utils';
 import { ScoreType } from '../../../utils/enums/constants.enum';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { AnimationType } from '../../../components/Sprites/Hexagon/enums/hexagon.enum';
 import { IStatsPokemonGO } from '../../../core/models/stats.model';
 import { maxLevel, maxIv, maxPokemonLevel } from '../../../utils/helpers/options-context.helpers';
-import StatsCalculationService from '../../../services/stats-calculation.service';
-import APIService from '../../../services/api.service';
+import StatsCalculationService from '../../../services/stats/stats-calculation.service';
+import APIService from '../../../services/api/api.service';
 
 const OverAllStats = (props: OverAllStatsComponent) => {
   const { showSnackbar } = useSnackbar();

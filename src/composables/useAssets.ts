@@ -2,12 +2,12 @@ import useDataStore from './useDataStore';
 import { FormType } from '../utils/enums/compute.enum';
 import { IncludeMode } from '../utils/enums/string.enum';
 import { formNormal, formMega } from '../utils/helpers/options-context.helpers';
-import { isInclude, isNotEmpty } from '../utils/extension';
+import { isInclude, isNotEmpty } from '../utils/extensions/extension';
 import { useCallback } from 'react';
-import { convertPokemonAPIDataFormName } from '../utils/utils';
+import { convertPokemonAPIDataFormName } from '../utils/helpers/utils';
 import { PokemonType } from '../enums/type.enum';
-import { selectAnimationForm } from '../utils/pokemon-animation-assets';
-import { selectAssetForm } from '../utils/pokemon-go-asset-form';
+import { selectAnimationForm } from '../utils/assets/pokemon-animation-assets';
+import { selectAssetForm } from '../utils/assets/pokemon-go-asset-form';
 
 export const useAssets = () => {
   const { assetsData } = useDataStore();

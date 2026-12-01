@@ -1,8 +1,8 @@
 import React, { Fragment } from 'react';
-import APIService from '../../services/api.service';
-import { getWeatherDisplayName } from '../../utils/utils';
+import APIService from '../../services/api/api.service';
+import { getWeatherDisplayName } from '../../utils/helpers/utils';
 import { IWeatherComponent } from '../models/component.model';
-import { isNotEmpty } from '../../utils/extension';
+import { isNotEmpty } from '../../utils/extensions/extension';
 
 const Weather = (props: IWeatherComponent) => {
   return (

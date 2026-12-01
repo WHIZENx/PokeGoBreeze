@@ -1,6 +1,6 @@
 import React, { type ComponentType, type ReactElement } from 'react';
 import type { Location } from 'react-router-dom';
-import type { RouteDetails } from './services/detail-route.service';
+import type { RouteDetails } from './services/routing/detail-route.service';
 import type { IStyleData } from './utils/models/util.model';
 
 interface PageContext {

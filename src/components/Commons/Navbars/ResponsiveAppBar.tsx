@@ -8,15 +8,15 @@ import Menu from '@mui/material/Menu';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 
-import logo from '../../../assets/pokedex.png';
-import { combineClasses, isEqual, isNotEmpty, toNumber } from '../../../utils/extension';
+import logo from '../../../assets/ui/pokedex.png';
+import { combineClasses, isEqual, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
 import { TypeTheme, VariantType } from '../../../enums/type.enum';
 
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import useTimestamp from '../../../composables/useTimestamp';
 import useSpinner from '../../../composables/useSpinner';
-import { getTime } from '../../../utils/utils';
+import { getTime } from '../../../utils/helpers/utils';
 
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 

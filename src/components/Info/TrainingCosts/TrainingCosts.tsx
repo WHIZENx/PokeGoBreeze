@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Skeleton } from '@mui/material';
 import type { PokemonTypeCost } from '../../../core/models/evolution.model';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import Candy from '../../Sprites/Candy/Candy';
 
 interface TrainingCostsProps {

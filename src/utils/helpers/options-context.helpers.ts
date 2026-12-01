@@ -2,7 +2,7 @@ import { IOptions, Options } from '../../core/models/options.model';
 import { ThrowType } from '../../enums/type.enum';
 import { IConfig } from '../../core/models/options.model';
 import { WeatherBoost } from '../../core/models/weather-boost.model';
-import { DynamicObj, isNotEmpty, safeObjectEntries } from '../extension';
+import { DynamicObj, isNotEmpty, safeObjectEntries } from '../extensions/extension';
 import { ITypeModel, TypeModel } from '../../core/models/type.model';
 import { TypeEffectiveModel } from '../../core/models/type-effective.model';
 

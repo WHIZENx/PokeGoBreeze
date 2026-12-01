@@ -1,18 +1,18 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import Stats from '../Info/Stats/Stats';
-import { calculateRaidStat } from '../../utils/calculate';
+import { calculateRaidStat } from '../../utils/battle/calculate';
 
-import { RAID_BOSS_TIER } from '../../utils/constants';
+import { RAID_BOSS_TIER } from '../../utils/configs/constants';
 
-import { getFormFromForms } from '../../utils/utils';
+import { getFormFromForms } from '../../utils/helpers/utils';
 import { StatsRankingPokemonGO } from '../../core/models/stats.model';
 import { IToolsComponent } from '../models/component.model';
 import { TypeAction } from '../../enums/type.enum';
-import { isUndefined, toNumber } from '../../utils/extension';
+import { isUndefined, toNumber } from '../../utils/extensions/extension';
 import useStats from '../../composables/useStats';
 import StatsTable from '../Commons/Tables/Stats/StatsTable';
 import SelectTierMui from '../Commons/Selects/SelectTierMui';
-import { normalizeRaidSelection } from '../../utils/raid-tier';
+import { normalizeRaidSelection } from '../../utils/battle/raid-tier';
 import useDataStore from '../../composables/useDataStore';
 
 const Tools = (props: IToolsComponent) => {

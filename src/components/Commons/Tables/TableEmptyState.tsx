@@ -1,6 +1,6 @@
 import React from 'react';
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 interface TableEmptyStateProps {
   className?: string;

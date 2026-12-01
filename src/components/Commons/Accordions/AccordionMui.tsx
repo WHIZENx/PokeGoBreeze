@@ -6,7 +6,7 @@ import MuiAccordionSummary, { AccordionSummaryProps, accordionSummaryClasses } f
 import MuiAccordionDetails from '@mui/material/AccordionDetails';
 import { styled } from '@mui/material/styles';
 import { AccordionMuiComponent, IIDefaultOptionAccordion } from '../models/component.model';
-import { combineClasses, isIncludeList, isNotEmpty, toNumber } from '../../../utils/extension';
+import { combineClasses, isIncludeList, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
 import ButtonMui from '../Buttons/ButtonMui';
 import CloseIcon from '@mui/icons-material/Close';
 

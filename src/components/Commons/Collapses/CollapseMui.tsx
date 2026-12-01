@@ -3,7 +3,7 @@ import { Collapse, List, ListItem, ListItemButton, ListItemIcon, ListItemText, L
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { ICollapseComponent } from '../models/component.model';
 import { IAppMenuItem } from '../models/menu.model';
-import { isNullOrUndefined } from '../../../utils/extension';
+import { isNullOrUndefined } from '../../../utils/extensions/extension';
 
 const CollapseMui = <T,>(props: ICollapseComponent<T>) => {
   const [open, setOpen] = useState(false);

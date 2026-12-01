@@ -1,14 +1,14 @@
 import React from 'react';
-import ATK_LOGO from '../../../../assets/attack.png';
-import DEF_LOGO from '../../../../assets/defense.png';
-import HP_LOGO from '../../../../assets/hp.png';
-import STA_LOGO from '../../../../assets/stamina.png';
-import { calculateRaidStat } from '../../../../utils/calculate';
-import { RAID_BOSS_TIER } from '../../../../utils/constants';
-import { createDataRows } from '../../../../utils/utils';
+import ATK_LOGO from '../../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../../assets/stats/defense.png';
+import HP_LOGO from '../../../../assets/stats/hp.png';
+import STA_LOGO from '../../../../assets/stats/stamina.png';
+import { calculateRaidStat } from '../../../../utils/battle/calculate';
+import { RAID_BOSS_TIER } from '../../../../utils/configs/constants';
+import { createDataRows } from '../../../../utils/helpers/utils';
 import { IRow, IStatsTableComponent } from '../../models/component.model';
 import Table from '../Table';
-import { combineClasses, isUndefined } from '../../../../utils/extension';
+import { combineClasses, isUndefined } from '../../../../utils/extensions/extension';
 import { Skeleton } from '@mui/material';
 
 const StatsTable = (props: IStatsTableComponent) => {

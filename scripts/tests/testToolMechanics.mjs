@@ -14,13 +14,13 @@ import {
   normalizeRaidTier,
   raidTierMenuItems,
   SUPER_MEGA_RAID_PROFILE,
-} from '../../src/utils/raid-tier.ts';
+} from '../../src/utils/battle/raid-tier.ts';
 import {
   displayPokemonGoStat,
   displayPokemonGoStatDifference,
 } from '../../src/pages/Tools/CalculateStats/calculate-stats-display.ts';
-import { formatBattleStatsPokemonName } from '../../src/pages/Tools/SearchBattle/search-battle-display.ts';
-import { pokemonGoBattleHp, pokemonGoStatProduct } from '../../src/utils/pokemon-go-stats.ts';
+import { formatPokemonDisplayNameWithForm } from '../../src/utils/pokemon/pokemon-display-name.ts';
+import { pokemonGoBattleHp, pokemonGoStatProduct } from '../../src/utils/battle/pokemon-go-stats.ts';
 import { includeGameMasterSpecialMoves } from '../../src/pages/PVP/pvp-move-options.ts';
 import { isStatsRankingNavigationDisabled } from '../../src/components/Commons/Progress/stat-bar-navigation.ts';
 
@@ -87,10 +87,13 @@ assert.equal(displayPokemonGoStat(undefined), '-');
 assert.equal(displayPokemonGoStatDifference(115.08, 19.18, 'increase'), 20);
 assert.equal(displayPokemonGoStatDifference(80.2, 8.91, 'decrease'), 9);
 assert.equal(displayPokemonGoStatDifference(undefined, undefined, 'increase'), 0);
-assert.equal(formatBattleStatsPokemonName('BULBASAUR', 'NORMAL'), 'Bulbasaur');
-assert.equal(formatBattleStatsPokemonName('DUDUNSPARCE', 'ORDINARY'), 'Dudunsparce');
-assert.equal(formatBattleStatsPokemonName('SLOWBRO', 'GALARIAN'), 'Slowbro Galarian');
-assert.equal(formatBattleStatsPokemonName('MEOWSTIC_FEMALE', 'FEMALE'), 'Meowstic Female');
+assert.equal(formatPokemonDisplayNameWithForm('BULBASAUR', 'NORMAL'), 'Bulbasaur');
+assert.equal(formatPokemonDisplayNameWithForm('DUDUNSPARCE', 'ORDINARY'), 'Dudunsparce');
+assert.equal(formatPokemonDisplayNameWithForm('SLOWBRO', 'GALARIAN'), 'Slowbro Galarian');
+assert.equal(formatPokemonDisplayNameWithForm('MEOWSTIC_FEMALE', 'FEMALE'), 'Meowstic Female');
+assert.equal(formatPokemonDisplayNameWithForm('HO_OH', 'SHADOW'), 'Ho-Oh Shadow');
+assert.equal(formatPokemonDisplayNameWithForm('FLABEBE_BLUE', 'BLUE'), 'Flabébé Blue');
+assert.equal(formatPokemonDisplayNameWithForm('GREATTUSK', 'NORMAL'), 'Great Tusk');
 assert.equal(pokemonGoBattleHp(132.99), 132);
 assert.equal(pokemonGoBattleHp(9.99), 10);
 assert.equal(pokemonGoStatProduct(118.05, 121.95, 132.99), 118.05 * 121.95 * 132);
@@ -102,17 +105,10 @@ assert.deepEqual(
   filterBattleModifierMoves(modifierMoves, 3).map(({ name }) => name),
   ['TACKLE', 'RETURN']
 );
-assert.deepEqual(
-  includeGameMasterSpecialMoves(
-    [{ moveId: 'OUTRAGE_PLUS', uses: 12 }],
-    ['OUTRAGE+']
-  ),
-  [{ moveId: 'OUTRAGE_PLUS', uses: 12 }]
-);
-assert.deepEqual(
-  includeGameMasterSpecialMoves([], ['OUTRAGE+']),
-  [{ moveId: 'OUTRAGE+', uses: 0 }]
-);
+assert.deepEqual(includeGameMasterSpecialMoves([{ moveId: 'OUTRAGE_PLUS', uses: 12 }], ['OUTRAGE+']), [
+  { moveId: 'OUTRAGE_PLUS', uses: 12 },
+]);
+assert.deepEqual(includeGameMasterSpecialMoves([], ['OUTRAGE+']), [{ moveId: 'OUTRAGE+', uses: 0 }]);
 assert.equal(isStatsRankingNavigationDisabled(false, 1, true), false);
 assert.equal(isStatsRankingNavigationDisabled(false, '1', true), false);
 assert.equal(isStatsRankingNavigationDisabled(false, 'Unavailable', true), true);
@@ -141,25 +137,25 @@ const [
   damageTableSource,
   damageStyles,
 ] = await Promise.all([
-    readFile(new URL('../../src/pages/Sheets/DpsTdo/DpsTdo.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Move/Move.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Search/Moves/SearchMoves.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Commons/Tables/Counter/Counter.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Info/Form/Form.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Info/Gender.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/utils/utils.ts', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Trainer/TrainerMoveSelect.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Commons/Selects/SelectCardMove.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/components/Card/CardMoveSmall.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Pokemon/components/AlertReleased.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/FindTable/FindTable.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/FindTable/FindTable.scss', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/CatchChance/CatchChance.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/CatchChance/CatchChance.scss', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/BattleDamage/DamageTable.tsx', import.meta.url), 'utf8'),
-    readFile(new URL('../../src/pages/Tools/BattleDamage/Damage.scss', import.meta.url), 'utf8'),
-  ]);
+  readFile(new URL('../../src/pages/Sheets/DpsTdo/DpsTdo.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Move/Move.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Search/Moves/SearchMoves.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Pokemon/Pokemon.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Commons/Tables/Counter/Counter.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Info/Form/Form.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Info/Gender.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/utils/helpers/utils.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Trainer/TrainerMoveSelect.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Commons/Selects/SelectCardMove.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Card/CardMoveSmall.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Pokemon/components/AlertReleased.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/FindTable/FindTable.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/FindTable/FindTable.scss', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/CatchChance/CatchChance.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/CatchChance/CatchChance.scss', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/BattleDamage/DamageTable.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/BattleDamage/Damage.scss', import.meta.url), 'utf8'),
+]);
 assert.match(dpsTdoSource, /max=\{maxTrainerFriendshipLevel\(\)\}/);
 assert.match(moveSource, /PVE Power \/ Second/);
 assert.match(moveSource, /Scaled PVE Power/);

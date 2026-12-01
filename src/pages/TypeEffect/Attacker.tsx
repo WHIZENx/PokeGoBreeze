@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import TypeEffectiveComponent from '../../components/Effective/TypeEffective';
-import { camelCase, getMultiplyTypeEffect } from '../../utils/utils';
+import { camelCase, getMultiplyTypeEffect } from '../../utils/helpers/utils';
 import { ITypeEffectiveChart, TypeEffectiveChart } from '../../core/models/type-effective.model';
-import { getPropertyName } from '../../utils/extension';
+import { getPropertyName } from '../../utils/extensions/extension';
 import {
   getTypeEffective as getTypeEffectiveContext,
   getSafeTypesEffective,

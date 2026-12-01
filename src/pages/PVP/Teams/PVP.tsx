@@ -1,8 +1,9 @@
-import { getApiError, getApiErrorMessage } from '../../../services/api-error';
+import { getApiError, getApiErrorMessage } from '../../../services/api/api-error';
+import { formatPokemonDisplayName, matchesPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../PVP.scss';
 import { useParams } from 'react-router-dom';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 import {
   convertNameRankingToForm,
@@ -12,9 +13,9 @@ import {
   getMoveType,
   getValidPokemonImgPath,
   splitAndCapitalize,
-} from '../../../utils/utils';
-import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
-import { calculateStatsByTag } from '../../../utils/calculate';
+} from '../../../utils/helpers/utils';
+import { computeBgType, getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
+import { calculateStatsByTag } from '../../../utils/battle/calculate';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 
@@ -22,7 +23,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import { IPerformers, ITeams, Performers, Teams, TeamsPVP } from '../../../core/models/pvp.model';
 import { PokemonTeamData } from '../models/battle.model';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import {
   combineClasses,
   DynamicObj,
@@ -33,9 +34,9 @@ import {
   isNotEmpty,
   toFloatWithPadding,
   toNumber,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { SortType } from '../enums/pvp-team.enum';
-import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
+import { EqualMode } from '../../../utils/enums/string.enum';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
 import { PokemonType, TypeMove } from '../../../enums/type.enum';
 import { ScoreType } from '../../../utils/enums/constants.enum';
@@ -346,7 +347,7 @@ const TeamPVP = (props: IStyleSheetData) => {
                 </PokemonIconType>
               </div>
             </div>
-            <b className="tw-text-default">{`#${value.id} ${splitAndCapitalize(value.name, '-', ' ')}`}</b>
+            <b className="tw-text-default">{`#${value.id} ${formatPokemonDisplayName(value.name)}`}</b>
           </div>
         ))}
       </div>
@@ -399,11 +400,7 @@ const TeamPVP = (props: IStyleSheetData) => {
           <div className="ranking-group">
             <div>
               <div className="tw-flex tw-items-center tw-gap-x-2">
-                <b className="tw-text-white text-shadow-black">{`#${value.id} ${splitAndCapitalize(
-                  value.name,
-                  '-',
-                  ' '
-                )}`}</b>
+                <b className="tw-text-white text-shadow-black">{`#${value.id} ${formatPokemonDisplayName(value.name)}`}</b>
                 <TypeInfo isHideText isBlock isShowShadow height={20} color="white" arr={value.pokemonData?.types} />
               </div>
               <div className="tw-flex tw-gap-2">
@@ -441,11 +438,7 @@ const TeamPVP = (props: IStyleSheetData) => {
   const visiblePerformers = useMemo(
     () =>
       (rankingData?.performers ?? [])
-        .filter(
-          (pokemon) =>
-            isInclude(splitAndCapitalize(pokemon.name, '-', ' '), search, IncludeMode.IncludeIgnoreCaseSensitive) ||
-            isInclude(pokemon.id, search)
-        )
+        .filter((pokemon) => matchesPokemonDisplayName(pokemon.name, search) || isInclude(pokemon.id, search))
         .sort(setSortedPokemonPerformers),
     [rankingData?.performers, search, setSortedPokemonPerformers]
   );
@@ -558,11 +551,7 @@ const TeamPVP = (props: IStyleSheetData) => {
               <div className="ranking-group tw-w-full tw-gap-y-3">
                 <div>
                   <div className="tw-flex tw-items-center tw-gap-x-2">
-                    <b className="tw-text-white text-shadow-black">{`#${value.id || 0} ${splitAndCapitalize(
-                      value.name,
-                      '-',
-                      ' '
-                    )}`}</b>
+                    <b className="tw-text-white text-shadow-black">{`#${value.id || 0} ${formatPokemonDisplayName(value.name)}`}</b>
                     <TypeInfo isHideText isBlock isShowShadow height={20} arr={value.pokemonData?.types} />
                   </div>
                   <div className="tw-flex tw-gap-x-2">

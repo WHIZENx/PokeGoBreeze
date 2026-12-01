@@ -1,4 +1,5 @@
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import React, {
   Fragment,
   useCallback,
@@ -11,7 +12,7 @@ import React, {
 } from 'react';
 import './FormSelect.scss';
 import '../Info/PokemonDetailLayout.scss';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import type { PokemonBundle, PokemonGoFormCatalogEntry } from '../../core/models/API/pokemon-bundle.model';
 import Tools from './Tools';
 
@@ -20,9 +21,8 @@ import {
   getItemSpritePath,
   getPokemonType,
   isSpecialFormType,
-  splitAndCapitalize,
   TypeRadioGroup,
-} from '../../utils/utils';
+} from '../../utils/helpers/utils';
 import TypeInfo from '../Sprites/Type/Type';
 import { FormControlLabel, Radio, Skeleton } from '@mui/material';
 import { useDispatch } from 'react-redux';
@@ -40,7 +40,7 @@ import { PokemonDetail } from '../../core/models/API/info.model';
 import { IFormSelectComponent } from '../models/component.model';
 import { PokemonType, TypeRaid } from '../../enums/type.enum';
 import { SearchingActions } from '../../store/actions';
-import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extension';
+import { combineClasses, getValueOrDefault, isInclude, isNotEmpty, toNumber } from '../../utils/extensions/extension';
 import { ItemName } from '../../pages/News/enums/item-type.enum';
 import useSearch from '../../composables/useSearch';
 import usePokemon from '../../composables/usePokemon';
@@ -53,9 +53,9 @@ import {
   preloadFirstAvailableImage,
   usePreloadedImage,
 } from '../../utils/hooks/usePreloadedImage';
-import { deduplicatePokemonFormSelections, pokemonGoFormIdentityKey } from '../../utils/pokemon-form-identity';
-import { isCanonicalSpeciesDefaultForm } from '../../utils/pokemon-detail-form';
-import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon-detail-profile-images';
+import { deduplicatePokemonFormSelections, pokemonGoFormIdentityKey } from '../../utils/pokemon/pokemon-form-identity';
+import { isCanonicalSpeciesDefaultForm } from '../../utils/pokemon/pokemon-detail-form';
+import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon/pokemon-detail-profile-images';
 
 interface PokemonSelectorDetailsProps {
   previous?: ReactNode;
@@ -377,9 +377,7 @@ const FormSelect = (props: IFormSelectComponent) => {
   }, [requestedPokemonId, selected, mapBundle, showSnackbar]);
 
   useEffect(() => {
-    props.setName?.(
-      currentForm ? splitAndCapitalize(currentForm.form.name, '-', ' ') : getValueOrDefault(String, props.name)
-    );
+    props.setName?.(formatPokemonDisplayName(currentForm?.form.name ?? props.name));
   }, [props.setName, props.name, currentForm]);
 
   useEffect(() => {
@@ -571,7 +569,7 @@ const FormSelect = (props: IFormSelectComponent) => {
           currentForm || props.name || dataStorePokemon?.current?.id ? (
             <>
               {dataStorePokemon?.current?.id && <>{`#${dataStorePokemon.current.id} `}</>}
-              {currentForm ? splitAndCapitalize(convertSexName(currentForm.form.name), '-', ' ') : props.name}
+              {formatPokemonDisplayName(currentForm ? convertSexName(currentForm.form.name) : props.name)}
             </>
           ) : undefined
         }

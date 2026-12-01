@@ -1,10 +1,10 @@
 import React, { Fragment } from 'react';
-import APIService from '../../services/api.service';
-import { splitAndCapitalize } from '../../utils/utils';
+import APIService from '../../services/api/api.service';
+import { splitAndCapitalize } from '../../utils/helpers/utils';
 
 import { TypeEffectiveChart } from '../../core/models/type-effective.model';
 import { ITypeEffectiveSelectComponent } from '../models/component.model';
-import { combineClasses, DynamicObj, isNotEmpty, safeObjectEntries, toFloat } from '../../utils/extension';
+import { combineClasses, DynamicObj, isNotEmpty, safeObjectEntries, toFloat } from '../../utils/extensions/extension';
 import { EffectiveType } from './enums/type-effective.enum';
 import { getTypeEffective } from '../../utils/helpers/options-context.helpers';
 

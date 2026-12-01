@@ -7,8 +7,8 @@ import {
   hydrateCanonicalPokemonDetail,
   isCanonicalSpeciesDefaultForm,
   isDuplicatePokemonGoNormalForm,
-} from '../../src/utils/pokemon-detail-form.ts';
-import { findPokemonDetailBodyByForm } from '../../src/utils/pokemon-form-identity.ts';
+} from '../../src/utils/pokemon/pokemon-detail-form.ts';
+import { findPokemonDetailBodyByForm } from '../../src/utils/pokemon/pokemon-form-identity.ts';
 import { readFile } from 'node:fs/promises';
 
 const generatedPokemon = JSON.parse(

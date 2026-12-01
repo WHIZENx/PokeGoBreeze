@@ -1,12 +1,12 @@
 import React, { Fragment } from 'react';
 import { IButtonGroupLeagueComponent } from '../models/component.model';
-import { combineClasses, isInclude } from '../../../utils/extension';
+import { combineClasses, isInclude } from '../../../utils/extensions/extension';
 import ButtonMui from './ButtonMui';
-import { isEqual } from '../../../utils/extension';
+import { isEqual } from '../../../utils/extensions/extension';
 import { LeagueBattleType } from '../../../core/enums/league.enum';
-import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/compute';
+import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 import { BattleLeagueCPType, BattleLeagueIconType } from '../../../utils/enums/compute.enum';
-import apiService from '../../../services/api.service';
+import apiService from '../../../services/api/api.service';
 import { EqualMode } from '../../../utils/enums/string.enum';
 import { useNavigateToTop } from '../../Link/LinkToTop';
 

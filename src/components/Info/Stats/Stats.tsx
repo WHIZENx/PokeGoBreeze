@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import { calBaseATK, calBaseDEF, calBaseSTA } from '../../../utils/calculate';
-import { checkRankAllAvailable, getDmgMultiplyBonus } from '../../../utils/utils';
+import { calBaseATK, calBaseDEF, calBaseSTA } from '../../../utils/battle/calculate';
+import { checkRankAllAvailable, getDmgMultiplyBonus } from '../../../utils/helpers/utils';
 
 import './Stats.scss';
 import { IStatsPokemonGO, StatsPokemonGO, StatsRankPokemonGO } from '../../../core/models/stats.model';
 import { IStatsComponent } from '../../models/component.model';
 import { TypeAction } from '../../../enums/type.enum';
-import { toFloatWithPadding, toNumber } from '../../../utils/extension';
+import { toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
 import useStats from '../../../composables/useStats';
 import StatBar from '../../Commons/Progress/StatBar';
-import { pokemonGoBaseStatProduct } from '../../../utils/pokemon-go-stats';
+import { pokemonGoBaseStatProduct } from '../../../utils/battle/pokemon-go-stats';
 
 interface ICurrentStats {
   stats: IStatsPokemonGO;

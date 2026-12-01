@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TableColumn } from 'react-data-table-component';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import { ColumnType } from '../../../enums/type.enum';
 
 type Params = Record<string, string | number | boolean | undefined>;

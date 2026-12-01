@@ -22,7 +22,7 @@ const [
   readFile(new URL('../../src/components/Commons/Progress/StatBar.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Info/PokemonDetailLayout.scss', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Pokemon/Pokemon.scss', import.meta.url), 'utf8'),
-  readFile(new URL('../../src/utils/pokemon-detail-hero.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/utils/pokemon/pokemon-detail-hero.ts', import.meta.url), 'utf8'),
 ]);
 
 for (const [page, source] of [

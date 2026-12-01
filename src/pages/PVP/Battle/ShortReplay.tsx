@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, LinearProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
-import { getApiErrorMessage } from '../../../services/api-error';
-import APIService from '../../../services/api.service';
+import { getApiErrorMessage } from '../../../services/api/api-error';
+import APIService from '../../../services/api/api.service';
 import Battle from './Battle';
 
 const ShortReplay = () => {

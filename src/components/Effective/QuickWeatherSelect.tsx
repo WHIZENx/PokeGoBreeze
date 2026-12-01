@@ -1,7 +1,7 @@
 import React from 'react';
-import APIService from '../../services/api.service';
-import { getWeatherDisplayName } from '../../utils/utils';
-import { combineClasses } from '../../utils/extension';
+import APIService from '../../services/api/api.service';
+import { getWeatherDisplayName } from '../../utils/helpers/utils';
+import { combineClasses } from '../../utils/extensions/extension';
 
 interface QuickWeatherSelectProps {
   weather: string[];

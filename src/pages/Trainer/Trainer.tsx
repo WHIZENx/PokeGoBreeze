@@ -1,7 +1,7 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import React, { useEffect, useState } from 'react';
-import { getValueOrDefault, isNotEmpty } from '../../utils/extension';
-import { getItemSpritePath, splitAndCapitalize } from '../../utils/utils';
+import { getValueOrDefault, isNotEmpty } from '../../utils/extensions/extension';
+import { getItemSpritePath, splitAndCapitalize } from '../../utils/helpers/utils';
 
 import './Trainer.scss';
 import { AwardItem } from '../../core/models/trainer.model';
