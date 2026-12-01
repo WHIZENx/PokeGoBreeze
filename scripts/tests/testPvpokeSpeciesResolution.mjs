@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getPvpokeSpeciesCandidates } from '../../src/utils/pvpoke-species.ts';
+import { getPvpokeSpeciesCandidates } from '../../src/utils/pokemon/pvpoke-species.ts';
 
 const pokemons = JSON.parse(
   await readFile(new URL('../../../api/data/pokemons.json', import.meta.url), 'utf8')

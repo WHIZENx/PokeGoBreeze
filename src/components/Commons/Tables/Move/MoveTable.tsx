@@ -1,6 +1,6 @@
 import LabelBadge from '../../Badges/LabelBadge';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { getKeyWithData, splitAndCapitalize } from '../../../../utils/utils';
+import { getKeyWithData, splitAndCapitalize } from '../../../../utils/helpers/utils';
 
 import './MoveTable.scss';
 
@@ -8,7 +8,13 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { ICombat } from '../../../../core/models/combat.model';
 import { IPokemonQueryMove, IPokemonQueryRankMove } from '../../../../utils/models/pokemon-top-move.model';
 import { ITableMoveComponent } from '../../models/component.model';
-import { combineClasses, DynamicObj, getPropertyName, toFloatWithPadding, toNumber } from '../../../../utils/extension';
+import {
+  combineClasses,
+  DynamicObj,
+  getPropertyName,
+  toFloatWithPadding,
+  toNumber,
+} from '../../../../utils/extensions/extension';
 import { TableType, TypeSorted } from './enums/table-type.enum';
 import { MoveType } from '../../../../enums/type.enum';
 import { LinkToTop } from '../../../Link/LinkToTop';
@@ -17,10 +23,10 @@ import IconType from '../../../Sprites/Icon/Type/Type';
 import TabsPanel from '../../Tabs/TabsPanel';
 import Tooltips from '../../Tooltips/Tooltips';
 import {
-  formatMaxMoveLevelSummary,
-  formatMaxMoveUpgradeCosts,
+  formatMaxMoveEffect,
+  formatMaxMoveTrainingCost,
   getMaxMoveVariantLabel,
-} from '../../../../utils/max-move';
+} from '../../../../utils/battle/max-move';
 import useDataStore from '../../../../composables/useDataStore';
 import DataTableSortIcon from '../DataTableSortIcon';
 import TableLoadingProgress from '../TableLoadingProgress';
@@ -43,6 +49,34 @@ const formatMaxBattleLevel = (battleLevel: string) => {
   }
   return splitAndCapitalize(battleLevel.toLowerCase(), '_', ' ');
 };
+
+interface MaxDetailsPanelProps {
+  title: string;
+  subtitle: string;
+  sections: { title: string; rows: [label: string, value: string][] }[];
+}
+
+const MaxDetailsPanel = ({ title, subtitle, sections }: MaxDetailsPanelProps) => (
+  <div className="popover-info tw-w-80 tw-max-w-[calc(100vw-2rem)] tw-text-left tw-text-sm tw-font-normal">
+    <b className="tw-block tw-text-base">{title}</b>
+    <span className="caption">{subtitle}</span>
+    {sections
+      .filter(({ rows }) => rows.length > 0)
+      .map(({ title, rows }) => (
+        <section className="tw-mt-3 tw-border-0 tw-border-t tw-border-solid tw-border-gray-400 tw-pt-2" key={title}>
+          <b className="tw-block tw-mb-1">{title}</b>
+          <div className="tw-grid tw-grid-cols-2 tw-gap-x-3 tw-gap-y-1">
+            {rows.map(([label, value]) => (
+              <Fragment key={label}>
+                <span>{label}</span>
+                <span className="tw-text-right">{value}</span>
+              </Fragment>
+            ))}
+          </div>
+        </section>
+      ))}
+  </div>
+);
 
 interface ISortModel {
   fast: boolean;
@@ -109,7 +143,9 @@ const MoveTableLink = ({ move }: { move: ICombat }) => (
 );
 
 const TableMove = (props: ITableMoveComponent) => {
-  const { optionsData } = useDataStore();
+  const {
+    optionsData: { maxBattle },
+  } = useDataStore();
   const cacheScope = props.cacheScope ?? 'default';
   const initialSnapshotRef = useRef(latestMoveTableSnapshots.get(cacheScope));
   const hasMoveData = Boolean(props.moveData && props.rankMoveData);
@@ -260,19 +296,28 @@ const TableMove = (props: ITableMoveComponent) => {
                   hideBackground
                   arrow
                   colorArrow="var(--custom-pop-over)"
+                  placement="bottom"
                   title={
-                    <div className="popover-info tw-max-w-80">
-                      {value.maxMoveLevels?.length ? (
-                        <span className="tw-block tw-text-sm">
-                          {getMaxMoveVariantLabel(value)} · Lv. 1–4: {formatMaxMoveLevelSummary(value)}
-                        </span>
-                      ) : null}
-                      {value.maxMoveCosts?.length ? (
-                        <span className="tw-block tw-mt-2 tw-text-sm">
-                          Training: {formatMaxMoveUpgradeCosts(value)}
-                        </span>
-                      ) : null}
-                    </div>
+                    <MaxDetailsPanel
+                      title={splitAndCapitalize(value.name.toLowerCase(), '_', ' ')}
+                      subtitle={getMaxMoveVariantLabel(value)}
+                      sections={[
+                        {
+                          title: 'Effect by Level',
+                          rows: (value.maxMoveLevels ?? []).map((effect, index) => [
+                            `Lv. ${index + 1}`,
+                            formatMaxMoveEffect(value, effect),
+                          ]),
+                        },
+                        {
+                          title: 'Training Cost',
+                          rows: (value.maxMoveCosts ?? []).map((cost) => [
+                            `Lv. ${cost.level}`,
+                            formatMaxMoveTrainingCost(cost, value.maxMoveType),
+                          ]),
+                        },
+                      ]}
+                    />
                   }
                 >
                   <button
@@ -423,83 +468,51 @@ const TableMove = (props: ITableMoveComponent) => {
                                 <span>
                                   Max Moves <LabelBadge tone="accent">Max Battles only</LabelBadge>
                                 </span>
-                                {optionsData.maxBattle.enabled ? (
+                                {maxBattle.enabled ? (
                                   <Tooltips
                                     arrow
                                     hideBackground
                                     colorArrow="var(--custom-pop-over)"
                                     placement="bottom"
                                     title={
-                                      <div className="popover-info tw-w-80 tw-max-w-[calc(100vw-2rem)] tw-text-left tw-text-sm tw-font-normal">
-                                        <div>
-                                          <b className="tw-block tw-text-base">Max Battle Details</b>
-                                          <span className="caption">Current in-game limits and requirements</span>
-                                        </div>
-
-                                        <section className="tw-mt-3 tw-border-0 tw-border-t tw-border-solid tw-border-gray-400 tw-pt-2">
-                                          <b className="tw-block tw-mb-1">Max Particles</b>
-                                          <div className="tw-grid tw-grid-cols-2 tw-gap-x-3 tw-gap-y-1">
-                                            <span>Walk distance</span>
-                                            <span className="tw-text-right">
-                                              {optionsData.maxBattle.mp.walkDistanceMeters / 1000} km · +
-                                              {optionsData.maxBattle.mp.walkReward} MP
-                                            </span>
-                                            <span>Power Spot</span>
-                                            <span className="tw-text-right">
-                                              +{optionsData.maxBattle.mp.powerSpotReward} MP
-                                            </span>
-                                            <span>First Power Spot</span>
-                                            <span className="tw-text-right">
-                                              +{optionsData.maxBattle.mp.firstPowerSpotBonus} MP bonus
-                                            </span>
-                                            <span>Daily collection limit</span>
-                                            <span className="tw-text-right">
-                                              {optionsData.maxBattle.mp.dailyLimit} MP
-                                            </span>
-                                            <span>Storage capacity</span>
-                                            <span className="tw-text-right">
-                                              {optionsData.maxBattle.mp.capacity} MP
-                                            </span>
-                                          </div>
-                                        </section>
-
-                                        <section className="tw-mt-3 tw-border-0 tw-border-t tw-border-solid tw-border-gray-400 tw-pt-2">
-                                          <b className="tw-block tw-mb-1">Access and Lobby</b>
-                                          <div className="tw-grid tw-grid-cols-2 tw-gap-x-3 tw-gap-y-1">
-                                            <span>Trainer requirement</span>
-                                            <span className="tw-text-right">
-                                              Level {optionsData.maxBattle.minimumPlayerLevel}+
-                                            </span>
-                                            <span>Available hours</span>
-                                            <span className="tw-text-right">
-                                              {formatMinuteOfDay(optionsData.maxBattle.availability.startMinute)}–
-                                              {formatMinuteOfDay(optionsData.maxBattle.availability.endMinute)} local
-                                            </span>
-                                            <span>Max Battle lobby</span>
-                                            <span className="tw-text-right">
-                                              {optionsData.maxBattle.lobby.maxPlayers} Trainers
-                                            </span>
-                                            <span>Gigantamax lobby</span>
-                                            <span className="tw-text-right">
-                                              {optionsData.maxBattle.lobby.maxGmaxPlayers} Trainers
-                                            </span>
-                                          </div>
-                                        </section>
-
-                                        {optionsData.maxBattle.entryCosts.length ? (
-                                          <section className="tw-mt-3 tw-border-0 tw-border-t tw-border-solid tw-border-gray-400 tw-pt-2">
-                                            <b className="tw-block tw-mb-1">Entry Cost</b>
-                                            <div className="tw-grid tw-grid-cols-2 tw-gap-x-3 tw-gap-y-1">
-                                              {optionsData.maxBattle.entryCosts.map((cost) => (
-                                                <Fragment key={cost.battleLevel}>
-                                                  <span>{formatMaxBattleLevel(cost.battleLevel)}</span>
-                                                  <span className="tw-text-right">{cost.local} MP</span>
-                                                </Fragment>
-                                              ))}
-                                            </div>
-                                          </section>
-                                        ) : null}
-                                      </div>
+                                      <MaxDetailsPanel
+                                        title="Max Battle Details"
+                                        subtitle="Current in-game limits and requirements"
+                                        sections={[
+                                          {
+                                            title: 'Max Particles',
+                                            rows: [
+                                              [
+                                                'Walk distance',
+                                                `${maxBattle.mp.walkDistanceMeters / 1000} km · +${maxBattle.mp.walkReward} MP`,
+                                              ],
+                                              ['Power Spot', `+${maxBattle.mp.powerSpotReward} MP`],
+                                              ['First Power Spot', `+${maxBattle.mp.firstPowerSpotBonus} MP bonus`],
+                                              ['Daily collection limit', `${maxBattle.mp.dailyLimit} MP`],
+                                              ['Storage capacity', `${maxBattle.mp.capacity} MP`],
+                                            ],
+                                          },
+                                          {
+                                            title: 'Access and Lobby',
+                                            rows: [
+                                              ['Trainer requirement', `Level ${maxBattle.minimumPlayerLevel}+`],
+                                              [
+                                                'Available hours',
+                                                `${formatMinuteOfDay(maxBattle.availability.startMinute)}–${formatMinuteOfDay(maxBattle.availability.endMinute)} local`,
+                                              ],
+                                              ['Max Battle lobby', `${maxBattle.lobby.maxPlayers} Trainers`],
+                                              ['Gigantamax lobby', `${maxBattle.lobby.maxGmaxPlayers} Trainers`],
+                                            ],
+                                          },
+                                          {
+                                            title: 'Entry Cost',
+                                            rows: maxBattle.entryCosts.map((cost) => [
+                                              formatMaxBattleLevel(cost.battleLevel),
+                                              `${cost.local} MP`,
+                                            ]),
+                                          },
+                                        ]}
+                                      />
                                     }
                                   >
                                     <button

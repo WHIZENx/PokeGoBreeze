@@ -10,7 +10,7 @@ import {
   StatsPokemonGO,
 } from '../../../core/models/stats.model';
 import { PokemonType } from '../../../enums/type.enum';
-import { toNumber } from '../../../utils/extension';
+import { toNumber } from '../../../utils/extensions/extension';
 import { defaultBlock } from '../../../utils/helpers/options-context.helpers';
 import { IBattleBaseStats } from '../../../utils/models/calculate.model';
 import { AttackType } from '../Battle/enums/attack-type.enum';

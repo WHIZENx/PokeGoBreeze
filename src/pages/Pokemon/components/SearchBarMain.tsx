@@ -1,11 +1,11 @@
 import React from 'react';
-import { splitAndCapitalize } from '../../../utils/utils';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { Link } from 'react-router-dom';
 import { ISearchBarMainComponent } from '../../models/page.model';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 import PokemonNavigationImage from './PokemonNavigationImage';
 
 const SearchBarMain = (props: ISearchBarMainComponent) => {
@@ -23,7 +23,7 @@ const SearchBarMain = (props: ISearchBarMainComponent) => {
           <Link
             to={`/pokemon/${props.data.prev.id}`}
             className="tw-flex tw-justify-start tw-items-center tw-h-full"
-            title={`#${props.data.prev.id} ${splitAndCapitalize(props.data.prev.name, '-', ' ')}`}
+            title={`#${props.data.prev.id} ${formatPokemonDisplayName(props.data.prev.name)}`}
             onClick={(event) => {
               if (props.onNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
@@ -46,7 +46,7 @@ const SearchBarMain = (props: ISearchBarMainComponent) => {
               <div className="tw-text-left">
                 <b>#{props.data.prev.id}</b>
               </div>
-              <div className="text-navigate">{splitAndCapitalize(props.data.prev.name, '-', ' ')}</div>
+              <div className="text-navigate">{formatPokemonDisplayName(props.data.prev.name)}</div>
             </div>
           </Link>
         </div>
@@ -63,7 +63,7 @@ const SearchBarMain = (props: ISearchBarMainComponent) => {
           <Link
             to={`/pokemon/${props.data.next.id}`}
             className="tw-flex tw-justify-end tw-items-center tw-h-full"
-            title={`#${props.data.next.id} ${splitAndCapitalize(props.data.next.name, '-', ' ')}`}
+            title={`#${props.data.next.id} ${formatPokemonDisplayName(props.data.next.name)}`}
             onClick={(event) => {
               if (props.onNavigate && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
@@ -75,7 +75,7 @@ const SearchBarMain = (props: ISearchBarMainComponent) => {
               <div className="tw-text-right">
                 <b>#{props.data.next.id}</b>
               </div>
-              <div className="text-navigate">{splitAndCapitalize(props.data.next.name, '-', ' ')}</div>
+              <div className="text-navigate">{formatPokemonDisplayName(props.data.next.name)}</div>
             </div>
             <div className="tw-h-full tw-cursor-pointer tw-w-15">
               <PokemonNavigationImage

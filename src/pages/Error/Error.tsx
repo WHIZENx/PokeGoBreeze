@@ -6,7 +6,7 @@ import { useTitle } from '../../utils/hooks/useTitle';
 import { LocationState } from '../../core/models/router.model';
 import { LinkToTop } from '../../components/Link/LinkToTop';
 import { IErrorPage } from '../models/page.model';
-import { isUndefined } from '../../utils/extension';
+import { isUndefined } from '../../utils/extensions/extension';
 import useSpinner from '../../composables/useSpinner';
 
 const Error = (props: IErrorPage) => {

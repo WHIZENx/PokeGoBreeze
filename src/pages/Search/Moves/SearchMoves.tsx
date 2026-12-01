@@ -1,17 +1,23 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useEffect, useRef, useState } from 'react';
-import { capitalize, createDataRows, getDataWithKey, getKeyWithData, splitAndCapitalize } from '../../../utils/utils';
+import {
+  capitalize,
+  createDataRows,
+  getDataWithKey,
+  getKeyWithData,
+  splitAndCapitalize,
+} from '../../../utils/helpers/utils';
 
 import './SearchMoves.scss';
 import { ColumnType, TypeMove } from '../../../enums/type.enum';
 import { ICombat } from '../../../core/models/combat.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
 import { TableColumnModify } from '../../../utils/models/overrides/data-table.model';
-import { combineClasses, toFloatWithPadding, toNumber } from '../../../utils/extension';
+import { combineClasses, toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
 import { SelectType } from './enums/select-type.enum';
 import { EqualMode } from '../../../utils/enums/string.enum';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import CircularProgressTable from '../../../components/Sprites/CircularProgress/CircularProgress';
 import CustomDataTable from '../../../components/Commons/Tables/CustomDataTable/CustomDataTable';
@@ -19,10 +25,10 @@ import { PokemonTypeBadge } from '../../../core/enums/pokemon-type.enum';
 import { getTypes } from '../../../utils/helpers/options-context.helpers';
 import SelectMui from '../../../components/Commons/Selects/SelectMui';
 import InputMui from '../../../components/Commons/Inputs/InputMui';
-import ProcessedDataService from '../../../services/processed-data.service';
-import APIService from '../../../services/api.service';
+import ProcessedDataService from '../../../services/data/processed-data.service';
+import APIService from '../../../services/api/api.service';
 import useSkipStalePageRequest from '../../../utils/hooks/useSkipStalePageRequest';
-import { formatMaxMoveLevelSummary, getMaxMoveVariantLabel } from '../../../utils/max-move';
+import { formatMaxMoveLevelSummary, getMaxMoveVariantLabel } from '../../../utils/battle/max-move';
 
 type MoveTableRow = ICombat & { tableKey: string };
 

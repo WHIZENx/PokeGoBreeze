@@ -1,11 +1,8 @@
 import { useMemo, useState } from 'react';
-
-const uniqueSources = (candidates: Array<string | null | undefined>) => [
-  ...new Set(candidates.filter((candidate): candidate is string => Boolean(candidate))),
-];
+import { uniqueImageSources } from '../assets/pokemon-asset-url';
 
 export const useImageSourceSequence = (candidates: Array<string | null | undefined>) => {
-  const sourceKey = JSON.stringify(uniqueSources(candidates));
+  const sourceKey = JSON.stringify(uniqueImageSources(candidates));
   const sources = useMemo(() => JSON.parse(sourceKey) as string[], [sourceKey]);
   const [failureState, setFailureState] = useState({ sourceKey, failedSourceCount: 0 });
   const failedSourceCount = failureState.sourceKey === sourceKey ? failureState.failedSourceCount : 0;

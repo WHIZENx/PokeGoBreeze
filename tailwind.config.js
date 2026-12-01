@@ -112,6 +112,7 @@ module.exports = {
         surface: {
           paper: 'var(--background-paper)',
           selected: 'var(--background-selected)',
+          'skeleton-page': 'var(--skeleton-page-background)',
         },
         default: 'var(--default)',
         revert: 'var(--revert)',

@@ -1,5 +1,5 @@
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
-import { toNumber } from '../../utils/extension';
+import { toNumber } from '../../utils/extensions/extension';
 import { minIv, maxIv } from '../../utils/helpers/options-context.helpers';
 
 export interface OptionsRank {

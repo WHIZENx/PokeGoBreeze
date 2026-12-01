@@ -1,6 +1,6 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
-import { moveDetailsUrl, type MoveApiResponse, type PreparedDetail } from '../../services/detail-route.service';
-import { getApiError, getApiErrorMessage } from '../../services/api-error';
+import { moveDetailsUrl, type MoveApiResponse, type PreparedDetail } from '../../services/routing/detail-route.service';
+import { getApiError, getApiErrorMessage } from '../../services/api/api-error';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
@@ -12,13 +12,13 @@ import {
   getKeyWithData,
   getWeatherDisplayName,
   splitAndCapitalize,
-} from '../../utils/utils';
-import { Params } from '../../utils/constants';
-import { getBarCharge } from '../../utils/calculate';
+} from '../../utils/helpers/utils';
+import { Params } from '../../utils/configs/constants';
+import { getBarCharge } from '../../utils/battle/calculate';
 
 import TypeBar from '../../components/Sprites/TypeBar/TypeBar';
 
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import './Move.scss';
 
 import DoneIcon from '@mui/icons-material/Done';
@@ -50,10 +50,10 @@ import {
   isEqual,
   isNotEmpty,
   safeObjectEntries,
-  toFloat,
+  compareRowsByNumber,
   toFloatWithPadding,
   toNumber,
-} from '../../utils/extension';
+} from '../../utils/extensions/extension';
 import { EqualMode } from '../../utils/enums/string.enum';
 import { PokemonTypeBadge } from '../../core/enums/pokemon-type.enum';
 import { LinkToTop } from '../../components/Link/LinkToTop';
@@ -72,26 +72,14 @@ import FormControlMui from '../../components/Commons/Forms/FormControlMui';
 import SelectMui from '../../components/Commons/Selects/SelectMui';
 import AccordionMui from '../../components/Commons/Accordions/AccordionMui';
 import { useSnackbar } from '../../contexts/snackbar.context';
-import { formatMaxMoveEffect, getMaxMoveVariantLabel } from '../../utils/max-move';
+import { formatMaxMoveEffect, getMaxMoveVariantLabel } from '../../utils/battle/max-move';
 import useDataStore from '../../composables/useDataStore';
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 
 const nameSort = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
   const a = rowA.name.toLowerCase();
   const b = rowB.name.toLowerCase();
   return a === b ? 0 : a > b ? 1 : -1;
-};
-
-const numSortDps = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
-  const a = toFloat(rowA.dps);
-  const b = toFloat(rowB.dps);
-  return a - b;
-};
-
-const numSortTdo = (rowA: IPokemonTopMove, rowB: IPokemonTopMove) => {
-  const a = toFloat(rowA.tdo);
-  const b = toFloat(rowB.tdo);
-  return a - b;
 };
 
 const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
@@ -146,7 +134,7 @@ const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
     name: 'DPS',
     selector: (row) => toFloatWithPadding(row.dps, 2),
     sortable: true,
-    sortFunction: numSortDps,
+    sortFunction: compareRowsByNumber<IPokemonTopMove>((row) => row.dps),
     minWidth: '90px',
   },
   {
@@ -154,7 +142,7 @@ const columns = createDataRows<TableColumnModify<IPokemonTopMove>>(
     name: 'TDO',
     selector: (row) => toFloatWithPadding(row.tdo, 2),
     sortable: true,
-    sortFunction: numSortTdo,
+    sortFunction: compareRowsByNumber<IPokemonTopMove>((row) => row.tdo),
     minWidth: '90px',
   }
 );

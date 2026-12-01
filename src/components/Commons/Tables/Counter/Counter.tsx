@@ -1,19 +1,19 @@
 import { useSnackbar } from '../../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../../services/api-error';
+import { getApiErrorMessage } from '../../../../services/api/api-error';
 // @refresh reset
 import { Checkbox } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import APIService from '../../../../services/api.service';
+import APIService from '../../../../services/api/api.service';
 import {
   createDataRows,
   generateParamForm,
   getKeyWithData,
   getValidPokemonImgPath,
   splitAndCapitalize,
-} from '../../../../utils/utils';
+} from '../../../../utils/helpers/utils';
 
 import './Counter.scss';
-import { hasPokemonCounterStats } from '../../../../utils/pokemon-detail-form';
+import { hasPokemonCounterStats } from '../../../../utils/pokemon/pokemon-detail-form';
 import { TableStyles } from 'react-data-table-component';
 import { CounterModel, ICounterModel } from './models/counter.model';
 import { ICounterComponent } from '../../../models/component.model';
@@ -26,7 +26,7 @@ import {
   isNotEmpty,
   toFloatWithPadding,
   toNumber,
-} from '../../../../utils/extension';
+} from '../../../../utils/extensions/extension';
 import { LinkToTop } from '../../../Link/LinkToTop';
 import PokemonIconType from '../../../Sprites/PokemonIconType/PokemonIconType';
 import { FloatPaddingOption } from '../../../../utils/models/extension.model';
@@ -47,8 +47,8 @@ import useOptionStore from '../../../../composables/useOptions';
 import InputReleased from '../../Inputs/InputReleased';
 import FormControlMui from '../../Forms/FormControlMui';
 import { IMenuItem } from '../../models/menu.model';
-import { ProcessedDataPage } from '../../../../services/processed-data.service';
-import { formatPokemonDisplayName } from '../../../../utils/pokemon-display-name';
+import { ProcessedDataPage } from '../../../../services/data/processed-data.service';
+import { formatPokemonDisplayName } from '../../../../utils/pokemon/pokemon-display-name';
 import TableEmptyState from '../TableEmptyState';
 import TableLoadingProgress from '../TableLoadingProgress';
 

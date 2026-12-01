@@ -4,7 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { IInputMuiSearchComponent } from '../models/component.model';
 import { Box, IconButton, InputAdornment, MenuItem, TextField } from '@mui/material';
 import { InputSearchType } from './enums/input-type.enum';
-import { combineClasses, isNotEmpty } from '../../../utils/extension';
+import { combineClasses, isNotEmpty } from '../../../utils/extensions/extension';
 
 const InputMuiSearch = (props: IInputMuiSearchComponent) => {
   const [searchTerm, setSearchTerm] = useState('');

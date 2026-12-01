@@ -1,9 +1,9 @@
-import { getValueOrDefault, isEqual, isNotEmpty } from '../utils/extension';
+import { getValueOrDefault, isEqual, isNotEmpty } from '../utils/extensions/extension';
 import { formNormal, formStandard } from '../utils/helpers/options-context.helpers';
 import { PokemonSearching } from '../core/models/pokemon-searching.model';
 import { EqualMode } from '../utils/enums/string.enum';
 import { IPokemonData, PokemonData, PokemonModel } from '../core/models/pokemon.model';
-import { convertPokemonAPIDataName, getAllMoves, getPokemonFormWithNoneSpecialForm } from '../utils/utils';
+import { convertPokemonAPIDataName, getAllMoves, getPokemonFormWithNoneSpecialForm } from '../utils/helpers/utils';
 import {
   IPokemonFormDetail,
   IPokemonFormModify,
@@ -11,12 +11,12 @@ import {
   PokemonSprite,
 } from '../core/models/API/form.model';
 import { PokemonType } from '../enums/type.enum';
-import { versionList } from '../utils/constants';
+import { versionList } from '../utils/configs/constants';
 import useDataStore from './useDataStore';
 import { useCallback, useMemo } from 'react';
-import { buildPokemonSpeciesNavigation, findPokemonSpeciesNavigation } from '../utils/pokemon-navigation';
-import { getPvpokeSpeciesCandidates, normalizePvpokeSpeciesId } from '../utils/pvpoke-species';
-import { resolvePokemonForm as resolveGeneratedPokemonForm } from '../utils/pokemon-form-resolution';
+import { buildPokemonSpeciesNavigation, findPokemonSpeciesNavigation } from '../utils/navigation/pokemon-navigation';
+import { getPvpokeSpeciesCandidates, normalizePvpokeSpeciesId } from '../utils/pokemon/pvpoke-species';
+import { resolvePokemonForm as resolveGeneratedPokemonForm } from '../utils/pokemon/pokemon-form-resolution';
 
 export const resolvePokemonForm = (
   pokemons: IPokemonData[],

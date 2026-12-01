@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import { IPokemonBattleData } from '../models/battle.model';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 
 interface BattlePokemonImageProps {
   alt: string;

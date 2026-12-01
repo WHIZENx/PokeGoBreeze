@@ -8,8 +8,8 @@ import StadiumIcon from '@mui/icons-material/Stadium';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import type { IEvolutionRequirement } from '../../../core/models/evolution.model';
 import IconType from '../../Sprites/Icon/Type/Type';
-import APIService from '../../../services/api.service';
-import { getItemSpritePath } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { getItemSpritePath } from '../../../utils/helpers/utils';
 import { ItemName } from '../../../pages/News/enums/item-type.enum';
 
 const labels: Record<string, string> = {

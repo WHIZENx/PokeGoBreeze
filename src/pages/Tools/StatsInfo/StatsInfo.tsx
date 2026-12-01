@@ -1,16 +1,16 @@
 import PokemonLevel from '../../../components/Info/PokemonLevel';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TableColumn } from 'react-data-table-component';
 
-import { createDataRows, marks, PokeGoSlider } from '../../../utils/utils';
+import { createDataRows, marks, PokeGoSlider } from '../../../utils/helpers/utils';
 import Find from '../../../components/Find/Find';
-import { leaguesTeamBattle } from '../../../utils/constants';
+import { leaguesTeamBattle } from '../../../utils/configs/constants';
 import { IBattleBaseStats } from '../../../utils/models/calculate.model';
 import DynamicInputCP from '../../../components/Commons/Inputs/DynamicInputCP';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { isNumber, toFloat, toFloatWithPadding, toNumber } from '../../../utils/extension';
+import { isNumber, toFloat, toFloatWithPadding, toNumber } from '../../../utils/extensions/extension';
 import { BattleLeagueCPType } from '../../../utils/enums/compute.enum';
 import { ColumnType } from '../../../enums/type.enum';
 import { FloatPaddingOption } from '../../../utils/models/extension.model';
@@ -20,10 +20,10 @@ import useSearch from '../../../composables/useSearch';
 import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import ButtonGroupLeague from '../../../components/Commons/Buttons/ButtonGroupLeague';
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import APIService from '../../../services/api.service';
-import { ProcessedDataPage } from '../../../services/processed-data.service';
+import APIService from '../../../services/api/api.service';
+import { ProcessedDataPage } from '../../../services/data/processed-data.service';
 import useSkipStalePageRequest from '../../../utils/hooks/useSkipStalePageRequest';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 
 const numSortStatsProd = (rowA: IBattleBaseStats, rowB: IBattleBaseStats) => {
   const a = toFloat(toNumber(rowA.stats?.statPROD) / 1000);

@@ -2,9 +2,9 @@ import React from 'react';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import { IStatBarComponent } from '../models/component.model';
-import { combineClasses, getValueOrDefault, isUndefined } from '../../../utils/extension';
-import { generateParamForm } from '../../../utils/utils';
-import { Params } from '../../../utils/constants';
+import { combineClasses, getValueOrDefault, isUndefined } from '../../../utils/extensions/extension';
+import { generateParamForm } from '../../../utils/helpers/utils';
+import { Params } from '../../../utils/configs/constants';
 import { useNavigateToTop } from '../../Link/LinkToTop';
 import { isStatsRankingNavigationDisabled } from './stat-bar-navigation';
 

@@ -4,7 +4,7 @@ import SelectCardMove from '../../components/Commons/Selects/SelectCardMove';
 import { SelectMovePokemonModel } from '../../components/Commons/Inputs/models/select-move.model';
 import { ICombat } from '../../core/models/combat.model';
 import { IPokemonData } from '../../core/models/pokemon.model';
-import { getMoveType } from '../../utils/utils';
+import { getMoveType } from '../../utils/helpers/utils';
 import { filterBattleModifierMoves } from '../../components/Commons/Selects/move-availability';
 
 export interface TrainerMoveSelection {

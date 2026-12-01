@@ -1,5 +1,6 @@
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -52,10 +53,10 @@ import type {
 } from '../../core/models/API/game-master-updates.model';
 import IconType from '../../components/Sprites/Icon/Type/Type';
 import { LinkToTop } from '../../components/Link/LinkToTop';
-import APIService from '../../services/api.service';
-import { Params } from '../../utils/constants';
+import APIService from '../../services/api/api.service';
+import { Params } from '../../utils/configs/constants';
 import { useTitle } from '../../utils/hooks/useTitle';
-import { generateParamForm } from '../../utils/utils';
+import { generateParamForm } from '../../utils/helpers/utils';
 
 import './GameMasterUpdates.scss';
 
@@ -203,7 +204,7 @@ const humanizeValueName = (value: string): string => {
 
   const pokemonTemplate = key.match(/^V0*(\d+)_POKEMON_(.+)$/);
   if (pokemonTemplate) {
-    return `#${Number(pokemonTemplate[1])} ${humanizeValueName(pokemonTemplate[2])}`;
+    return `#${Number(pokemonTemplate[1])} ${formatPokemonDisplayName(pokemonTemplate[2])}`;
   }
 
   return key
@@ -402,23 +403,24 @@ const DetailValueContent = ({ value, context, moves, pokemon, candyPokemonId }: 
       )
     : undefined;
   if (pokemonReference) {
+    const name = formatPokemonDisplayName(pokemonReference.name);
     return (
       <LinkToTop
         className="game-master-updates__detail-pokemon"
         to={`/pokemon/${pokemonReference.id}${generateParamForm(pokemonReference.form)}`}
-        title={`View ${pokemonReference.name} details`}
+        title={`View ${name} details`}
       >
         <Box
           component="img"
           src={pokemonReference.imageUrl ?? APIService.getPokeSprite(pokemonReference.id)}
-          alt={pokemonReference.name}
+          alt={name}
           loading="lazy"
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src = APIService.getPokeSprite(pokemonReference.id);
           }}
         />
-        <Typography component="span">{pokemonReference.name}</Typography>
+        <Typography component="span">{name}</Typography>
       </LinkToTop>
     );
   }
@@ -707,7 +709,7 @@ const PatchEntry = ({
   const entityTitle = (
     <Typography component="h3" variant="h6">
       {change.pokemonId ? `#${change.pokemonId} ` : ''}
-      {change.label}
+      {change.entityType === 'pokemon' ? formatPokemonDisplayName(change.label) : change.label}
     </Typography>
   );
   const summary = (

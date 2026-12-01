@@ -8,13 +8,13 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 import update from 'immutability-helper';
 import { PokemonType, TypeMove } from '../../enums/type.enum';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import { IPokemonRaidComponent } from '../models/component.model';
 import { SelectMovePokemonModel } from '../Commons/Inputs/models/select-move.model';
 import SelectCardMove from '../Commons/Selects/SelectCardMove';
 import ButtonMui from '../Commons/Buttons/ButtonMui';
-import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES } from '../../utils/constants';
-import { isRaidBattlePokemonEligible } from '../../utils/raid-battle';
+import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES } from '../../utils/configs/constants';
+import { isRaidBattlePokemonEligible } from '../../utils/battle/raid-battle';
 
 const PokemonRaid = (props: IPokemonRaidComponent) => {
   const [dataTargetPokemon, setDataTargetPokemon] = useState(props.pokemon.dataTargetPokemon);

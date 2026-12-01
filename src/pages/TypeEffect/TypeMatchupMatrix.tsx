@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import IconType from '../../components/Sprites/Icon/Type/Type';
-import { DynamicObj, combineClasses, safeObjectEntries, toFloat, toNumber } from '../../utils/extension';
-import { capitalize } from '../../utils/utils';
+import { DynamicObj, combineClasses, safeObjectEntries, toFloat, toNumber } from '../../utils/extensions/extension';
+import { capitalize } from '../../utils/helpers/utils';
 import { getTypeEffective } from '../../utils/helpers/options-context.helpers';
 import { EffectiveType } from '../../components/Effective/enums/type-effective.enum';
 

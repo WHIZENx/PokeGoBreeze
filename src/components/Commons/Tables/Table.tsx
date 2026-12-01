@@ -1,6 +1,6 @@
 import React from 'react';
 import { ITableComponent } from '../models/component.model';
-import { combineClasses, isUndefined } from '../../../utils/extension';
+import { combineClasses, isUndefined } from '../../../utils/extensions/extension';
 
 const Table = (props: ITableComponent) => {
   return (

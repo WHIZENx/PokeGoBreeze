@@ -1,6 +1,6 @@
 import React from 'react';
-import APIService from '../../../services/api.service';
-import { splitAndCapitalize, getPokemonFormWithNoneSpecialForm } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { splitAndCapitalize, getPokemonFormWithNoneSpecialForm } from '../../../utils/helpers/utils';
 import { IAlertReleasedComponent } from '../../models/page.model';
 import { Alert } from '@mui/material';
 

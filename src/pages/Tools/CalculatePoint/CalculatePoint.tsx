@@ -1,20 +1,20 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { Fragment, useMemo, useState } from 'react';
 import Find from '../../../components/Find/Find';
 
 import './CalculatePoint.scss';
 import SelectCustomMove from '../../../components/Commons/Selects/SelectCustomMove';
 import { Badge, Checkbox, FormControlLabel } from '@mui/material';
-import { capitalize, getKeyWithData, marks, PokeGoSlider } from '../../../utils/utils';
-import { findStabType } from '../../../utils/compute';
-import { getLevelList } from '../../../utils/compute';
-import { getTypeEffective } from '../../../utils/calculate';
+import { capitalize, getKeyWithData, marks, PokeGoSlider } from '../../../utils/helpers/utils';
+import { findStabType } from '../../../utils/helpers/compute';
+import { getLevelList } from '../../../utils/helpers/compute';
+import { getTypeEffective } from '../../../utils/battle/calculate';
 
-import ATK_LOGO from '../../../assets/attack.png';
-import DEF_LOGO from '../../../assets/defense.png';
-import APIService from '../../../services/api.service';
+import ATK_LOGO from '../../../assets/stats/attack.png';
+import DEF_LOGO from '../../../assets/stats/defense.png';
+import APIService from '../../../services/api/api.service';
 import { TypeAction, TypeMove } from '../../../enums/type.enum';
 import { IPokemonFormModify } from '../../../core/models/API/form.model';
 import { ICombat } from '../../../core/models/combat.model';
@@ -26,17 +26,17 @@ import {
   isNotEmpty,
   toNumber,
   UniqValueInArray,
-} from '../../../utils/extension';
+} from '../../../utils/extensions/extension';
 import { BreakPointAtk, BreakPointDef, BulkPointDef, ColorTone } from './models/calculate-point.model';
 import { Color } from '../../../core/models/candy.model';
 import { minLevel, maxLevel, minIv, maxIv, stepLevel } from '../../../utils/helpers/options-context.helpers';
 import useSearch from '../../../composables/useSearch';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import TabsPanel from '../../../components/Commons/Tabs/TabsPanel';
 import { useSnackbar } from '../../../contexts/snackbar.context';
 import type { BreakpointApiResult } from '../../../services/models/tools-api.model';
-import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES, RAID_BOSS_TIER } from '../../../utils/constants';
+import { RAID_BATTLE_EXCLUDED_POKEMON_TYPES, RAID_BOSS_TIER } from '../../../utils/configs/constants';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 

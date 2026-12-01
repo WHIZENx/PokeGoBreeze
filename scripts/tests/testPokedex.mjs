@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { defaultPokedexQuery, serializePokedexSelection } from '../../src/utils/pokedex-query.ts';
+import { defaultPokedexQuery, serializePokedexSelection } from '../../src/utils/pokedex/pokedex-query.ts';
 import { pokemonSearchOptionId } from '../../src/pages/Search/Pokemon/pokemon-search-navigation.ts';
 import { toolPokemonOptionId } from '../../src/components/Find/find-navigation.ts';
-import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../src/utils/pokemon-keyboard-navigation.ts';
-import { getViewportPrefetchThreshold, isNearScrollEnd, shouldPreventScrollChaining } from '../../src/utils/scroll.ts';
-import { buildPokedexCardImageCandidates, getPokedexCardRequestedImage } from '../../src/utils/pokedex-card-image.ts';
-import { hasPokemon256AssetFallback } from '../../src/utils/pokemon-asset-url.ts';
+import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../src/utils/navigation/pokemon-keyboard-navigation.ts';
+import { getViewportPrefetchThreshold, isNearScrollEnd, shouldPreventScrollChaining } from '../../src/utils/navigation/scroll.ts';
+import { buildPokedexCardImageCandidates, getPokedexCardRequestedImage } from '../../src/utils/pokedex/pokedex-card-image.ts';
+import { hasPokemon256AssetFallback } from '../../src/utils/assets/pokemon-asset-url.ts';
 
 // Query serialization and keyboard navigation
 const generations = [0, 1, 2];

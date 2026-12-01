@@ -1,27 +1,33 @@
 import LabelBadge from '../../../components/Commons/Badges/LabelBadge';
 import useLatestRequest from '../../../utils/hooks/useLatestRequest';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import { Checkbox, Chip, FormControlLabel, Switch } from '@mui/material';
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { capitalize, getKeyWithData, isSpecialFormType, LevelRating } from '../../../utils/utils';
+import { capitalize, getKeyWithData, isSpecialFormType, LevelRating } from '../../../utils/helpers/utils';
 
 import './Damage.scss';
 import TypeInfo from '../../../components/Sprites/Type/Type';
 import { Box } from '@mui/system';
 import DamageTable from './DamageTable';
 
-import ATK_LOGO from '../../../assets/attack.png';
+import ATK_LOGO from '../../../assets/stats/attack.png';
 import { Favorite, FavoriteBorder } from '@mui/icons-material';
 import Find from '../../../components/Find/Find';
 import StatsDamageTable from './StatsDamageTable';
 
 import SelectCustomMove from '../../../components/Commons/Selects/SelectCustomMove';
-import { findStabType } from '../../../utils/compute';
+import { findStabType } from '../../../utils/helpers/compute';
 import { ICombat } from '../../../core/models/combat.model';
 import { PokemonDmgOption } from '../../../core/models/damage.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { combineClasses, getValueOrDefault, padding, safeObjectEntries, toNumber } from '../../../utils/extension';
+import {
+  combineClasses,
+  getValueOrDefault,
+  padding,
+  safeObjectEntries,
+  toNumber,
+} from '../../../utils/extensions/extension';
 import { MaxMoveType, PokemonType, ThrowType, TypeMove } from '../../../enums/type.enum';
 import {
   getMultiplyFriendship,
@@ -33,9 +39,9 @@ import useSearch from '../../../composables/useSearch';
 import SelectMui from '../../../components/Commons/Selects/SelectMui';
 import ButtonMui from '../../../components/Commons/Buttons/ButtonMui';
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import useSpinner from '../../../composables/useSpinner';
-import { defaultMaxMoveLevel, getMaxMoveLevelValue } from '../../../utils/max-move';
+import { defaultMaxMoveLevel, getMaxMoveLevelValue } from '../../../utils/battle/max-move';
 
 const chargeBadgeColors: Record<string, string> = {
   normal: 'tw-border-slate-400 tw-bg-slate-200 tw-text-slate-900',

@@ -1,10 +1,10 @@
 import useDataStore from './useDataStore';
-import { getValueOrDefault, isEqual, isNotEmpty } from '../utils/extension';
+import { getValueOrDefault, isEqual, isNotEmpty } from '../utils/extensions/extension';
 import { useCallback } from 'react';
 import { Combat, ICombat } from '../core/models/combat.model';
 import { TypeMove } from '../enums/type.enum';
 import { EqualMode } from '../utils/enums/string.enum';
-import { findMoveTeam, reverseReplaceTempMovePvpName, getMoveType } from '../utils/utils';
+import { findMoveTeam, reverseReplaceTempMovePvpName, getMoveType } from '../utils/helpers/utils';
 import usePokemon from './usePokemon';
 
 export const useCombats = () => {

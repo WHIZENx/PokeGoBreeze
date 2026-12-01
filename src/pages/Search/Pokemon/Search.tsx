@@ -1,20 +1,20 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useState, useEffect, Fragment, useRef } from 'react';
 
 import '../../Tools/CalculateStats/CalculateStats.scss';
 
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import Pokemon from '../../Pokemon/Pokemon';
 
 import { Action } from 'history';
 import { PokemonType } from '../../../enums/type.enum';
-import { toNumber } from '../../../utils/extension';
+import { toNumber } from '../../../utils/extensions/extension';
 import { SearchOption } from './models/pokemon-search.model';
 import useRouter from '../../../composables/useRouter';
 import usePokemon from '../../../composables/usePokemon';
 import useSearch from '../../../composables/useSearch';
-import { formatPokemonSpeciesDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonSpeciesDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import SelectCardPokemon from '../../../components/Commons/Selects/SelectCardPokemon';
 import { useTitle } from '../../../utils/hooks/useTitle';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
@@ -24,7 +24,7 @@ import {
   type PokedexApiResponse,
 } from '../../../core/models/API/pokedex.model';
 import { pokemonSearchOptionId } from './pokemon-search-navigation';
-import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../../utils/pokemon-keyboard-navigation';
+import { getPokemonKeyboardIndex, getScrollTopToReveal } from '../../../utils/navigation/pokemon-keyboard-navigation';
 
 const Search = () => {
   const { showSnackbar } = useSnackbar();

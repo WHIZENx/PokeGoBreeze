@@ -1,9 +1,9 @@
 import React from 'react';
-import APIService from '../../../services/api.service';
-import { splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { splitAndCapitalize } from '../../../utils/helpers/utils';
 import './TypeBar.scss';
 import { ITypeBarComponent } from '../../models/component.model';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 const TypeBar = (props: ITypeBarComponent) => {
   return (

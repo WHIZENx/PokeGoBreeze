@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import TypeEffectiveComponent from '../../components/Effective/TypeEffective';
-import { getMultiplyTypeEffect } from '../../utils/utils';
+import { getMultiplyTypeEffect } from '../../utils/helpers/utils';
 import { ITypeEffectiveChart, TypeEffectiveChart } from '../../core/models/type-effective.model';
-import { DynamicObj, getPropertyName, isEmpty, safeObjectEntries } from '../../utils/extension';
+import { DynamicObj, getPropertyName, isEmpty, safeObjectEntries } from '../../utils/extensions/extension';
 import { getTypeEffective as getTypeEffectiveContext } from '../../utils/helpers/options-context.helpers';
 import { camelCase } from 'lodash';
 import SelectTypeComponent from '../../components/Commons/Selects/SelectType';

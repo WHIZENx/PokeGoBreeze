@@ -1,4 +1,4 @@
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import { useImageSourceSequence } from '../../../utils/hooks/useImageSourceSequence';
 import { markImageAsPreloaded } from '../../../utils/hooks/usePreloadedImage';
 

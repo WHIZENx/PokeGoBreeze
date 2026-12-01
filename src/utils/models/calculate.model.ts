@@ -3,7 +3,7 @@ import { IEvoList, PokemonTypeCost, ITempEvo } from '../../core/models/evolution
 import { IPokemonData } from '../../core/models/pokemon.model';
 import { IStatsIV, IStatsPokemonGO, StatsIV } from '../../core/models/stats.model';
 import { PokemonType } from '../../enums/type.enum';
-import { getValueOrDefault, toNumber } from '../extension';
+import { getValueOrDefault, toNumber } from '../extensions/extension';
 import { IPokemonQueryCounter } from './pokemon-top-move.model';
 
 export interface IBattleCalculate {

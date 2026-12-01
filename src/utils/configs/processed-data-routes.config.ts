@@ -1,4 +1,4 @@
-import type { ProcessedDataSection } from '../../services/processed-data.service';
+import type { ProcessedDataSection } from '../../services/data/processed-data.service';
 
 const pokemonDetails: ProcessedDataSection[] = ['pokemons', 'combats', 'assets', 'cpm', 'statsRankings'];
 const pvpDetails: ProcessedDataSection[] = ['pvp', 'pokemons', 'combats', 'assets', 'statsRankings', 'cpm'];

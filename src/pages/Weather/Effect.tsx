@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { getPropertyName, isIncludeList, isNotEmpty, safeObjectEntries } from '../../utils/extension';
+import { getPropertyName, isIncludeList, isNotEmpty, safeObjectEntries } from '../../utils/extensions/extension';
 import { getWeatherBoost, getTypeEffective } from '../../utils/helpers/options-context.helpers';
 import SelectTypeComponent from '../../components/Commons/Selects/SelectType';
-import { camelCase } from '../../utils/utils';
+import { camelCase } from '../../utils/helpers/utils';
 import Effective from '../../components/Effective/Effective';
 import Weather from '../../components/Sprites/Weather';
 import DualTypeQuickSelect, { TypeSlot } from '../../components/Effective/DualTypeQuickSelect';

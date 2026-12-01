@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import Card from '../../Card/Card';
-import { addSelectMovesByType, splitAndCapitalize } from '../../../utils/utils';
+import { addSelectMovesByType, splitAndCapitalize } from '../../../utils/helpers/utils';
 import { MoveType, PokemonType, TypeMove } from '../../../enums/type.enum';
 import { ISelectMoveModel } from '../Inputs/models/select-move.model';
 import { ISelectCustomMoveComponent } from '../models/component.model';
-import { combineClasses, isEqual, isIncludeList, isNotEmpty } from '../../../utils/extension';
+import { combineClasses, isEqual, isIncludeList, isNotEmpty } from '../../../utils/extensions/extension';
 import usePokemon from '../../../composables/usePokemon';
 import useCombats from '../../../composables/useCombats';
 import './SelectCustomMove.scss';

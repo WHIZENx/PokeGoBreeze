@@ -4,14 +4,18 @@ import {
   formatPokemonDisplayName,
   formatPokemonSpeciesDisplayName,
   getPokemonDetailTableName,
-} from '../../src/utils/pokemon-display-name.ts';
+  matchesPokemonDisplayName,
+} from '../../src/utils/pokemon/pokemon-display-name.ts';
 
 for (const [input, expected] of [
   ['Furfrou-natural', 'Furfrou Natural'],
   ['FURFROU_PHARAOH', 'Furfrou Pharaoh'],
   ['Charizard-mega-x', 'Charizard Mega X'],
   ['Ho-Oh', 'Ho-Oh'],
+  ['HO_OH', 'Ho-Oh'],
+  ['Ho oH', 'Ho-Oh'],
   ['Ho-Oh-shadow', 'Ho-Oh Shadow'],
+  ['HO_OH_PURIFIED', 'Ho-Oh Purified'],
   ['Porygon-Z', 'Porygon-Z'],
   ['Jangmo-o', 'Jangmo-o'],
   ['Kommo-o-totem', 'Kommo-o Totem'],
@@ -19,14 +23,44 @@ for (const [input, expected] of [
   ['Mime-jr', 'Mime Jr.'],
   ['Type-null', 'Type: Null'],
   ['Farfetchd-galar', 'Farfetch’d Galar'],
-  ['Nidoran-female', 'Nidoran Female'],
+  ["Farfetch'd-galar", 'Farfetch’d Galar'],
+  ["SIRFETCH'D", 'Sirfetch’d'],
+  ['Nidoran-female', 'Nidoran♀'],
+  ['NIDORAN_MALE', 'Nidoran♂'],
+  ['FLABEBE_BLUE', 'Flabébé Blue'],
+  ['Flabébé', 'Flabébé'],
+  ['GREATTUSK', 'Great Tusk'],
+  ['SCREAMTAIL', 'Scream Tail'],
+  ['BRUTEBONNET', 'Brute Bonnet'],
+  ['FLUTTERMANE', 'Flutter Mane'],
+  ['SLITHERWING', 'Slither Wing'],
+  ['SANDYSHOCKS', 'Sandy Shocks'],
+  ['IRONTREADS', 'Iron Treads'],
+  ['IRONBUNDLE', 'Iron Bundle'],
+  ['IRONHANDS', 'Iron Hands'],
+  ['IRONJUGULIS', 'Iron Jugulis'],
+  ['IRONMOTH', 'Iron Moth'],
+  ['IRONTHORNS', 'Iron Thorns'],
   ['Wo-Chien', 'Wo-Chien'],
+  ['WOCHIEN', 'Wo-Chien'],
+  ['CHIENPAO', 'Chien-Pao'],
+  ['TINGLU', 'Ting-Lu'],
+  ['CHIYU', 'Chi-Yu'],
+  ['ROARINGMOON', 'Roaring Moon'],
+  ['IRONVALIANT', 'Iron Valiant'],
+  ['WALKINGWAKE', 'Walking Wake'],
+  ['IRONLEAVES', 'Iron Leaves'],
+  ['GOUGINGFIRE', 'Gouging Fire'],
+  ['RAGINGBOLT', 'Raging Bolt'],
+  ['IRONBOULDER', 'Iron Boulder'],
+  ['IRONCROWN', 'Iron Crown'],
   ['Pikachu-gmax', 'Pikachu Gigantamax'],
   ['Pikachu rock star', 'Pikachu Rock Star'],
   ['Raichu alola', 'Raichu Alola'],
   ['Mr mime', 'Mr. Mime'],
   ['Mr-mime-galar', 'Mr. Mime Galar'],
-  ['Nidoran_female_shadow', 'Nidoran Female Shadow'],
+  ['Nidoran_female_shadow', 'Nidoran♀ Shadow'],
+  ['Nidoran♂ Purified', 'Nidoran♂ Purified'],
   [undefined, ''],
   ['', ''],
 ])
@@ -36,10 +70,25 @@ for (const [name, baseSpecies, expected] of [
   ['Giratina-altered', 'Giratina', 'Giratina'],
   ['Shellos-west-sea', 'Shellos', 'Shellos'],
   ['Psyduck-swim-2025', 'Psyduck', 'Psyduck'],
-  ['Nidoran-female', 'Nidoran_female', 'Nidoran Female'],
+  ['Nidoran-female', 'Nidoran_female', 'Nidoran♀'],
   ['Rayquaza', undefined, 'Rayquaza'],
 ])
   assert.equal(formatPokemonSpeciesDisplayName(name, baseSpecies), expected);
+
+for (const [name, query] of [
+  ['Nidoran♀', 'nidoran female'],
+  ['NIDORAN_MALE', 'Nidoran♂'],
+  ['Flabébé', 'flabebe'],
+  ['GREATTUSK', 'great tusk'],
+  ['Great Tusk', 'greattusk'],
+  ['WOCHIEN', 'wo chien'],
+  ['Farfetch’d', "farfetch'd"],
+  ['Ho-Oh Shadow', 'ho oh'],
+]) {
+  assert.ok(matchesPokemonDisplayName(name, query), `${query} must find ${name}`);
+}
+assert.ok(!matchesPokemonDisplayName('Nidoran♀', 'nidoran male'));
+assert.ok(!matchesPokemonDisplayName('Nidoran♂', 'Nidoran♀'));
 
 assert.equal(getPokemonDetailTableName('DARMANITAN_GALARIAN_ZEN', 2), 'DARMANITAN_GALARIAN_ZEN-shadow');
 assert.equal(getPokemonDetailTableName('DARMANITAN_GALARIAN_ZEN', 1), 'DARMANITAN_GALARIAN_ZEN');
@@ -87,5 +136,24 @@ for (const expression of legacyPokemonTableExpressions) {
     tableSources.every((source) => !source.includes(expression)),
     `Pokémon table display bypasses the shared formatter: ${expression}`
   );
+}
+
+for (const [path, expression] of [
+  ['src/pages/Pokemon/Pokemon.tsx', 'formatPokemonDisplayName(nameInfo)'],
+  ['src/pages/Pokemon/components/SearchBar.tsx', 'formatPokemonDisplayName(props.data.next.name)'],
+  ['src/pages/Pokemon/components/SearchBarMain.tsx', 'formatPokemonDisplayName(props.data.prev.name)'],
+  ['src/components/Find/FormSelect.tsx', 'formatPokemonDisplayName(currentForm ? convertSexName'],
+  ['src/pages/PVP/components/HeaderPVP.tsx', 'formatPokemonDisplayName(props.data.name)'],
+  ['src/components/Commons/Selects/SelectPokemon.tsx', 'formatPokemonDisplayName(pokemon.name)'],
+  ['src/components/Card/CardPokemon.tsx', 'formatPokemonDisplayName(props.value?.name)'],
+  ['src/components/Info/FormChange/FormChange.tsx', 'formatPokemonDisplayName(fullName.replace'],
+  ['src/pages/Trainer/TrainerLab.tsx', 'formatPokemonDisplayName(resolvedPokemon?.name ?? pokemon.name)'],
+  ['src/pages/News/News.tsx', 'formatPokemonDisplayNameWithForm(reward.pokemon.pokemonId, reward.pokemon.form)'],
+  ['src/pages/GameMasterUpdates/GameMasterUpdates.tsx', 'formatPokemonDisplayName(change.label)'],
+  ['src/pages/PVP/Battle/Timeline/TimelineTeamEvent.tsx', 'formatPokemonDisplayName(targetName)'],
+  ['src/pages/PVP/Battle/utils/battle-export.ts', 'formatBattlePokemonName(entry.pokemonName)'],
+]) {
+  const source = await readFile(path, 'utf8');
+  assert.ok(source.includes(expression), `${path} must preserve the canonical Pokémon name`);
 }
 console.log('Pokémon display-name regression tests passed.');

@@ -5,17 +5,19 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { buildPokemonFormCatalog, deduplicatePokemonForms } from '../../../api/src/pokemon/forms.ts';
 import { alignPokemonFormsWithDetailPresentation } from '../../../api/src/pokemon/pokedex-catalog.ts';
-import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon-form-identity.ts';
-import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/pokemon-go-asset-form.ts';
+import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon/pokemon-form-identity.ts';
+import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/assets/pokemon-go-asset-form.ts';
 import {
   buildPokemonDetailImageCandidates,
   findPokemonDetailCanonicalForm,
   findPokemonDetailGoForm,
   findPokemonDetailMoveRanking,
   buildPokemonDetailProfilePresentation,
-} from '../../src/utils/pokemon-detail-presentation.ts';
-import { applyPokemonGoFormIdentity, hasPokemonCounterStats } from '../../src/utils/pokemon-detail-form.ts';
-import { resolvePokemonForm } from '../../src/utils/pokemon-form-resolution.ts';
+} from '../../src/utils/pokemon/pokemon-detail-presentation.ts';
+import { applyPokemonGoFormIdentity, hasPokemonCounterStats } from '../../src/utils/pokemon/pokemon-detail-form.ts';
+import { resolvePokemonForm } from '../../src/utils/pokemon/pokemon-form-resolution.ts';
+import { buildPokemonDetailHeroTable } from '../../src/utils/pokemon/pokemon-detail-hero.ts';
+import { formatPokemonDisplayName } from '../../src/utils/pokemon/pokemon-display-name.ts';
 
 const pokemons = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/pokemons.json'), 'utf8'));
 const canonicalForms = JSON.parse(
@@ -25,6 +27,16 @@ const counterOptions = JSON.parse(
   await readFile(resolve(import.meta.dirname, '../../../api/data/options.json'), 'utf8')
 );
 const generatedForms = deduplicatePokemonForms(pokemons);
+const unownForms = generatedForms.filter((pokemon) => pokemon.num === 201);
+assert.equal(unownForms.length, 28, 'All 28 Unown letter and punctuation forms must be covered');
+for (const pokemon of unownForms) {
+  const table = buildPokemonDetailHeroTable(pokemon, true);
+  assert.equal(
+    formatPokemonDisplayName(table.formName),
+    formatPokemonDisplayName(pokemon.name),
+    `The shared Details and Stats Ranking name must include Unown for form ${pokemon.form}`
+  );
+}
 const assets = JSON.parse(await readFile(resolve(import.meta.dirname, '../../../api/data/assets.json'), 'utf8'));
 const assetsById = new Map(assets.map((asset) => [asset.id, asset]));
 const findExactAsset = (id, form) => {
@@ -106,6 +118,17 @@ assert.deepEqual(
   }),
   ['go/150:armor', 'official/150'],
   'Mewtwo Armor must display its exact GO asset before species-level fallbacks'
+);
+assert.deepEqual(
+  buildPokemonDetailImageCandidates({
+    preferredImage: 'canonical/150',
+    pokemonGoImage: 'go/150',
+    officialImage: 'canonical/150',
+    hybridImage: '',
+    fullAssetImage: 'sprite/150',
+  }),
+  ['canonical/150', 'go/150', 'sprite/150'],
+  'Duplicate or empty candidates must not change the first available image order on either route'
 );
 assert.equal(
   findPokemonDetailCanonicalForm(mewtwoCanonicalForms, {
@@ -277,7 +300,7 @@ const [pokemonPage, statsRankingPage, formComponent, toolsFind, toolsFormSelect,
   ]);
 
 const profileImageResolver = await readFile(
-  new URL('../../src/utils/pokemon-detail-profile-images.ts', import.meta.url),
+  new URL('../../src/utils/pokemon/pokemon-detail-profile-images.ts', import.meta.url),
   'utf8'
 );
 

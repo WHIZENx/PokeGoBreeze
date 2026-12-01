@@ -1,7 +1,7 @@
 import React from 'react';
 import IconType from '../Sprites/Icon/Type/Type';
-import { capitalize } from '../../utils/utils';
-import { combineClasses, isIncludeList } from '../../utils/extension';
+import { capitalize } from '../../utils/helpers/utils';
+import { combineClasses, isIncludeList } from '../../utils/extensions/extension';
 
 interface QuickTypeSelectProps {
   types: string[];

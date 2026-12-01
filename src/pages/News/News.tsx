@@ -1,5 +1,7 @@
-import { getApiErrorMessage } from '../../services/api-error';
+import { getApiErrorMessage } from '../../services/api/api-error';
 import React, { useEffect, useRef, useState } from 'react';
+
+import { formatPokemonDisplayName, formatPokemonDisplayNameWithForm } from '../../utils/pokemon/pokemon-display-name';
 
 import './News.scss';
 import {
@@ -9,7 +11,7 @@ import {
   getTime,
   getValidPokemonImgPath,
   splitAndCapitalize,
-} from '../../utils/utils';
+} from '../../utils/helpers/utils';
 import {
   combineClasses,
   getValueOrDefault,
@@ -18,8 +20,8 @@ import {
   isNumber,
   toNumber,
   UniqValueInArray,
-} from '../../utils/extension';
-import APIService from '../../services/api.service';
+} from '../../utils/extensions/extension';
+import APIService from '../../services/api/api.service';
 import { DateEvent, TitleName } from './enums/item-type.enum';
 import { IInformation, ITicketReward, RewardPokemon } from '../../core/models/information';
 import { TicketRewardType } from '../../core/enums/information.enum';
@@ -101,9 +103,9 @@ const News = () => {
     if (reward?.type === TicketRewardType.Item && reward.item?.item) {
       result = reward?.item?.item.replace('ITEM_', '').replace('FREE_', '');
     } else if (reward?.type === TicketRewardType.Pokemon) {
-      result = `#${reward.pokemon?.id}_${reward.pokemon?.pokemonId}${
-        reward.pokemon?.form && !isEqual(reward.pokemon?.form, formNormal()) ? `_${reward.pokemon?.form}` : ''
-      }`.replace(/_MR_/i, '_MR._');
+      return reward.pokemon
+        ? `#${reward.pokemon.id} ${formatPokemonDisplayNameWithForm(reward.pokemon.pokemonId, reward.pokemon.form)}`
+        : '';
     } else if (reward?.type === TicketRewardType.PokeCoin) {
       result = splitAndCapitalize(getKeyWithData(TicketRewardType, TicketRewardType.PokeCoin), /(?=[A-Z])/, '_');
     } else if (reward?.type === TicketRewardType.Stardust) {
@@ -124,7 +126,7 @@ const News = () => {
           .replace(/_\d{1}$/, '');
       }
     } else if (reward?.type === TicketRewardType.Candy) {
-      result = `#${reward.candy?.id}_${reward.candy?.pokemonId}`.replace(/_MR_/i, '_MR._');
+      return reward.candy ? `#${reward.candy.id} ${formatPokemonDisplayName(reward.candy.pokemonId)}` : '';
     }
     return splitAndCapitalize(result, '_', ' ');
   };

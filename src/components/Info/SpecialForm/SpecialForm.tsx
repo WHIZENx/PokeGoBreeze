@@ -1,11 +1,12 @@
 import React, { Fragment, useId, useMemo, useState } from 'react';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import { Collapse } from '@mui/material';
-import APIService from '../../../services/api.service';
-import { getKeyWithData, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/utils';
+import APIService from '../../../services/api/api.service';
+import { getKeyWithData, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/helpers/utils';
 import './SpecialForm.scss';
 import { Form, IForm } from '../../../core/models/API/form.model';
 import { IFormSpecialComponent } from '../../models/component.model';
-import { isEqual, isNotEmpty, isUndefined } from '../../../utils/extension';
+import { isEqual, isNotEmpty, isUndefined } from '../../../utils/extensions/extension';
 import { IMegaLevelBenefit, TempEvo } from '../../../core/models/evolution.model';
 import { PokemonType } from '../../../enums/type.enum';
 import { LinkToTop } from '../../Link/LinkToTop';
@@ -13,7 +14,7 @@ import IconType from '../../Sprites/Icon/Type/Type';
 import useCombats from '../../../composables/useCombats';
 import usePokemon from '../../../composables/usePokemon';
 import useAssets from '../../../composables/useAssets';
-import { sortAnimationSources } from '../../../utils/pokemon-animation-assets';
+import { sortAnimationSources } from '../../../utils/assets/pokemon-animation-assets';
 import { useImageSourceSequence } from '../../../utils/hooks/useImageSourceSequence';
 
 interface SpecialFormPokemonImageProps {
@@ -97,7 +98,7 @@ const SpecialFormPokemonImage = ({ id, form }: SpecialFormPokemonImageProps) => 
       data-testid="mega-evolution-pokemon-image"
       height="96"
       width="96"
-      alt={splitAndCapitalize(form.name, '-', ' ')}
+      alt={formatPokemonDisplayName(form.name)}
       src={activeSource}
       loading="lazy"
       decoding="async"
@@ -211,7 +212,7 @@ const SpecialForm = (props: IFormSpecialComponent) => {
                       <div className="tw-min-w-0">
                         <b className="tw-block tw-text-sm">#{props.id}</b>
                         <b className="link-title tw-block tw-text-lg tw-leading-tight">
-                          {splitAndCapitalize(value.name, '-', ' ')}
+                          {formatPokemonDisplayName(value.name)}
                         </b>
                         {quest.energyVariant && (
                           <span className="caption tw-mt-1 tw-block">Mega Energy {quest.energyVariant}</span>

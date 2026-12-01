@@ -1,4 +1,4 @@
-import { formatPokemonDisplayName } from '../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../utils/pokemon/pokemon-display-name';
 import { IPokemonData } from './pokemon.model';
 
 export interface IPokemonSearching {

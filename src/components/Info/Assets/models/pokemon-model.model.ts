@@ -1,5 +1,5 @@
 import { IImage } from '../../../../core/models/asset.model';
-import { getValueOrDefault, isEqual } from '../../../../utils/extension';
+import { getValueOrDefault, isEqual } from '../../../../utils/extensions/extension';
 
 export interface IPokemonModelComponent {
   name: string;

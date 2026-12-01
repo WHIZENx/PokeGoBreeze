@@ -1,5 +1,5 @@
 import { useSnackbar } from '../../../contexts/snackbar.context';
-import { getApiErrorMessage } from '../../../services/api-error';
+import { getApiErrorMessage } from '../../../services/api/api-error';
 import React, { useEffect, useRef, useState } from 'react';
 import { Checkbox } from '@mui/material';
 import DoneIcon from '@mui/icons-material/Done';
@@ -8,7 +8,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useSearchParams } from 'react-router-dom';
 import { ConditionalStyles, TableStyles } from 'react-data-table-component';
 
-import APIService from '../../../services/api.service';
+import APIService from '../../../services/api/api.service';
 import '../../../components/Info/PokemonDetailLayout.scss';
 import {
   capitalize,
@@ -17,15 +17,15 @@ import {
   getCustomThemeDataTable,
   getKeyWithData,
   isSpecialFormType,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 import Stats from '../../../components/Info/Stats/Stats';
 import TableMove from '../../../components/Commons/Tables/Move/MoveTable';
 import { IPokemonStatsRanking } from '../../../core/models/stats.model';
 import { useTitle } from '../../../utils/hooks/useTitle';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import { ColumnType, PokemonType, TypeAction } from '../../../enums/type.enum';
 import { TableColumnModify } from '../../../utils/models/overrides/data-table.model';
-import { getValueOrDefault, isNullOrUndefined, toNumber } from '../../../utils/extension';
+import { getValueOrDefault, isNullOrUndefined, toNumber } from '../../../utils/extensions/extension';
 import { LinkToTop } from '../../../components/Link/LinkToTop';
 import PokemonIconType from '../../../components/Sprites/PokemonIconType/PokemonIconType';
 import type {
@@ -43,13 +43,13 @@ import { formNormal } from '../../../utils/helpers/options-context.helpers';
 import InputReleased from '../../../components/Commons/Inputs/InputReleased';
 import FormControlMui from '../../../components/Commons/Forms/FormControlMui';
 import PokemonTableIcon from '../../../components/Sprites/PokemonTableIcon/PokemonTableIcon';
-import { formatPokemonDisplayName } from '../../../utils/pokemon-display-name';
+import { formatPokemonDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import PokemonDetailHero from '../../../components/Info/PokemonDetailHero';
 import { getPokemonClassificationLabels } from '../../../components/Info/ClassificationBadge';
 import StableHeightSection from '../../../components/Layout/StableHeightSection';
-import { buildPokemonDetailHeroTable } from '../../../utils/pokemon-detail-hero';
-import { findPokemonDetailMoveRanking } from '../../../utils/pokemon-detail-presentation';
-import { buildPokemonDetailProfileImagePresentation } from '../../../utils/pokemon-detail-profile-images';
+import { buildPokemonDetailHeroTable } from '../../../utils/pokemon/pokemon-detail-hero';
+import { findPokemonDetailMoveRanking } from '../../../utils/pokemon/pokemon-detail-presentation';
+import { buildPokemonDetailProfileImagePresentation } from '../../../utils/pokemon/pokemon-detail-profile-images';
 
 const columnPokemon = createDataRows<TableColumnModify<IPokemonStatsRanking>>(
   {

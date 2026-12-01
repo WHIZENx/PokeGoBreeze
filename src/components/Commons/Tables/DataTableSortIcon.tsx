@@ -1,5 +1,5 @@
 import React from 'react';
-import { combineClasses } from '../../../utils/extension';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 interface DataTableSortIconProps {
   direction: 'asc' | 'desc';

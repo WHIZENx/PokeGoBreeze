@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { ICardTypeComponent } from '../models/component.model';
 import { CardType, MoveType } from '../../enums/type.enum';
-import { combineClasses, getValueOrDefault } from '../../utils/extension';
-import { getKeyWithData, getWeatherDisplayName, splitAndCapitalize } from '../../utils/utils';
+import { combineClasses, getValueOrDefault } from '../../utils/extensions/extension';
+import { getKeyWithData, getWeatherDisplayName, splitAndCapitalize } from '../../utils/helpers/utils';
 import IconType from '../Sprites/Icon/Type/Type';
-import APIService from '../../services/api.service';
+import APIService from '../../services/api/api.service';
 import useCombats from '../../composables/useCombats';
 import { ICombat } from '../../core/models/combat.model';
 

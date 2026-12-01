@@ -1,8 +1,8 @@
 import React from 'react';
 import { IPokemonIconTypeComponent } from '../../models/component.model';
 import { PokemonType } from '../../../enums/type.enum';
-import APIService from '../../../services/api.service';
-import { combineClasses } from '../../../utils/extension';
+import APIService from '../../../services/api/api.service';
+import { combineClasses } from '../../../utils/extensions/extension';
 
 const PokemonIconType = (props: IPokemonIconTypeComponent) => {
   const getIconType = (src: string, className: string, alt: string) => (

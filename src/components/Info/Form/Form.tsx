@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { IStatsAtk, IStatsDef, IStatsProd, IStatsSta } from '../../../core/models/stats.model';
 import { useDispatch } from 'react-redux';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Params } from '../../../utils/constants';
+import { Params } from '../../../utils/configs/constants';
 import {
   getDataWithKey,
   getFormFromForms,
   getPokemonFormWithNoneSpecialForm,
   isSpecialFormType,
-} from '../../../utils/utils';
+} from '../../../utils/helpers/utils';
 
 import Gender, { GenderSkeleton, getGenderSpriteCandidates } from '../Gender';
 import Stats, { type StatsSnapshot } from '../Stats/Stats';
@@ -20,7 +20,7 @@ import Evolution from '../Evolution/Evolution';
 import FromChange from '../FormChange/FormChange';
 import { IFormInfoComponent } from '../../models/component.model';
 import { PokemonType, TypeSex } from '../../../enums/type.enum';
-import { combineClasses, getValueOrDefault, isEqual, isInclude, isNotEmpty } from '../../../utils/extension';
+import { combineClasses, getValueOrDefault, isEqual, isInclude, isNotEmpty } from '../../../utils/extensions/extension';
 import { EqualMode, IncludeMode } from '../../../utils/enums/string.enum';
 import SpecialForm from '../SpecialForm/SpecialForm';
 import { SearchingActions } from '../../../store/actions';
@@ -39,12 +39,12 @@ import { IPokemonGenderRatio } from '../../../core/models/pokemon.model';
 import { preloadFirstAvailableImage } from '../../../utils/hooks/usePreloadedImage';
 import StableHeightSection from '../../Layout/StableHeightSection';
 import EncounterTraining from '../Encounter/EncounterTraining';
-import { findPokemonGoFormIdentityMatch } from '../../../utils/pokemon-form-identity';
+import { findPokemonGoFormIdentityMatch } from '../../../utils/pokemon/pokemon-form-identity';
 import TrainingCosts from '../TrainingCosts/TrainingCosts';
 import EvolutionSupplementSkeleton from '../Evolution/EvolutionSupplementSkeleton';
-import APIService from '../../../services/api.service';
-import { getSpeciesGenderRatio } from '../../../utils/pokemon-detail-form';
-import { findPokemonDetailMoveRanking } from '../../../utils/pokemon-detail-presentation';
+import APIService from '../../../services/api/api.service';
+import { getSpeciesGenderRatio } from '../../../utils/pokemon/pokemon-detail-form';
+import { findPokemonDetailMoveRanking } from '../../../utils/pokemon/pokemon-detail-presentation';
 
 const unavailablePokemonMoves: PokemonMoves = {
   fastMoves: [],

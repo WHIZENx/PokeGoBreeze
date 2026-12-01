@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { camelCase, splitAndCapitalize } from '../../../utils/utils';
+import { camelCase, splitAndCapitalize } from '../../../utils/helpers/utils';
 import { ISelectTypeComponent } from '../models/component.model';
 import Card from '../../Card/Card';
-import { isIncludeList } from '../../../utils/extension';
+import { isIncludeList } from '../../../utils/extensions/extension';
 import { IncludeMode } from '../../../utils/enums/string.enum';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';

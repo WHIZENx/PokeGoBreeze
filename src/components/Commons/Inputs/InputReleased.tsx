@@ -1,8 +1,8 @@
 import React from 'react';
 import FormControlMui from '../Forms/FormControlMui';
 import { Checkbox, Switch } from '@mui/material';
-import { combineClasses } from '../../../utils/extension';
-import APIService from '../../../services/api.service';
+import { combineClasses } from '../../../utils/extensions/extension';
+import APIService from '../../../services/api/api.service';
 import { SwitchReleasedComponent } from '../models/component.model';
 import useIcon from '../../../composables/useIcon';
 
