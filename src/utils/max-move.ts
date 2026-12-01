@@ -1,4 +1,5 @@
 import { ICombat } from '../core/models/combat.model';
+import type { MaxMoveUpgradeCost } from '../core/models/pokemon.model';
 import { MaxMoveEffect, MaxMoveType, MaxMoveVariant } from '../enums/type.enum';
 
 export const defaultMaxMoveLevel = 3;
@@ -38,19 +39,18 @@ export const formatMaxMoveEffect = (move: Pick<ICombat, 'maxMoveEffect'> | undef
 export const formatMaxMoveLevelSummary = (move: Pick<ICombat, 'maxMoveEffect' | 'maxMoveLevels'>) =>
   (move.maxMoveLevels ?? []).map((value) => formatMaxMoveEffect(move, value)).join(' / ');
 
-export const formatMaxMoveUpgradeCosts = (move: Pick<ICombat, 'maxMoveCosts' | 'maxMoveType'>) =>
-  (move.maxMoveCosts ?? [])
-    .map((cost) => {
-      if (move.maxMoveType === MaxMoveType.Attack && cost.level === 1) {
-        return 'Lv. 1: Base move';
-      }
-      const values = [
-        cost.mpCost ? `${cost.mpCost} MP` : undefined,
-        cost.candyCost ? `${cost.candyCost} Candy` : undefined,
-        cost.xlCandyCost ? `${cost.xlCandyCost} XL Candy` : undefined,
-        cost.stardustCost ? `${cost.stardustCost.toLocaleString()} Stardust` : undefined,
-      ].filter(Boolean);
-      const reward = cost.xpReward ? ` (+${cost.xpReward.toLocaleString()} XP)` : '';
-      return `Lv. ${cost.level}: ${values.join(' + ')}${reward}`;
-    })
-    .join(' · ');
+export const formatMaxMoveTrainingCost = (cost: MaxMoveUpgradeCost, moveType: MaxMoveType | undefined) => {
+  if (moveType === MaxMoveType.Attack && cost.level === 1) {
+    return 'Base move';
+  }
+  const resources = [
+    cost.mpCost ? `${cost.mpCost} MP` : undefined,
+    cost.candyCost ? `${cost.candyCost} Candy` : undefined,
+    cost.xlCandyCost ? `${cost.xlCandyCost} XL Candy` : undefined,
+    cost.stardustCost ? `${cost.stardustCost.toLocaleString()} Stardust` : undefined,
+  ]
+    .filter(Boolean)
+    .join(' + ');
+  const reward = cost.xpReward ? ` (+${cost.xpReward.toLocaleString()} XP)` : '';
+  return `${resources}${reward}`.trim() || '—';
+};
