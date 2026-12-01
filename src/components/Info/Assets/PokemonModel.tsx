@@ -222,50 +222,47 @@ const PokemonAssetComponent = (props: IAssetPokemonModelComponent) => {
           ) : (
             <Fragment>
               {visiblePokeAssets.map((assets) => (
-                <div key={assets.form} className="group-model tw-flex tw-w-fit tw-flex-col tw-items-center">
-                  <div className="tw-flex tw-flex-wrap tw-w-full tw-items-center">
-                    {assets.image.map((value) => {
-                      return (
+                <div key={assets.form} className="group-model tw-w-fit tw-max-w-full tw-overflow-x-auto">
+                  <div className="tw-w-max">
+                    <div className="tw-flex">
+                      {assets.image.map((value) => (
                         <div
                           key={`${assets.form}:${value.gender ?? GenderType.GenderLess}:${value.default}`}
-                          className={combineClasses(
-                            'tw-inline-block',
-                            value.gender === GenderType.GenderLess ? 'tw-w-full' : 'tw-w-auto'
-                          )}
+                          className="sub-group-model tw-flex tw-flex-none tw-flex-col"
                         >
-                          <div className="sub-group-model">
-                            {gender && !gender.genderlessPercent && (
-                              <div className="gender">
-                                {value.gender === GenderType.GenderLess ? (
-                                  <Fragment>
-                                    {gender.malePercent !== 0 && <MaleIcon className="tw-text-accent-blue" />}
-                                    {gender.femalePercent !== 0 && <FemaleIcon className="tw-text-accent-red" />}
-                                  </Fragment>
-                                ) : (
-                                  <Fragment>
-                                    {value.gender === GenderType.Male ? (
-                                      <MaleIcon className="tw-text-accent-blue" />
-                                    ) : (
-                                      <FemaleIcon className="tw-text-accent-red" />
-                                    )}
-                                  </Fragment>
-                                )}
-                              </div>
-                            )}
-                            <div className={combineClasses('model', value.shiny ? 'tw-w-1/2' : 'tw-w-full')}>
+                          {gender && !gender.genderlessPercent && (
+                            <div className="gender">
+                              {value.gender === GenderType.GenderLess ? (
+                                <Fragment>
+                                  {gender.malePercent !== 0 && <MaleIcon className="tw-text-accent-blue" />}
+                                  {gender.femalePercent !== 0 && <FemaleIcon className="tw-text-accent-red" />}
+                                </Fragment>
+                              ) : (
+                                <Fragment>
+                                  {value.gender === GenderType.Male ? (
+                                    <MaleIcon className="tw-text-accent-blue" />
+                                  ) : (
+                                    <FemaleIcon className="tw-text-accent-red" />
+                                  )}
+                                </Fragment>
+                              )}
+                            </div>
+                          )}
+                          <div className="tw-flex">
+                            <div className="model">
                               {renderGender(getPokemonAssetImageCandidates(value.default, value.pokemonId), 'Default')}
                             </div>
                             {value.shiny && (
-                              <div className="model tw-text-center">
+                              <div className="model">
                                 {renderGender(getPokemonAssetImageCandidates(value.shiny, value.pokemonId), 'Shiny')}
                               </div>
                             )}
                           </div>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                    <div className="desc tw-text-black">{splitAndCapitalize(assets.form, '_', ' ')}</div>
                   </div>
-                  <div className="desc tw-text-black">{splitAndCapitalize(assets.form, '_', ' ')}</div>
                 </div>
               ))}
               {hasMoreAssetGroups && (

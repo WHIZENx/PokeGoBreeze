@@ -168,6 +168,10 @@
   @apply tw-z-2;
 }
 
+.evolution-skeleton-connector :is(.evo-arrow-details, .evo-arrow-requirements) {
+  @apply tw-border-surface-skeleton-page;
+}
+
 .evolution-skeleton-connector .evo-arrow-details--target {
   transform: translate(-1rem, calc(50% + 0.25rem));
 }

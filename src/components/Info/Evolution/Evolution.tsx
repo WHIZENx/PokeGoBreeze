@@ -145,7 +145,7 @@ const renderEvolutionConnector = (
     key={sourceIndex}
     labels={anchor === 'source' ? { start: details } : anchor === 'target' ? { end: details } : { middle: details }}
     strokeWidth={2}
-    {...(isSkeleton ? { color: 'var(--text-secondary)' } : {})}
+    {...(isSkeleton ? { color: 'var(--skeleton-page-background)' } : {})}
     divContainerProps={
       {
         className: isSkeleton ? 'evolution-connector evolution-skeleton-connector' : 'evolution-connector',
