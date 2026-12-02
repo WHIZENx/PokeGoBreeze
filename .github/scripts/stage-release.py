@@ -98,7 +98,10 @@ def select(branch, commit):
         recorded_commit = recorded[latest]["sha"]
         if recorded_commit != sha:
             raise ValueError(f"Stage version {name} already belongs to {recorded_commit}")
-        decision = "cleanup"
+        if is_success(recorded[latest]):
+            print(f"Stage already verified release/{name} at {sha}")
+            return {"decision": "skip"}
+        decision = "record"
 
     print(f"Stage will {decision} release/{name} at {sha}")
     return {"decision": decision, "branch": f"release/{name}", "commit": sha}
@@ -128,12 +131,6 @@ def record(branch, commit, version):
             )
         github(f"deployments/{deployment['id']}/statuses", status)
     print(f"Verified stage version {version} at {commit}, deployment {deployment['id']}")
-
-    remote_branch = "refs/heads/" + branch
-    remote = git("ls-remote", "--refs", "origin", remote_branch).stdout.strip()
-    if remote:
-        git("push", "origin", f"--force-with-lease={remote_branch}:{commit}", f":{remote_branch}")
-    print(f"Verified stage version {version} at {commit}. Release branch cleanup is complete.")
 
 
 def main():
