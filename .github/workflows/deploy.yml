@@ -155,8 +155,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ needs.resolve.outputs.commit }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
 
       - uses: actions/setup-node@v5
         with:
@@ -195,8 +200,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ needs.resolve.outputs.commit }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
 
       - uses: actions/setup-node@v5
         with:
@@ -272,8 +282,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ needs.resolve.outputs.commit }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
 
       - uses: actions/setup-node@v5
         with:
