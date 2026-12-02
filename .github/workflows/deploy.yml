@@ -1,43 +1,217 @@
 name: Deploy
+run-name: Deploy ${{ inputs.stage_branch || inputs.release_tag || github.ref_name }}
 
 on:
   push:
-    branches: [main, stage, develop]
+    branches: [develop]
+    tags: ['prod-*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing production tag to build and deploy
+        type: string
+      release_commit:
+        description: Expected commit supplied by the tag or stage branch workflow
+        type: string
+      stage_branch:
+        description: Stage release branch (develop only)
+        type: string
   pull_request:
+
+concurrency:
+  group: deploy-web-${{ inputs.stage_branch && 'stage' || inputs.release_tag && 'production' || github.ref }}
+  cancel-in-progress: false
 
 env:
   CI: true
   NODE_OPTIONS: --max_old_space_size=4096
   NODE_VERSION: '24.23.0'
-  # App env vars (available to all jobs via global env)
-  REACT_APP_DEPLOYMENT_MODE: ${{ github.ref_name == 'main' && 'production' || github.ref_name == 'stage' && 'staging' || 'development' }}
-  REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
-  REACT_APP_EDGE_READ_TOKEN: ${{ secrets.REACT_APP_EDGE_READ_TOKEN }}
-  # Public API aliases are branch-specific. Keep this explicit so non-Vercel
-  # builders (Firebase Hosting and PR previews) receive the same API endpoint.
-  REACT_APP_DATA_API_URL: ${{ github.ref_name == 'main' && 'https://pokego-breeze-api.vercel.app' || github.ref_name == 'stage' && 'https://pokego-breeze-api-stage.vercel.app' || 'https://pokego-breeze-api-develop.vercel.app' }}
+  # Defaults for Firebase PR previews.
+  REACT_APP_DEPLOYMENT_MODE: development
+  REACT_APP_DATA_API_URL: https://pokego-breeze-api-develop.vercel.app
 
 jobs:
-  # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 1 – Vercel: update Edge Config + deploy the pushed branch
-  # Branches: main (production) | stage (staging) | develop (development)
-  # ─────────────────────────────────────────────────────────────────────────────
-  deploy-vercel:
-    if: |
-      github.event_name != 'pull_request' &&
-      (github.ref_name == 'main' || github.ref_name == 'stage' || github.ref_name == 'develop')
+  resolve:
+    if: github.event_name != 'pull_request' && github.event.deleted != true
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    environment: ${{ github.ref_name == 'main' && 'production' ||
-      github.ref_name == 'stage' && 'stage' ||
-      github.ref_name == 'develop' && 'development' }}
+    outputs:
+      target: ${{ steps.ref.outputs.target }}
+      commit: ${{ steps.ref.outputs.commit }}
+      tag: ${{ steps.ref.outputs.tag }}
+      stage-decision: ${{ steps.stage.outputs.decision }}
+      stage-branch: ${{ steps.stage.outputs.branch }}
+      stage-commit: ${{ steps.stage.outputs.commit }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select stage release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' && inputs.stage_branch != ''
+        id: stage
+        env:
+          STAGE_BRANCH: ${{ inputs.stage_branch }}
+          EXPECTED_COMMIT: ${{ inputs.release_commit }}
+        run: python3 .github/scripts/stage-release.py select "$STAGE_BRANCH" "$EXPECTED_COMMIT"
+      - name: Resolve deployment commit
+        id: ref
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+          EXPECTED_COMMIT: ${{ inputs.release_commit }}
+          STAGE_BRANCH: ${{ inputs.stage_branch }}
+          STAGE_DECISION: ${{ steps.stage.outputs.decision }}
+          STAGE_RELEASE: ${{ steps.stage.outputs.branch }}
+          STAGE_COMMIT: ${{ steps.stage.outputs.commit }}
+        run: |
+          TAG=""
+          if [[ -n "$STAGE_BRANCH" ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/develop || "$GITHUB_EVENT_NAME" != workflow_dispatch || -n "$REQUESTED_TAG" ]]; then
+              echo "::error::Stage releases must be dispatched from develop with only a stage branch and its commit"
+              exit 1
+            fi
+            if [[ "$STAGE_DECISION" == deploy ]]; then
+              {
+                echo "target=stage"
+                echo "commit=$STAGE_COMMIT"
+                echo "tag=stage-${STAGE_RELEASE#release/}"
+              } >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          case "$GITHUB_REF" in
+            refs/tags/*)
+              test "$GITHUB_EVENT_NAME" = push
+              TAG="$GITHUB_REF_NAME"
+              ;;
+            refs/heads/main)
+              test "$GITHUB_EVENT_NAME" = workflow_dispatch
+              TAG="${REQUESTED_TAG:?Specify a production release tag}"
+              ;;
+            refs/heads/develop)
+              test -z "$REQUESTED_TAG"
+              test -z "$EXPECTED_COMMIT"
+              ;;
+            *)
+              echo "::error::Unsupported deployment ref"
+              exit 1
+              ;;
+          esac
+
+          TARGET="$GITHUB_REF_NAME"
+          COMMIT="$(git rev-parse HEAD)"
+          if [[ -n "$TAG" ]]; then
+            if [[ ! "$TAG" =~ ^prod-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Expected a tag such as prod-6.0.0"
+              exit 1
+            fi
+            TAG_REF="refs/tags/$TAG"
+            COMMIT="$(git rev-parse --verify "$TAG_REF^{commit}")"
+            if [[ "$GITHUB_EVENT_NAME" == push && "$COMMIT" != "$(git rev-parse HEAD)" ]]; then
+              echo "::error::The tag does not match the commit from the push event"
+              exit 1
+            fi
+            if [[ -n "$EXPECTED_COMMIT" && "$COMMIT" != "$EXPECTED_COMMIT" ]]; then
+              echo "::error::The tag changed since its deployment was requested"
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main; then
+              echo "::error::The production tag must point to a commit on main"
+              exit 1
+            fi
+            TARGET=main
+          fi
+
+          {
+            echo "target=$TARGET"
+            echo "commit=$COMMIT"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
+
+  dispatch-production:
+    needs: resolve
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+    steps:
+      - name: Start production deployment from main
+        run: |
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f "release_tag=$RELEASE_TAG" -f "release_commit=$RELEASE_COMMIT"
+
+  verify-release:
+    needs: resolve
+    if: github.ref_type == 'branch' && (needs.resolve.outputs.target == 'main' || needs.resolve.outputs.target == 'stage')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
 
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm run audit:prod
+
+      - name: Lint code and styles
+        run: npm run lint
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+  deploy-vercel:
+    needs: [resolve, verify-release]
+    if: |
+      !cancelled() && github.ref_type == 'branch' && needs.resolve.result == 'success' && needs.resolve.outputs.target != '' &&
+      (needs.resolve.outputs.target == 'develop' || needs.verify-release.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: ${{ needs.resolve.outputs.target == 'main' && 'production' ||
+      needs.resolve.outputs.target == 'stage' && 'stage' || 'development' }}
+    env:
+      DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+      REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
+      REACT_APP_DEPLOYMENT_MODE: ${{ needs.resolve.outputs.target == 'main' && 'production' || needs.resolve.outputs.target == 'stage' && 'staging' || 'development' }}
+      REACT_APP_DATA_API_URL: ${{ needs.resolve.outputs.target == 'main' && 'https://pokego-breeze-api.vercel.app' || needs.resolve.outputs.target == 'stage' && 'https://pokego-breeze-api-stage.vercel.app' || 'https://pokego-breeze-api-develop.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
 
       - name: Install mongosh
         run: npm install -g mongosh
@@ -53,7 +227,7 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
-      - name: Deploy pushed branch to Vercel
+      - name: Deploy selected commit to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
@@ -61,48 +235,71 @@ jobs:
         run: |
           CLI_TOKEN="$VERCEL_TOKEN"
           unset VERCEL_TOKEN
-          if [[ "$GITHUB_REF_NAME" == "main" ]]; then
+          if [[ "$DEPLOY_TARGET" == "main" ]]; then
             vercel pull --yes --environment=production --token="$CLI_TOKEN"
-            DEPLOYMENT_URL=$(vercel deploy --prod --force --token="$CLI_TOKEN")
-            ALIAS=poke-go-breeze.vercel.app
+            DEPLOYMENT_URL=$(vercel deploy --prod --skip-domain --force \
+              --meta githubDeployment=1 --meta "githubCommitRef=$DEPLOY_TARGET" \
+              --meta "releaseTag=$RELEASE_TAG" --meta "releaseCommit=$RELEASE_COMMIT" \
+              --token="$CLI_TOKEN")
+            printf '### Vercel Web\n- Release tag: `%s`\n- Web commit: `%s`\n- Deployment: %s\n' \
+              "$RELEASE_TAG" "$RELEASE_COMMIT" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+            vercel promote "$DEPLOYMENT_URL" --yes --token="$CLI_TOKEN"
           else
-            vercel pull --yes --environment=preview --git-branch="$GITHUB_REF_NAME" --token="$CLI_TOKEN"
+            vercel pull --yes --environment=preview --git-branch="$DEPLOY_TARGET" --token="$CLI_TOKEN"
             DEPLOYMENT_URL=$(vercel deploy --force \
               --local-config=vercel.preview.json \
+              --meta githubDeployment=1 --meta "githubCommitRef=$DEPLOY_TARGET" \
               --build-env REACT_APP_DEPLOYMENT_MODE="$REACT_APP_DEPLOYMENT_MODE" \
               --build-env REACT_APP_DATA_API_URL="$REACT_APP_DATA_API_URL" \
               --token="$CLI_TOKEN")
-            ALIAS="poke-go-breeze-${GITHUB_REF_NAME}.vercel.app"
+            ALIAS="poke-go-breeze-${DEPLOY_TARGET}.vercel.app"
+            vercel alias set "$DEPLOYMENT_URL" "$ALIAS" --token="$CLI_TOKEN"
+            if [[ "$DEPLOY_TARGET" == stage ]]; then
+              curl --fail --silent --show-error --retry 5 --retry-all-errors "https://$ALIAS/" --output /dev/null
+              printf '### Vercel stage\n- Release: `%s`\n- Web commit: `%s`\n- Deployment: %s\n' \
+                "$RELEASE_TAG" "$RELEASE_COMMIT" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
-          vercel alias set "$DEPLOYMENT_URL" "$ALIAS" --token="$CLI_TOKEN"
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 2 – Firebase Hosting: build & deploy on push
-  # Branches: main (production) | stage (staging) | develop (development)
+  # Firebase Hosting: build and deploy the selected commit
   # ─────────────────────────────────────────────────────────────────────────────
   deploy-firebase:
-    if: |
-      github.event_name != 'pull_request' &&
-      (github.ref_name == 'main' || github.ref_name == 'stage' || github.ref_name == 'develop')
-    needs: deploy-vercel
+    needs: [resolve, deploy-vercel]
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    environment: ${{ github.ref_name == 'main' && 'production' ||
-      github.ref_name == 'stage' && 'stage' ||
-      github.ref_name == 'develop' && 'development' }}
+    environment: ${{ needs.resolve.outputs.target == 'main' && 'production' ||
+      needs.resolve.outputs.target == 'stage' && 'stage' || 'development' }}
+    env:
+      DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+      REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
+      REACT_APP_EDGE_READ_TOKEN: ${{ secrets.REACT_APP_EDGE_READ_TOKEN }}
+      REACT_APP_DEPLOYMENT_MODE: ${{ needs.resolve.outputs.target == 'main' && 'production' || needs.resolve.outputs.target == 'stage' && 'staging' || 'development' }}
+      REACT_APP_DATA_API_URL: ${{ needs.resolve.outputs.target == 'main' && 'https://pokego-breeze-api.vercel.app' || needs.resolve.outputs.target == 'stage' && 'https://pokego-breeze-api-stage.vercel.app' || 'https://pokego-breeze-api-develop.vercel.app' }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out verified deployment source
+        env:
+          DEPLOY_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: bash .github/scripts/checkout-deploy.sh "$DEPLOY_TARGET" "$RELEASE_COMMIT"
 
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
 
       - name: Audit production dependencies
+        if: needs.resolve.outputs.target == 'develop'
         run: npm run audit:prod
 
       - name: Install Firebase CLI
@@ -111,13 +308,14 @@ jobs:
       - name: Set Firebase target
         id: config
         run: |
-          case "${{ github.ref_name }}" in
+          case "$DEPLOY_TARGET" in
             main)    echo "target=pokego-breeze" ;;
             stage)   echo "target=pokego-breeze-stage" ;;
             develop) echo "target=pokego-breeze-develop" ;;
           esac >> $GITHUB_OUTPUT
 
       - name: Lint
+        if: needs.resolve.outputs.target == 'develop'
         run: npm run lint
 
       - name: Build
@@ -133,24 +331,34 @@ jobs:
           grep -R --fixed-strings --quiet "$REACT_APP_DATA_API_URL" dist/static/js
 
       - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_TARGET: ${{ steps.config.outputs.target }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
+          MESSAGE="Ref: ${RELEASE_TAG:-$DEPLOY_TARGET} | RunID: $GITHUB_RUN_ID | SHA: $RELEASE_COMMIT"
           firebase deploy \
             --project pokego-breeze \
-            --only hosting:${{ steps.config.outputs.target }} \
-            --non-interactive \
-            --token ${{ secrets.FIREBASE_TOKEN }} \
-            -m "Branch: ${{ github.ref_name }} | RunID: ${{ github.run_id }} | SHA: ${{ github.sha }}"
+            --only "hosting:$FIREBASE_TARGET" \
+            --non-interactive --json \
+            --token "$FIREBASE_TOKEN" \
+            -m "$MESSAGE" > "$RUNNER_TEMP/firebase-deploy.json" || {
+              jq -r '.error // "Firebase Hosting deploy failed"' "$RUNNER_TEMP/firebase-deploy.json" >&2
+              exit 1
+            }
+          HOSTING_VERSION=$(jq -er '.result.hosting | strings | select(length > 0)' "$RUNNER_TEMP/firebase-deploy.json")
+          printf '### Firebase Hosting\n- Ref: `%s`\n- Web commit: `%s`\n- Hosting version: `%s`\n' \
+            "${RELEASE_TAG:-$DEPLOY_TARGET}" "$RELEASE_COMMIT" "$HOSTING_VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
         with:
-          name: build-${{ github.ref_name }}-${{ github.sha }}
+          name: build-${{ needs.resolve.outputs.tag || needs.resolve.outputs.target }}-${{ needs.resolve.outputs.commit }}-${{ github.run_attempt }}
           path: dist
           retention-days: 7
 
       - name: Verify Firebase Hosting route
         run: |
-          case "${{ github.ref_name }}" in
+          case "$DEPLOY_TARGET" in
             main)    HOST="https://pokego-breeze.web.app" ;;
             stage)   HOST="https://pokego-breeze-stage.web.app" ;;
             develop) HOST="https://pokego-breeze-develop.web.app" ;;
@@ -164,7 +372,7 @@ jobs:
           grep --fixed-strings --ignore-case --quiet \
             "cache-control: public, max-age=0, must-revalidate" \
             "$HEADERS_FILE"
-          if [[ "$GITHUB_REF_NAME" != "main" ]]; then
+          if [[ "$DEPLOY_TARGET" != "main" ]]; then
             grep --fixed-strings --ignore-case --quiet \
               "x-robots-tag: noindex, nofollow, noarchive" \
               "$HEADERS_FILE"
@@ -189,11 +397,14 @@ jobs:
           test "$MISSING_ASSET_STATUS" = "404"
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 3 – Firebase Hosting: PR preview
+  # Firebase Hosting: PR preview
   # ─────────────────────────────────────────────────────────────────────────────
   firebase-pr-preview:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    env:
+      REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
+      REACT_APP_EDGE_READ_TOKEN: ${{ secrets.REACT_APP_EDGE_READ_TOKEN }}
     permissions:
       contents: read
       pull-requests: write
@@ -225,3 +436,22 @@ jobs:
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POKEGO_BREEZE }}'
           projectId: pokego-breeze
           firebaseToolsVersion: 13.35.1
+
+  finalize-stage:
+    needs: [resolve, deploy-firebase]
+    if: |
+      !cancelled() && needs.resolve.result == 'success' &&
+      (needs.resolve.outputs.stage-decision == 'cleanup' ||
+        (needs.resolve.outputs.stage-decision == 'deploy' && needs.deploy-firebase.result == 'success'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      STAGE_BRANCH: ${{ needs.resolve.outputs.stage-branch }}
+      STAGE_COMMIT: ${{ needs.resolve.outputs.stage-commit }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Record stage version and delete the verified release branch
+        run: python3 .github/scripts/stage-release.py record "$STAGE_BRANCH" "$STAGE_COMMIT"
