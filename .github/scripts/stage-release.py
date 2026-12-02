@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Select and record a stage deployment using release branches and stage tags."""
+
+import os
+import re
+import subprocess
+import sys
+
+VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+REMOTE_RELEASE = "refs/remotes/origin/release/"
+STAGE_TAG = "refs/tags/stage-"
+
+
+def git(*args, check=True):
+    return subprocess.run(("git", *args), text=True, capture_output=True, check=check)
+
+
+def parse_version(value):
+    match = VERSION.fullmatch(value)
+    return tuple(map(int, match.groups())) if match else None
+
+
+def is_on_develop(revision):
+    result = git("merge-base", "--is-ancestor", revision, "refs/remotes/origin/develop", check=False)
+    if result.returncode not in (0, 1):
+        result.check_returncode()
+    return result.returncode == 0
+
+
+def select(branch, commit):
+    refs = {}
+    lines = git(
+        "for-each-ref", "--format=%(refname) %(objectname)", REMOTE_RELEASE, STAGE_TAG + "*"
+    ).stdout.splitlines()
+    for line in lines:
+        ref, sha = line.split()
+        refs[ref] = sha
+
+    tracking_ref = REMOTE_RELEASE + branch.removeprefix("release/")
+    if refs.get(tracking_ref) == commit and not is_on_develop(commit):
+        raise ValueError(f"{branch} must point to a commit on origin/develop")
+
+    recorded = {
+        version: ref
+        for ref in refs
+        if ref.startswith(STAGE_TAG)
+        if (version := parse_version(ref.removeprefix(STAGE_TAG))) is not None
+    }
+    candidates = {
+        version: (name, sha)
+        for ref, sha in refs.items()
+        if ref.startswith(REMOTE_RELEASE)
+        if (name := ref.removeprefix(REMOTE_RELEASE))
+        if (version := parse_version(name)) is not None and is_on_develop(sha)
+    }
+    if not candidates:
+        print("No eligible release branches found on origin")
+        return {"decision": "skip"}
+
+    latest = max(candidates)
+    name, sha = candidates[latest]
+    if recorded and max(recorded) > latest:
+        print("Stage already deployed a newer version than any current release branch")
+        return {"decision": "skip"}
+
+    decision = "deploy"
+    if latest in recorded:
+        recorded_commit = git("rev-parse", f"{recorded[latest]}^{{commit}}").stdout.strip()
+        if recorded_commit != sha:
+            raise ValueError(f"Stage version {name} already belongs to {recorded_commit}")
+        decision = "cleanup"
+
+    print(f"Stage will {decision} release/{name} at {sha}")
+    return {"decision": decision, "branch": f"release/{name}", "commit": sha}
+
+
+def record(branch, commit, version):
+    tag = STAGE_TAG + version
+    existing = git("rev-parse", "--verify", f"{tag}^{{commit}}", check=False)
+    if existing.returncode == 0 and existing.stdout.strip() != commit:
+        raise ValueError(f"{tag} already points to a different commit")
+    if existing.returncode != 0:
+        git("push", "origin", f"{commit}:{tag}")
+
+    remote_branch = "refs/heads/" + branch
+    remote = git("ls-remote", "--refs", "origin", remote_branch).stdout.strip()
+    if remote:
+        git("push", "origin", f"--force-with-lease={remote_branch}:{commit}", f":{remote_branch}")
+    print(f"Verified stage version {version} at {commit}. Release branch cleanup is complete.")
+
+
+def main():
+    operation, branch, commit = sys.argv[1:]
+    version = branch.removeprefix("release/")
+    requested = parse_version(version)
+    if not branch.startswith("release/") or requested is None or not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("Expected release/X.Y.Z and its full commit SHA")
+
+    if operation == "select":
+        selection = select(branch, commit)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            for key, value in selection.items():
+                print(f"{key}={value}", file=output)
+    elif operation == "record":
+        record(branch, commit, version)
+    else:
+        raise ValueError(f"Unknown operation: {operation}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, subprocess.CalledProcessError) as error:
+        print(getattr(error, "stderr", None) or error, file=sys.stderr)
+        sys.exit(1)

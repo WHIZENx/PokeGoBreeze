@@ -1,0 +1,26 @@
+name: Request stage deployment
+run-name: Request stage deployment for ${{ github.ref_name }}
+
+on:
+  push:
+    branches: ['release/*']
+
+permissions: {}
+
+jobs:
+  request:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Dispatch the stage workflow on develop
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^release/(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Expected a branch such as release/6.0.0"
+            exit 1
+          fi
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref develop \
+            -f "stage_branch=$GITHUB_REF_NAME" -f "release_commit=$GITHUB_SHA"
