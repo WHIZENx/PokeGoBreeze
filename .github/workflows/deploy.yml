@@ -24,7 +24,6 @@ concurrency:
 
 env:
   CI: true
-  NODE_OPTIONS: --max_old_space_size=4096
   NODE_VERSION: '24.23.0'
   # Defaults for Firebase PR previews.
   REACT_APP_DEPLOYMENT_MODE: development
@@ -443,11 +442,11 @@ jobs:
     needs: [resolve, deploy-firebase]
     if: |
       !cancelled() && needs.resolve.result == 'success' &&
-      (needs.resolve.outputs.stage-decision == 'cleanup' ||
+      (needs.resolve.outputs.stage-decision == 'record' ||
         (needs.resolve.outputs.stage-decision == 'deploy' && needs.deploy-firebase.result == 'success'))
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       deployments: write
     env:
       GH_TOKEN: ${{ github.token }}
@@ -456,6 +455,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - name: Record verified GitHub deployment and delete the release branch
+          persist-credentials: false
+      - name: Record verified GitHub deployment
         run: python3 .github/scripts/stage-release.py record "$STAGE_BRANCH" "$STAGE_COMMIT"
