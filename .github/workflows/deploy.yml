@@ -245,7 +245,7 @@ jobs:
               --token="$CLI_TOKEN")
             printf '### Vercel Web\n- Release tag: `%s`\n- Web commit: `%s`\n- Deployment: %s\n' \
               "$RELEASE_TAG" "$RELEASE_COMMIT" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
-            vercel promote "$DEPLOYMENT_URL" --yes --token="$CLI_TOKEN"
+            vercel alias set "$DEPLOYMENT_URL" poke-go-breeze.vercel.app --token="$CLI_TOKEN"
           else
             vercel pull --yes --environment=preview --git-branch="$DEPLOY_TARGET" --token="$CLI_TOKEN"
             DEPLOYMENT_URL=$(vercel deploy --force \
