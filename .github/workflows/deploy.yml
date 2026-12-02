@@ -354,7 +354,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
         with:
-          name: build-${{ needs.resolve.outputs.tag || needs.resolve.outputs.target }}-${{ needs.resolve.outputs.commit }}-${{ github.run_attempt }}
+          name: build-${{ needs.resolve.outputs.target == 'stage' && 'stage' || needs.resolve.outputs.tag || needs.resolve.outputs.target }}-${{ needs.resolve.outputs.commit }}-${{ github.run_attempt }}
           path: dist
           retention-days: 7
 
