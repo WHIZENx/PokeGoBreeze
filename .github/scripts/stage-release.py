@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Select and record a stage deployment using release branches and stage tags."""
+"""Select and record a stage deployment using release branches and GitHub Deployments."""
 
+import json
 import os
 import re
 import subprocess
@@ -8,11 +9,45 @@ import sys
 
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 REMOTE_RELEASE = "refs/remotes/origin/release/"
-STAGE_TAG = "refs/tags/stage-"
+TASK = "stage-release"
 
 
 def git(*args, check=True):
     return subprocess.run(("git", *args), text=True, capture_output=True, check=check)
+
+
+def github(endpoint, data=None, paginate=False):
+    command = ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{endpoint}"]
+    if paginate:
+        command.extend(("--paginate", "--slurp"))
+    if data is not None:
+        command.extend(("--method", "POST", "--input", "-"))
+    return json.loads(subprocess.run(
+        command, input=json.dumps(data) if data is not None else None,
+        text=True, capture_output=True, check=True
+    ).stdout)
+
+
+def history():
+    records = {}
+    pages = github(f"deployments?environment=stage&task={TASK}&per_page=100", paginate=True)
+    for page in pages:
+        for deployment in page:
+            payload = deployment["payload"]
+            if isinstance(payload, str):
+                payload = json.loads(payload)
+            version = parse_version(payload["version"])
+            if version is None:
+                raise ValueError("Invalid version in stage deployment history")
+            if version in records and records[version]["sha"] != deployment["sha"]:
+                raise ValueError("Conflicting commits in stage deployment history")
+            records.setdefault(version, deployment)
+    return records
+
+
+def is_success(deployment):
+    statuses = github(f"deployments/{deployment['id']}/statuses?per_page=1")
+    return bool(statuses) and statuses[0]["state"] == "success"
 
 
 def parse_version(value):
@@ -30,7 +65,7 @@ def is_on_develop(revision):
 def select(branch, commit):
     refs = {}
     lines = git(
-        "for-each-ref", "--format=%(refname) %(objectname)", REMOTE_RELEASE, STAGE_TAG + "*"
+        "for-each-ref", "--format=%(refname) %(objectname)", REMOTE_RELEASE
     ).stdout.splitlines()
     for line in lines:
         ref, sha = line.split()
@@ -40,12 +75,7 @@ def select(branch, commit):
     if refs.get(tracking_ref) == commit and not is_on_develop(commit):
         raise ValueError(f"{branch} must point to a commit on origin/develop")
 
-    recorded = {
-        version: ref
-        for ref in refs
-        if ref.startswith(STAGE_TAG)
-        if (version := parse_version(ref.removeprefix(STAGE_TAG))) is not None
-    }
+    recorded = history()
     candidates = {
         version: (name, sha)
         for ref, sha in refs.items()
@@ -65,7 +95,7 @@ def select(branch, commit):
 
     decision = "deploy"
     if latest in recorded:
-        recorded_commit = git("rev-parse", f"{recorded[latest]}^{{commit}}").stdout.strip()
+        recorded_commit = recorded[latest]["sha"]
         if recorded_commit != sha:
             raise ValueError(f"Stage version {name} already belongs to {recorded_commit}")
         decision = "cleanup"
@@ -75,12 +105,29 @@ def select(branch, commit):
 
 
 def record(branch, commit, version):
-    tag = STAGE_TAG + version
-    existing = git("rev-parse", "--verify", f"{tag}^{{commit}}", check=False)
-    if existing.returncode == 0 and existing.stdout.strip() != commit:
-        raise ValueError(f"{tag} already points to a different commit")
-    if existing.returncode != 0:
-        git("push", "origin", f"{commit}:{tag}")
+    deployment = history().get(parse_version(version))
+    if deployment is not None and deployment["sha"] != commit:
+        raise ValueError(f"Stage version {version} already points to a different commit")
+    if deployment is None:
+        deployment = github("deployments", {
+            "ref": commit,
+            "environment": "stage",
+            "task": TASK,
+            "description": f"Verified stage release {version}",
+            "payload": {"version": version, "branch": branch},
+            "auto_merge": False,
+            "required_contexts": [],
+            "production_environment": False,
+        })
+    if not is_success(deployment):
+        status = {"state": "success", "auto_inactive": False}
+        if os.environ.get("GITHUB_RUN_ID"):
+            status["log_url"] = (
+                f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}"
+                f"/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+            )
+        github(f"deployments/{deployment['id']}/statuses", status)
+    print(f"Verified stage version {version} at {commit}, deployment {deployment['id']}")
 
     remote_branch = "refs/heads/" + branch
     remote = git("ls-remote", "--refs", "origin", remote_branch).stdout.strip()
