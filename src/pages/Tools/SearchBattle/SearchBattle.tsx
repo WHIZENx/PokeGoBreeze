@@ -265,7 +265,7 @@ const FindBattle = () => {
       </h1>
       <form className="tw-mt-2 tw-pb-3" onSubmit={onSearchStatsPoke.bind(this)}>
         <div className="form-group tw-flex tw-justify-center tw-text-center">
-          <Box className="tw-w-1/2 tw-min-w-form">
+          <Box className="tw-w-full sm:tw-w-1/2 sm:tw-min-w-form">
             <div className="tw-justify-center input-group tw-mb-3">
               <DynamicInputCP
                 statATK={searchingToolCurrentData?.pokemon?.statsGO?.atk}
@@ -284,8 +284,6 @@ const FindBattle = () => {
                 maxIv={maxIv()}
                 minCp={minCp()}
                 label="Input CP"
-                width="50%"
-                minWidth={350}
               />
             </div>
           </Box>

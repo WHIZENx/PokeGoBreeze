@@ -323,7 +323,7 @@ const CatchChance = () => {
             />
           </div>
         </div>
-        <div className="md:tw-w-1/2 tw-relative !tw-p-0">
+        <div className="tw-relative tw-w-full tw-min-w-0 !tw-p-0 md:tw-w-1/2">
           <BackdropMui open={!isEncounter} isShowOnAbove={false} backgroundColor="var(--custom-background-unavailable)">
             <div className="tw-flex tw-justify-center tw-items-center tw-text-center">
               <h5 className="text-not-encounter">
@@ -335,7 +335,7 @@ const CatchChance = () => {
             </div>
           </BackdropMui>
           <div className="tw-flex tw-justify-center !tw-m-0">
-            <div>
+            <div className="tw-min-w-0 tw-max-w-full">
               {medal && (
                 <SelectBadge
                   type={medal.typePri.type}

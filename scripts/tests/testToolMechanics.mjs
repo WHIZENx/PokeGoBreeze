@@ -136,6 +136,11 @@ const [
   catchChanceStyles,
   damageTableSource,
   damageStyles,
+  dynamicCpInput,
+  calculateStatsSource,
+  searchBattleSource,
+  statsInfoSource,
+  statsDamageSource,
 ] = await Promise.all([
   readFile(new URL('../../src/pages/Sheets/DpsTdo/DpsTdo.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Move/Move.tsx', import.meta.url), 'utf8'),
@@ -155,7 +160,27 @@ const [
   readFile(new URL('../../src/pages/Tools/CatchChance/CatchChance.scss', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Tools/BattleDamage/DamageTable.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Tools/BattleDamage/Damage.scss', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Commons/Inputs/DynamicInputCP.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/CalculateStats/CalculateStats.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/SearchBattle/SearchBattle.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/StatsInfo/StatsInfo.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Tools/BattleDamage/StatsDamageTable.tsx', import.meta.url), 'utf8'),
 ]);
+
+const responsiveCpWidth = /tw-w-full sm:tw-w-1\/2 sm:tw-min-w-form/;
+assert.match(dynamicCpInput, responsiveCpWidth, 'CP autocomplete must fit its column on narrow screens.');
+for (const source of [calculateStatsSource, searchBattleSource, statsInfoSource]) {
+  assert.match(source, responsiveCpWidth, 'The CP input column must fit the viewport on narrow screens.');
+  assert.doesNotMatch(source, /<DynamicInputCP[^>]*\bminWidth=/);
+}
+for (const source of [calculateStatsSource, statsDamageSource]) {
+  assert.match(source, /tw-w-full sm:tw-w-3\/5 sm:tw-min-w-content/, 'Level controls must fit narrow screens.');
+}
+assert.match(
+  catchChanceSource,
+  /tw-relative tw-w-full tw-min-w-0 !tw-p-0 md:tw-w-1\/2[\s\S]*?tw-min-w-0 tw-max-w-full[\s\S]*?<SelectBadge/,
+  'The badge picker and calculator must fit inside the Catch Chance column.'
+);
 assert.match(dpsTdoSource, /max=\{maxTrainerFriendshipLevel\(\)\}/);
 assert.match(moveSource, /PVE Power \/ Second/);
 assert.match(moveSource, /Scaled PVE Power/);

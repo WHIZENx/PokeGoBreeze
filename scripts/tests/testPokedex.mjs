@@ -129,6 +129,12 @@ assert.match(
   'the initial loading state must use the same details frame as the populated selector'
 );
 assert.match(formSelectSource, /<PokemonSelectorDetails\s+previous=/);
+assert.match(formSelectSource, /tw-h-pokemon-profile tw-w-pokemon-profile tw-min-w-0/);
+assert.equal(
+  formSelectSource.match(/className="tw-max-w-full tw-object-contain"\s+height=\{64\}/g)?.length,
+  2,
+  'Both navigation thumbnails must fit their shrinking columns in the shared Pokémon selector.'
+);
 assert.match(formSelectSource, /loading=\{<FormOptionSkeletonRow \/>\}/, 'reserve a row of form cards while loading');
 assert.doesNotMatch(toolPokemonSearchSource, /tw-h-results-panel|<LoadGroup/);
 assert.doesNotMatch(
