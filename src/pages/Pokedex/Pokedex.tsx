@@ -1,36 +1,34 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
 import { getApiErrorMessage } from '../../services/api/api-error';
 import React, { useState, useRef, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
 
 import './Pokedex.scss';
 import CardPokemonInfo from '../../components/Card/CardPokemonInfo';
 import { getKeyWithData } from '../../utils/helpers/utils';
 import APIService from '../../services/api/api.service';
 import { genList, regionList, versionList } from '../../utils/configs/constants';
-import { Checkbox, FormControlLabel, ListItemText, Skeleton, Switch } from '@mui/material';
+import { Alert, Checkbox, CircularProgress, FormControlLabel, ListItemText, Skeleton, Switch } from '@mui/material';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { IPokemonHomeModel, PokemonHomeModel } from '../../core/models/pokemon-home.model';
 import type { PokedexApiResponse } from '../../core/models/API/pokedex.model';
 import type { PreparedDetail } from '../../services/routing/detail-route.service';
 import { useTitle } from '../../utils/hooks/useTitle';
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
-import { combineClasses, isEqual, isIncludeList, isNotEmpty, toNumber } from '../../utils/extensions/extension';
-import LoadGroup from '../../components/Sprites/Loading/LoadingGroup';
-import { ScrollModifyEvent } from '../../utils/models/overrides/dom.model';
+import { combineClasses, isEqual, isIncludeList } from '../../utils/extensions/extension';
 import { IStyleSheetData } from '../models/page.model';
-import { SpinnerActions } from '../../store/actions';
 import useIcon from '../../composables/useIcon';
 import InputMuiSearch from '../../components/Commons/Inputs/InputMuiSearch';
 import SelectMui from '../../components/Commons/Selects/SelectMui';
 import ButtonMui from '../../components/Commons/Buttons/ButtonMui';
 import ToggleType from '../../components/Commons/Buttons/ToggleType';
 import FormControlMui from '../../components/Commons/Forms/FormControlMui';
-import BackdropMui from '../../components/Commons/Backdrops/BackdropMui';
+import TableLoadingProgress from '../../components/Commons/Tables/TableLoadingProgress';
 import useSkipStalePageRequest from '../../utils/hooks/useSkipStalePageRequest';
 import { defaultPokedexQuery, serializePokedexSelection } from '../../utils/pokedex/pokedex-query';
 
 const generationOptions = Object.values(genList).map((_, index) => index);
 const versionOptions = versionList.map((_, index) => index);
+const paginationProgressDelay = 200;
 type ReleaseStatus = 'all' | 'released' | 'unreleased';
 
 interface IFilter {
@@ -90,17 +88,25 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
     keywords: ['Pokédex', 'Pokémon database', 'Pokémon GO Pokédex', 'Pokémon stats', 'Pokémon evolution'],
   });
 
-  const dispatch = useDispatch();
   const { iconData } = useIcon();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [selectTypes, setSelectTypes] = useState<string[]>([]);
   const [listOfPokemon, setListOfPokemon] = useState<IPokemonHomeModel[]>(() =>
     (props.preparedPage?.data?.data ?? []).map((item) => new PokemonHomeModel(item, item.assetForm))
   );
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(!props.preparedPage);
+  const [loadError, setLoadError] = useState(() =>
+    props.preparedPage && 'error' in props.preparedPage
+      ? getApiErrorMessage(props.preparedPage.error, 'Unable to load the Pokédex.')
+      : undefined
+  );
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(props.preparedPage?.data?.meta.pages ?? 1);
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [showPaginationProgress, setShowPaginationProgress] = useState(false);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const preparedPageUrl = useRef(props.preparedPage?.key);
   const latestRequestRef = useRef(0);
 
@@ -207,13 +213,14 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
       pokemonClass,
       page,
     });
-    if (url === preparedPageUrl.current) {
+    if (url === preparedPageUrl.current && retryAttempt === 0) {
       return;
     }
     preparedPageUrl.current = undefined;
     const requestId = ++latestRequestRef.current;
     const controller = new AbortController();
     setIsLoading(true);
+    setLoadError(undefined);
     APIService.fetchPokedexPage(url, controller.signal)
       .then((data) => {
         if (controller.signal.aborted || requestId !== latestRequestRef.current) {
@@ -225,11 +232,8 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
       })
       .catch((error) => {
         if (!controller.signal.aborted && requestId === latestRequestRef.current && !APIService.isCancel(error)) {
-          dispatch(
-            SpinnerActions.ShowSpinnerMsg.create({
-              message: getApiErrorMessage(error, 'Unable to load the Pokédex.'),
-              isError: true,
-            })
+          setLoadError(
+            getApiErrorMessage(error, page === 1 ? 'Unable to load the Pokédex.' : 'Unable to load more Pokémon.')
           );
         }
       })
@@ -253,52 +257,52 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
     isUltraBeast,
     gen,
     version,
-    dispatch,
+    retryAttempt,
     skipStalePageRequest,
   ]);
 
+  const isLoadingMore = isLoading && page > 1;
+  const canLoadMore = !isLoading && !loadError && !skipStalePageRequest && page < pages;
+
   useEffect(() => {
-    if (props.preparedPage && 'error' in props.preparedPage) {
-      dispatch(
-        SpinnerActions.ShowSpinnerMsg.create({
-          message: getApiErrorMessage(props.preparedPage.error, 'Unable to load the Pokédex.'),
-          isError: true,
-        })
-      );
+    if (!isLoadingMore) {
+      setShowPaginationProgress(false);
+      return;
     }
-  }, [dispatch, props.preparedPage]);
+    const timeout = window.setTimeout(() => setShowPaginationProgress(true), paginationProgressDelay);
+    return () => window.clearTimeout(timeout);
+  }, [isLoadingMore]);
 
   useEffect(() => {
-    const onScroll = (e: ScrollModifyEvent) => {
-      try {
-        const scrollingElement = (e.target?.documentElement ||
-          e.target?.scrollingElement ||
-          document.scrollingElement) as HTMLElement;
-
-        if (!scrollingElement) {
-          return;
+    const target = loadMoreRef.current;
+    if (!target || !canLoadMore) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          setIsLoading(true);
+          setPage(page + 1);
         }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [canLoadMore, page]);
 
-        const scrollTop = toNumber(scrollingElement.scrollTop);
-        const fullHeight = toNumber(scrollingElement.offsetHeight);
-        const scrollHeight = toNumber(scrollingElement.scrollHeight);
+  const retryLoad = () => {
+    setIsLoading(true);
+    setLoadError(undefined);
+    setRetryAttempt((current) => current + 1);
+  };
 
-        if (scrollTop + fullHeight >= scrollHeight - 300 && !isLoading && page < pages) {
-          setPage((current) => current + 1);
-        }
-      } catch {
-        dispatch(SpinnerActions.ShowSpinnerMsg.create({ message: 'Unable to load more Pokémon.', isError: true }));
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('touchmove', onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('touchmove', onScroll);
-    };
-  }, [dispatch, isLoading, page, pages]);
+  const loadErrorAlert = loadError && (
+    <Alert severity="error" action={<ButtonMui variant="text" size="small" onClick={retryLoad} label="Retry" />}>
+      {loadError}
+    </Alert>
+  );
 
   const handleChangeGen = (value: number[]) => {
     const isSelect = isIncludeList(value, -1);
@@ -335,11 +339,6 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
   return (
     <div className="tw-relative">
       <div className="tw-relative tw-text-center tw-w-full">
-        {!isNotEmpty(listOfPokemon) && isLoading && (
-          <div className="slide-container !tw-p-0 !tw-w-full !tw-h-full !tw-absolute tw-z-2">
-            <Skeleton variant="rectangular" animation="wave" className="!tw-w-full !tw-h-full !tw-m-0 !tw-p-0" />
-          </div>
-        )}
         <div className="head-types">Pokémon types (up to 2)</div>
         <ToggleType fullWidth value={selectTypes} onSelectType={(type) => addTypeArr(type)} />
         <div className="tw-w-full">
@@ -584,11 +583,27 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
           </div>
         </div>
       </div>
-      <BackdropMui open={isLoading}>
-        <LoadGroup isShow={isLoading} isVertical={false} isHideAttr={false} />
-      </BackdropMui>
       <div className="tw-text-center tw-bg-custom-default">
-        <ul className="tw-grid pokemon-content">
+        <div className="tw-relative">
+          <TableLoadingProgress
+            loading={isLoading && page === 1 && listOfPokemon.length > 0}
+            label="Updating Pokédex results"
+          />
+        </div>
+        {page === 1 && loadErrorAlert}
+        <ul className="tw-grid pokemon-content" aria-label="Pokédex results" aria-busy={isLoading}>
+          {isLoading &&
+            listOfPokemon.length === 0 &&
+            Array.from({ length: 12 }, (_, index) => (
+              <li key={index} className="tw-p-2" aria-hidden="true">
+                <Skeleton
+                  variant="rounded"
+                  animation={prefersReducedMotion ? false : 'wave'}
+                  data-skeleton-surface="page"
+                  className="!tw-h-pokemon-profile"
+                />
+              </li>
+            ))}
           {listOfPokemon.map((row) => (
             <CardPokemonInfo
               key={`${row.id}-${row.form ?? ''}-${row.pokemonType}`}
@@ -606,6 +621,14 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
             />
           ))}
         </ul>
+        {(page < pages || isLoadingMore || (page > 1 && loadError)) && (
+          <div ref={loadMoreRef} className="tw-grid tw-min-h-12 tw-place-items-center">
+            {page > 1 && loadError
+              ? loadErrorAlert
+              : isLoadingMore &&
+                showPaginationProgress && <CircularProgress aria-label="Loading more Pokémon" size={28} />}
+          </div>
+        )}
       </div>
     </div>
   );
