@@ -416,6 +416,7 @@ const SearchTypes = (props: IStyleSheetData) => {
 
       <section className="type-search-results">
         <TabsPanel
+          scrollableOnMobile
           value={activeTab}
           onChange={setActiveTab}
           tabs={[

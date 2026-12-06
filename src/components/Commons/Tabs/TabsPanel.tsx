@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { ITab, TabPanelComponent } from '../models/component.model';
 import { combineClasses } from '../../../utils/extensions/extension';
 
@@ -25,6 +27,9 @@ const a11yProps = (value: number) => {
 const TabsPanel = (props: TabPanelComponent) => {
   const [internalValue, setInternalValue] = useState(props.defaultValue ?? 0);
   const value = props.value ?? internalValue;
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const scrollable = props.scrollableOnMobile && isMobile;
 
   const handleChange = (_: React.SyntheticEvent, tabValue: number) => {
     if (props.value === undefined) {
@@ -39,7 +44,12 @@ const TabsPanel = (props: TabPanelComponent) => {
         className="tw-border-0 tw-border-b tw-border-solid"
         sx={{ borderColor: 'divider', bgcolor: 'background.paper' }}
       >
-        <Tabs variant="fullWidth" value={value} onChange={handleChange}>
+        <Tabs
+          variant={scrollable ? 'scrollable' : 'fullWidth'}
+          allowScrollButtonsMobile={scrollable}
+          value={value}
+          onChange={handleChange}
+        >
           {props.tabs.map((tab, index) => (
             <Tab key={index} className="!tw-normal-case" label={tab.label} {...a11yProps(index)} />
           ))}

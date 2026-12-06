@@ -90,6 +90,16 @@ assert.match(pokedexSource, /label="Mega"/);
 assert.match(pokedexSource, /label="Gigantamax"/);
 assert.match(pokedexSource, /label="Primal"/);
 assert.doesNotMatch(pokedexSource, /Show All Shiny Pokémon \(Only Possible\)|label="Match Pokémon"/);
+assert.doesNotMatch(pokedexSource, /BackdropMui|SpinnerActions/, 'Pokédex requests must never cover the viewport');
+assert.match(pokedexSource, /isLoading\s*&&\s*listOfPokemon\.length === 0[\s\S]*?<Skeleton/);
+assert.match(pokedexSource, /isLoading && page === 1 && listOfPokemon\.length > 0/);
+assert.match(pokedexSource, /isLoadingMore\s*&&\s*showPaginationProgress[\s\S]*?<CircularProgress/);
+assert.match(pokedexSource, /canLoadMore = !isLoading && !loadError/, 'pause automatic pagination on request failure');
+assert.match(
+  pokedexSource,
+  /const retryLoad = \(\) => \{[^}]*setRetryAttempt\(\(current\) => current \+ 1\);\s*\};/,
+  'retry must repeat the current page request'
+);
 assert.match(pokemonSearchSource, /getOptionId=\{\(pokemon\) => pokemonSearchOptionId\(pokemon\.num\)\}/);
 assert.match(pokemonSearchSource, /behavior: 'auto'/);
 assert.match(pokemonSearchSource, /searchResults\.findIndex\(\(pokemon\) => pokemon\.num === selectId\)/);
@@ -119,6 +129,12 @@ assert.match(
   'the initial loading state must use the same details frame as the populated selector'
 );
 assert.match(formSelectSource, /<PokemonSelectorDetails\s+previous=/);
+assert.match(formSelectSource, /tw-h-pokemon-profile tw-w-pokemon-profile tw-min-w-0/);
+assert.equal(
+  formSelectSource.match(/className="tw-max-w-full tw-object-contain"\s+height=\{64\}/g)?.length,
+  2,
+  'Both navigation thumbnails must fit their shrinking columns in the shared Pokémon selector.'
+);
 assert.match(formSelectSource, /loading=\{<FormOptionSkeletonRow \/>\}/, 'reserve a row of form cards while loading');
 assert.doesNotMatch(toolPokemonSearchSource, /tw-h-results-panel|<LoadGroup/);
 assert.doesNotMatch(
@@ -226,8 +242,8 @@ assert.equal(
 );
 assert.match(
   pokedexSource,
-  /APIService\.getPokedex\(\{\s*\.\.\.defaultPokedexQuery,[\s\S]*if \(url === preparedPageUrl\.current\) \{\s*return;/,
-  'The default request must reuse the prepared page without triggering a loading backdrop.'
+  /APIService\.getPokedex\(\{\s*\.\.\.defaultPokedexQuery,[\s\S]*if \(url === preparedPageUrl\.current && retryAttempt === 0\) \{\s*return;/,
+  'The default request must reuse the prepared page unless the user retries.'
 );
 assert.equal(defaultPokedexQuery.limit, 40, 'Infinite loading must add a bounded number of cards per page.');
 assert.match(pokedexSource, /useState<IPokemonHomeModel\[]>\(\(\) =>\s*\(props\.preparedPage\?\.data\?\.data/);

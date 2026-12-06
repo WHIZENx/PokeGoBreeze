@@ -79,6 +79,7 @@ const DynamicInputCP = (props: IDynamicInputCPComponent) => {
 
   return (
     <Autocomplete
+      className="tw-w-full sm:tw-w-1/2 sm:tw-min-w-form"
       value={props.searchCP}
       inputValue={props.searchCP}
       onInputChange={(_, newInputValue, reason) => {
@@ -118,10 +119,6 @@ const DynamicInputCP = (props: IDynamicInputCPComponent) => {
           </span>
         </li>
       )}
-      sx={{
-        width: !isNullOrUndefined(props.width) ? props.width : 'auto',
-        minWidth: !isNullOrUndefined(props.minWidth) ? props.minWidth : 'auto',
-      }}
       freeSolo
       renderInput={(params) => (
         <TextField

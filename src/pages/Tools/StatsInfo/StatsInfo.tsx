@@ -274,7 +274,7 @@ const StatsInfo = () => {
       </div>
       <form className="tw-mt-2" onSubmit={onSearchStatsPoke.bind(this)}>
         <div className="form-group tw-flex tw-justify-center tw-text-center">
-          <Box className="tw-w-1/2 tw-min-w-form">
+          <Box className="tw-w-full sm:tw-w-1/2 sm:tw-min-w-form">
             <div className="input-group tw-mb-3 tw-justify-center">
               <DynamicInputCP
                 statATK={searchingToolCurrentDetails?.statsGO?.atk}
@@ -293,8 +293,6 @@ const StatsInfo = () => {
                 maxIv={maxIv()}
                 minCp={minCp()}
                 label="Input CP"
-                width="50%"
-                minWidth={350}
               />
             </div>
           </Box>

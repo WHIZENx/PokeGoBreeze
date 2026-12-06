@@ -17,6 +17,8 @@ const [
   quickWeatherSelect,
   selectType,
   raidBattle,
+  typeSearch,
+  tabsPanel,
 ] = await Promise.all([
   readFile(new URL('../../src/pages/TypeEffect/TypeEffect.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/TypeEffect/Attacker.tsx', import.meta.url), 'utf8'),
@@ -31,7 +33,13 @@ const [
   readFile(new URL('../../src/components/Effective/QuickWeatherSelect.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/components/Commons/Selects/SelectType.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../../src/pages/Tools/RaidBattle/RaidBattle.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/pages/Search/Types/Types.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../../src/components/Commons/Tabs/TabsPanel.tsx', import.meta.url), 'utf8'),
 ]);
+
+assert.match(typeSearch, /<TabsPanel\s+scrollableOnMobile/, 'All Type Search tabs must be reachable on mobile.');
+assert.match(tabsPanel, /useMediaQuery\(theme\.breakpoints\.down\('sm'\)\)/);
+assert.match(tabsPanel, /variant=\{scrollable \? 'scrollable' : 'fullWidth'\}\s+allowScrollButtonsMobile=\{scrollable\}/);
 
 for (const [pageName, source] of [
   ['Type Effectiveness', typePage],

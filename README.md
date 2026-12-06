@@ -83,7 +83,7 @@ Dependency versions come from `package-lock.json`.
 - **Utilities**:
   - Lodash 4.18.1 for data manipulation
   - Moment 2.31.0 for date/time handling
-  - DOMPurify 3.4.17 for safe HTML rendering
+  - DOMPurify 3.5.1 for safe HTML rendering
   - Immutability Helper 3.1.1 for state updates
   - usehooks-ts 2.16.0 for reusable React hooks
   - React Device Detect 2.2.3 for device-aware UI
@@ -246,9 +246,10 @@ src/
 ### 🏠 Home & Information
 
 #### **Pokédex** (`/`)
-Browse Pokémon by name, GO release status, missing GO stats, type, generation,
-game version, or form. Results link to Pokémon Details. The release filter
-defaults to All Pokémon and resets pagination when changed.
+Browse Pokémon by name, GO release status, type, generation, game version, or
+form. Results link to Pokémon Details. More results load as you scroll, and you
+can retry a failed load at the end of the list. The release filter defaults to
+All Pokémon and resets pagination when changed.
 Its form list and totals use the same canonical/GO identity mapping as Pokémon Details. GO stats and assets are assigned only to the canonical form that owns the matching GO identity; other PokéAPI forms remain visible as not released in GO.
 
 #### **Event Tickets** (`/news`)

@@ -101,8 +101,6 @@ export interface IDynamicInputCPComponent {
   maxIv?: number;
   minCp?: number;
   label?: string;
-  width?: number | string;
-  minWidth?: number | string;
 }
 
 interface IFormControlProps {
@@ -496,6 +494,7 @@ export interface TabPanelComponent {
   value?: number;
   onChange?: (value: number) => void;
   className?: string;
+  scrollableOnMobile?: boolean;
   tabs: ITab[];
 }
 

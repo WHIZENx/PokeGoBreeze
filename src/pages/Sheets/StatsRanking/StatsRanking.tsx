@@ -86,8 +86,8 @@ const columnPokemon = createDataRows<TableColumnModify<IPokemonStatsRanking>>(
     id: ColumnType.Name,
     name: 'Pokémon Name',
     selector: (row) => (
-      <>
-        <span className="tw-relative tw-mr-2 tw-inline-flex tw-items-center" data-tag="allowRowEvents">
+      <span className="tw-flex tw-min-w-0 tw-items-center tw-gap-2" data-tag="allowRowEvents">
+        <span className="tw-relative tw-inline-flex tw-shrink-0" data-tag="allowRowEvents">
           <PokemonIconType
             pokemonType={row.pokemonType}
             size={24}
@@ -96,8 +96,10 @@ const columnPokemon = createDataRows<TableColumnModify<IPokemonStatsRanking>>(
             <PokemonTableIcon {...row} className="tw-pointer-events-none" />
           </PokemonIconType>
         </span>
-        {formatPokemonDisplayName(row.name)}
-      </>
+        <span className="tw-truncate" data-tag="allowRowEvents">
+          {formatPokemonDisplayName(row.name)}
+        </span>
+      </span>
     ),
     minWidth: '200px',
   },

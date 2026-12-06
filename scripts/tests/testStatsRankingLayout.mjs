@@ -25,6 +25,16 @@ const [
   readFile(new URL('../../src/utils/pokemon/pokemon-detail-hero.ts', import.meta.url), 'utf8'),
 ]);
 
+const nameColumn = statsRankingSource.slice(
+  statsRankingSource.indexOf('id: ColumnType.Name,'),
+  statsRankingSource.indexOf('id: ColumnType.Type,')
+);
+assert.match(
+  nameColumn,
+  /<span className="tw-flex tw-min-w-0 tw-items-center tw-gap-2" data-tag="allowRowEvents">\s*<span[^>]*data-tag="allowRowEvents">[\s\S]*?<PokemonTableIcon[\s\S]*?<\/span>\s*<span className="tw-truncate" data-tag="allowRowEvents">\s*\{formatPokemonDisplayName\(row\.name\)\}/,
+  'The name and icon must share a vertically centered group and both forward row clicks'
+);
+
 for (const [page, source] of [
   ['Pokémon Details', pokemonSource],
   ['Stats Ranking', statsRankingSource],
