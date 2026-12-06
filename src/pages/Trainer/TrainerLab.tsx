@@ -292,7 +292,11 @@ const TrainerLab = () => {
         <SportsMmaIcon className="trainer-hero-icon" aria-hidden="true" />
       </section>
 
-      <Tabs value={tab} onChange={(_, value: TrainerTab) => setTab(value)} className="trainer-tabs">
+      <Tabs
+        value={tab}
+        onChange={(_, value: TrainerTab) => setTab(value)}
+        className="trainer-tabs max-sm:[&_.MuiTab-root]:!tw-w-1/2 max-sm:[&_.MuiTab-root]:!tw-min-w-0 max-sm:[&_.MuiTab-root]:!tw-px-2"
+      >
         <Tab icon={<SchoolIcon />} iconPosition="start" label="Battle Lab" value="battle" />
         <Tab icon={<EmojiEventsIcon />} iconPosition="start" label="Level Rewards" value="rewards" />
       </Tabs>

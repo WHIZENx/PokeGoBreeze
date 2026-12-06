@@ -122,7 +122,7 @@ const StatsDamageTable = (props: IStatsDamageTableComponent) => {
           </div>
         )}
         <div className="tw-flex tw-justify-center tw-text-center tw-h-20">
-          <Box className="tw-w-3/5 tw-min-w-content">
+          <Box className="tw-w-full sm:tw-w-3/5 sm:tw-min-w-content">
             <div className="tw-flex tw-justify-between">
               <b>Level</b>
               <b>{currStatLevel}</b>

@@ -88,7 +88,7 @@ export const PokemonSelectorDetails = ({
       <span
         aria-busy={isProfileLoading}
         className={combineClasses(
-          'tw-inline-flex tw-h-pokemon-profile tw-w-pokemon-profile tw-shrink-0 tw-items-center tw-justify-center pokemon-profile-aura',
+          'tw-inline-flex tw-h-pokemon-profile tw-w-pokemon-profile tw-min-w-0 tw-items-center tw-justify-center pokemon-profile-aura',
           profileModifier ? `pokemon-profile-aura--${profileModifier}` : ''
         )}
         data-profile-modifier={profileModifier}
@@ -97,7 +97,7 @@ export const PokemonSelectorDetails = ({
           <Skeleton
             variant="rounded"
             animation="wave"
-            className="!tw-h-form-preview !tw-w-form-preview"
+            className="!tw-h-form-preview !tw-w-form-preview tw-max-w-full"
             data-skeleton-surface="pokemon-image"
             data-testid={profileSkeletonTestId}
           />
@@ -510,6 +510,7 @@ const FormSelect = (props: IFormSelectComponent) => {
             <div className="tw-cursor-pointer" onClick={() => props.onSetPrev?.()}>
               <div>
                 <img
+                  className="tw-max-w-full tw-object-contain"
                   height={64}
                   alt="Image Pokemon"
                   src={APIService.getPokeOfficialArtwork(dataStorePokemon.prev.id)}
@@ -533,6 +534,7 @@ const FormSelect = (props: IFormSelectComponent) => {
             <div className="tw-cursor-pointer" onClick={() => props.onSetNext?.()}>
               <div>
                 <img
+                  className="tw-max-w-full tw-object-contain"
                   height={64}
                   alt="Image Pokemon"
                   src={APIService.getPokeOfficialArtwork(dataStorePokemon.next.id)}
@@ -554,7 +556,7 @@ const FormSelect = (props: IFormSelectComponent) => {
         profile={
           showSelectedImageSkeleton ? undefined : (
             <img
-              className="tw-h-form-preview tw-w-form-preview tw-object-contain tw-p-2"
+              className="tw-h-form-preview tw-w-form-preview tw-max-w-full tw-object-contain tw-p-2"
               alt="Image Pokemon"
               src={displayedSelectedImage}
             />
