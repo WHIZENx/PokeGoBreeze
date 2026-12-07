@@ -150,8 +150,9 @@ import {
   BattleTimelineSeedState,
   decodeBattleSeed,
   decodeBattleTimelineSeed,
-  encodeBattleSeed,
   encodeBattleTimelineSeed,
+  getBattleSetupRandomSeed,
+  setBattleSetupParams,
 } from './utils/battle-seed';
 
 const DialogMui = React.lazy(() => import('../../../components/Commons/Dialogs/Dialogs'));
@@ -215,6 +216,11 @@ const strategyForTeam = (strategy: PvpBattleStrategyRequest, teamSize: number): 
     : {
         switchOrder: strategy.switchOrder?.filter((index) => index < teamSize),
       }),
+});
+const normalizeBattleStrategies = (battle: BattleSeedState): BattleSeedState => ({
+  ...battle,
+  playerStrategy: strategyForTeam(battle.playerStrategy, battle.playerTeam.length),
+  opponentStrategy: strategyForTeam(battle.opponentStrategy, battle.opponentTeam.length),
 });
 const defaultLeagueId = (cp: number) =>
   cp === BattleLeagueCPType.Little
@@ -459,14 +465,14 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     if (playerTeam.some((pokemon) => !pokemon) || opponentTeam.some((pokemon) => !pokemon)) {
       return undefined;
     }
-    return {
+    return normalizeBattleStrategies({
       league,
       leagueId: selectedLeagueId,
       playerTeam: playerTeam as BattleSeedPokemon[],
       opponentTeam: opponentTeam as BattleSeedPokemon[],
-      playerStrategy: strategyForTeam(playerStrategy, playerTeam.length),
-      opponentStrategy: strategyForTeam(opponentStrategy, opponentTeam.length),
-    };
+      playerStrategy,
+      opponentStrategy,
+    });
   }, [
     league,
     opponentStrategy,
@@ -478,9 +484,9 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     selectedLeagueId,
   ]);
 
-  const putSeedInAddress = useCallback((state: BattleSeedState) => {
+  const putSeedInAddress = useCallback((state: BattleSeedState, randomSeed?: number) => {
     const url = new URL(window.location.href);
-    url.searchParams.set('seed', encodeBattleSeed(state));
+    setBattleSetupParams(url.searchParams, state, randomSeed);
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     return url.toString();
   }, []);
@@ -492,7 +498,9 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       return;
     }
     try {
-      const url = putSeedInAddress(state);
+      const randomSeed =
+        getBattleSetupRandomSeed(new URLSearchParams(window.location.search), state) ?? createBattleRandomSeed();
+      const url = putSeedInAddress(state, randomSeed);
       if (isMobile && navigator.share) {
         await navigator.share({
           title: 'PokéGO Breeze PvP Battle Setup',
@@ -681,8 +689,11 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     arrBound.current = [];
     arrStore.current = [];
     resetTimeline();
-    const randomSeed = requestedRandomSeed ?? createBattleRandomSeed();
     const battle = buildBattleSeed();
+    const randomSeed =
+      requestedRandomSeed ??
+      (battle && getBattleSetupRandomSeed(new URLSearchParams(window.location.search), battle)) ??
+      createBattleRandomSeed();
     const signal = simulationRequest.start();
     showSpinner();
     try {
@@ -710,6 +721,9 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         return;
       }
       setBattleReplay(battle ? { battle, randomSeed } : undefined);
+      if (!replayMode && battle) {
+        putSeedInAddress(battle, randomSeed);
+      }
       setPokemonCurr(
         PokemonBattle.create({
           ...pokemonCurr,
@@ -3142,7 +3156,9 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               variant="outlined"
               label="Open in Simulator"
               onClick={() =>
-                navigateToTop(`/pvp/battle/${league}?seed=${encodeBattleSeed(decodedTimelineSeed.battle)}`)
+                navigateToTop(
+                  `/pvp/battle/${league}?${setBattleSetupParams(new URLSearchParams(), normalizeBattleStrategies(decodedTimelineSeed.battle), decodedTimelineSeed.randomSeed)}`
+                )
               }
             />
           </div>
