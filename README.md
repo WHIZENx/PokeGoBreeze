@@ -311,7 +311,7 @@ League team-performance data with top performers, team combinations, move sets, 
 
 #### **PVP Battle Simulator** (`/pvp/battle`, `/pvp/battle/:cp`, `/pvp/battle/:cp/replay`)
 Compares two Pokémon using selected league, IV, move, and shield settings, then presents the API simulation as an animated battle timeline. Replay routes restore a serialized battle for deterministic playback.
-Share Battle generates a compact setup link. PNG reports embed the replay seed in the URL. Share Timeline uses a short `/r/` replay URL when storage is available and falls back to a seed link. Copy Full Replay Link copies the seed URL directly. Older links still work.
+**Share Setup** shares the teams, options, and strategies. **Share Replay** shares the simulated battle at the current playback position using a short `/r/` link, with a seed link as a fallback. **Download Report** saves a PNG with a replay link. Older links still work.
 
 #### **PVP Pokémon Analysis** (`/pvp/:cp/:serie/:pokemon`)
 League-specific Pokémon analysis with scores, recommended moves, calculated stats, and best matchup/counter lists.

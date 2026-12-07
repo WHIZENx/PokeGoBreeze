@@ -3,12 +3,13 @@ import HexagonIcon from '@mui/icons-material/Hexagon';
 import { getKeyWithData } from '../../../../utils/helpers/utils';
 import { IPokemonBattle, ITimeline } from '../../models/battle.model';
 import { AttackType } from '../enums/attack-type.enum';
-import { combineClasses, isNotEmpty, toNumber } from '../../../../utils/extensions/extension';
+import { combineClasses, isNotEmpty } from '../../../../utils/extensions/extension';
 import { TypeAction } from '../../../../enums/type.enum';
 import { TimelineElement, TimelineEvent } from '../../../../utils/models/overrides/dom.model';
 import TimelineTeamEvent from './TimelineTeamEvent';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import { getTimelineTapPauseGroups, getTimelineTapPauseWidth } from './timeline-tap-pause';
+import { getTimelineColumnWidths } from './timeline-position';
 
 const TimelineFit = (
   pokemonCurr: IPokemonBattle,
@@ -21,31 +22,28 @@ const TimelineFit = (
   pokemonObjTeam: IPokemonBattle[] = [pokemonObj],
   isHide = false
 ) => {
-  const calculateWidthBasedPositions = (timeline: ITimeline[]) => {
-    const totalScaledWidth = timeline.reduce((sum, item) => sum + toNumber(item.size), 0);
-    if (totalScaledWidth <= 0) {
-      return timeline.map(() => ({ start: '0%', center: '0%' }));
-    }
-    const scaleFactor = 100 / totalScaledWidth;
-    let position = 0;
-    return timeline.map((item) => {
-      const width = toNumber(item.size) * scaleFactor;
-      const current = { start: `${position}%`, center: `${position + width / 2}%` };
-      position += width;
-      return current;
-    });
-  };
+  const columnWidths = getTimelineColumnWidths(pokemonCurr.timeline, pokemonObj.timeline);
+  const totalTimelineWidth = Math.max(
+    1,
+    columnWidths.reduce((sum, width) => sum + width, 0)
+  );
+  const scaleFactor = 100 / totalTimelineWidth;
+  let position = 0;
+  const positions = columnWidths.map((columnWidth) => {
+    const width = columnWidth * scaleFactor;
+    const current = { start: `${position}%`, center: `${position + width / 2}%` };
+    position += width;
+    return current;
+  });
+  const startPositions = positions.map(({ start }) => start);
+  const centerPositions = positions.map(({ center }) => center);
 
   const renderTimelineFit = (poke: IPokemonBattle, pokeObj: IPokemonBattle, team: IPokemonBattle[]) => {
-    const positions = calculateWidthBasedPositions(poke.timeline);
-    const startPositions = positions.map(({ start }) => start);
-    const centerPositions = positions.map(({ center }) => center);
     const centeredMarkerStyle = (index: number, style: React.CSSProperties = {}): React.CSSProperties => ({
       ...style,
       left: centerPositions[index],
       transform: 'translate(-50%, -50%)',
     });
-    const totalTimelineWidth = poke.timeline.reduce((sum, entry) => sum + toNumber(entry.size), 0);
     const tapPauseGroups = getTimelineTapPauseGroups(poke.timeline, pokeObj.timeline);
     const isSwitchEvent = (value: ITimeline) =>
       value.type === AttackType.Switch || value.switchedFromIndex !== undefined;
@@ -171,7 +169,7 @@ const TimelineFit = (
                   data-timeline-tap-pause="charged-attack"
                   style={{
                     left: startPositions[group.start],
-                    width: `${(getTimelineTapPauseWidth(poke.timeline, group) / totalTimelineWidth) * 100}%`,
+                    width: `${getTimelineTapPauseWidth(columnWidths, group) * scaleFactor}%`,
                   }}
                   title="Charged Attack pause"
                 >
@@ -200,20 +198,18 @@ const TimelineFit = (
           {poke.timeline.map((value, index) => (
             <Fragment key={index}>
               {value.type === AttackType.Block && (
-                <div id={index.toString()} style={centeredMarkerStyle(index)}>
+                <div style={centeredMarkerStyle(index)}>
                   <HexagonIcon className="tw-text-combat-block" sx={{ fontSize: value.size }} />
                 </div>
               )}
               {value.type === AttackType.Fast && (
                 <div
-                  id={index.toString()}
                   className={combineClasses('fast-attack', value.color, 'black-border')}
                   style={centeredMarkerStyle(index)}
                 />
               )}
               {(value.type === AttackType.Spin || value.type === AttackType.Prepare) && (
                 <div
-                  id={index.toString()}
                   className={combineClasses('charge-attack', `${value.color}-border`)}
                   style={centeredMarkerStyle(index, {
                     width: value.size,
@@ -223,7 +219,6 @@ const TimelineFit = (
               )}
               {value.type === AttackType.Charge && (
                 <div
-                  id={index.toString()}
                   className={combineClasses('charge-attack', value.color, `${value.color}-border`)}
                   style={centeredMarkerStyle(index, {
                     width: value.size,
@@ -233,34 +228,25 @@ const TimelineFit = (
               )}
               {value.type === AttackType.Wait && (
                 <div
-                  id={index.toString()}
                   aria-hidden="true"
                   className="wait-attack !tw-h-1 !tw-w-1 tw-rounded-full tw-bg-foreground-secondary tw-opacity-30"
                   data-timeline-wait-marker="true"
                   style={centeredMarkerStyle(index)}
                 />
               )}
-              {value.type === AttackType.New && (
-                <div id={index.toString()} className="wait-attack" style={centeredMarkerStyle(index)} />
-              )}
+              {value.type === AttackType.New && <div className="wait-attack" style={centeredMarkerStyle(index)} />}
               {!value.type && (
                 <div
-                  id={index.toString()}
                   style={centeredMarkerStyle(index, {
                     width: value.size,
                     height: value.size,
                   })}
                 />
               )}
-              {value.type === AttackType.Dead && (
-                <div id={index.toString()} className="wait-attack" style={centeredMarkerStyle(index)} />
-              )}
-              {value.type === AttackType.Switch && (
-                <div id={index.toString()} className="wait-attack" style={centeredMarkerStyle(index)} />
-              )}
+              {value.type === AttackType.Dead && <div className="wait-attack" style={centeredMarkerStyle(index)} />}
+              {value.type === AttackType.Switch && <div className="wait-attack" style={centeredMarkerStyle(index)} />}
               {value.type === AttackType.Timeout && (
                 <span
-                  id={index.toString()}
                   className={combineClasses(
                     'tw-text-xs tw-font-bold',
                     value.outcome === 'win'
@@ -295,6 +281,15 @@ const TimelineFit = (
             {renderTimelineFit(pokemonCurr, pokemonObj, pokemonCurrTeam)}
             <hr className="tw-w-full !tw-m-0" />
             {renderTimelineFit(pokemonObj, pokemonCurr, pokemonObjTeam)}
+            {centerPositions.map((left, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className="tw-pointer-events-none tw-absolute tw-top-0"
+                data-timeline-turn-anchor={index}
+                style={{ left }}
+              />
+            ))}
             <div id="play-line" ref={eRef} className="play-line" />
           </div>
         </div>
