@@ -1,5 +1,5 @@
 #!/bin/bash
-# deploy.sh – Updates Vercel Edge Config with the current version and logs to MongoDB.
+# deploy.sh – Prepares the Edge Config version or logs a verified deployment.
 # Called by GitHub Actions (deploy-vercel job) and can run locally with a populated .env.
 
 set -euo pipefail
@@ -19,6 +19,26 @@ EDGE_ID="${REACT_APP_EDGE_ID:-}"
 EDGE_TOKEN="${REACT_APP_EDGE_TOKEN:-}"
 deployment_mode="${REACT_APP_DEPLOYMENT_MODE:-development}"
 MONGODB_URI="${MONGODB_URI:-}"
+
+if [[ "${1:-}" == "--log-deployment" ]]; then
+  VERSION="${2:-}"
+  if [[ ! "$VERSION" =~ ^[0-9]\.[0-9]{4}\.[0-9]{4}(-(staging|develop))?$ ]]; then
+    echo "Invalid deployment version" >&2
+    exit 1
+  fi
+  if [[ -z "$MONGODB_URI" ]]; then
+    echo "MongoDB version logging skipped (MONGODB_URI not set)"
+    exit 0
+  fi
+  TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+  if mongosh "$MONGODB_URI" --quiet --eval \
+    "db.getSiblingDB('main').versions.updateOne({version:'$VERSION'}, {\$setOnInsert:{version:'$VERSION',timestamp:'$TIMESTAMP',deployedAt:new Date()}}, {upsert:true})"; then
+    echo "✅ MongoDB version logged"
+  else
+    echo "::warning::MongoDB version log failed after deployment"
+  fi
+  exit 0
+fi
 
 if [[ -z "$EDGE_ID" ]]; then  echo "❌ Missing required: REACT_APP_EDGE_ID"; exit 1; fi
 if [[ -z "$EDGE_TOKEN" ]]; then echo "❌ Missing required: REACT_APP_EDGE_TOKEN"; exit 1; fi
@@ -49,15 +69,6 @@ else
   exit 1
 fi
 
-# ─── Log version to MongoDB ────────────────────────────────────────────────────
-if [[ -z "$MONGODB_URI" ]]; then
-  echo "ℹ️  MongoDB export skipped (MONGODB_URI not set)"
-else
-  TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-  if mongosh "$MONGODB_URI" --quiet --eval \
-    "db.getSiblingDB('main').versions.insertOne({version:'$VERSION',timestamp:'$TIMESTAMP',deployedAt:new Date()})"; then
-    echo "✅ MongoDB version logged"
-  else
-    echo "⚠️  MongoDB version log failed; continuing deployment"
-  fi
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
 fi
