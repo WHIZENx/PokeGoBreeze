@@ -9,6 +9,7 @@ import HexagonIcon from '@mui/icons-material/Hexagon';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import TimelineTeamEvent from './TimelineTeamEvent';
 import { getTimelineTapPauseGroups, getTimelineTapPauseWidth } from './timeline-tap-pause';
+import { getTimelineColumnWidths } from './timeline-position';
 
 const Timeline = (
   pokemonCurr: IPokemonBattle,
@@ -23,6 +24,7 @@ const Timeline = (
   pokemonObjTeam: IPokemonBattle[] = [pokemonObj],
   isHide = false
 ) => {
+  const columnWidths = getTimelineColumnWidths(pokemonCurr.timeline, pokemonObj.timeline);
   const getTeamEventType = (value: IPokemonBattle['timeline'][number]) => {
     if (value.type === AttackType.Switch || value.switchedFromIndex !== undefined) {
       return 'switch';
@@ -39,7 +41,7 @@ const Timeline = (
     const teamEventRowByIndex = new Map<number, number>();
     let timelinePosition = 0;
     poke.timeline.forEach((value, index) => {
-      const size = Number(value.size) || 0;
+      const size = columnWidths[index];
       const center = timelinePosition + size / 2;
       if (getTeamEventType(value)) {
         let row = lastPositionByRow.findIndex((lastPosition) => center - lastPosition >= minimumTeamEventGap);
@@ -65,14 +67,14 @@ const Timeline = (
                 <span
                   className="tw-relative tw-flex tw-shrink-0 tw-items-center tw-justify-center"
                   key={index}
-                  style={{ width: value.size }}
+                  style={{ width: columnWidths[index] }}
                 >
                   {showTap && tapPauseGroup && (
                     <span
                       aria-label="Charged Attack pauses Fast Attack taps"
                       className="tw-pointer-events-none tw-absolute tw-left-0 tw-top-1/2 tw-z-10 tw-flex tw-h-1.5 -tw-translate-y-1/2 tw-items-center tw-justify-center tw-rounded-full tw-bg-foreground-secondary tw-opacity-80"
                       data-timeline-tap-pause="charged-attack"
-                      style={{ width: getTimelineTapPauseWidth(poke.timeline, tapPauseGroup, timelineGap) }}
+                      style={{ width: getTimelineTapPauseWidth(columnWidths, tapPauseGroup, timelineGap) }}
                       title="Charged Attack pause"
                     >
                       <PauseRoundedIcon className="!tw-h-3 !tw-w-3 tw-rounded-full tw-bg-table-custom !tw-text-foreground-primary" />
@@ -129,7 +131,7 @@ const Timeline = (
                 <span
                   className="tw-relative tw-shrink-0"
                   key={index}
-                  style={{ width: value.size, height: teamEventRowCount * teamEventRowHeight }}
+                  style={{ width: columnWidths[index], height: teamEventRowCount * teamEventRowHeight }}
                 >
                   {teamEventType && row !== undefined && (
                     <>
@@ -167,10 +169,10 @@ const Timeline = (
         >
           {poke.timeline.map((value, index) => (
             <div
-              id={index.toString()}
+              data-timeline-turn-anchor={border ? index : undefined}
               className="tw-relative tw-flex tw-shrink-0 tw-items-center tw-justify-center"
               key={index}
-              style={{ width: value.size }}
+              style={{ width: columnWidths[index] }}
             >
               {value.type === AttackType.Block && (
                 <HexagonIcon className="tw-text-combat-block" sx={{ fontSize: value.size }} />

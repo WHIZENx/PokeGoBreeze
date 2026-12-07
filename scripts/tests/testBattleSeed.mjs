@@ -166,7 +166,7 @@ assert.doesNotMatch(
 );
 assert.match(
   battlePage,
-  /randomSeed,[\s\S]*label="Share Timeline"[\s\S]*shareTimeline\(\)/,
+  /randomSeed,[\s\S]*label="Share Replay"[\s\S]*shareTimeline\(\)/,
   'Timeline sharing must preserve the deterministic API seed and expose a dedicated action.'
 );
 assert.match(
@@ -201,7 +201,7 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /window\.history\.replaceState[\s\S]*navigator\.share[\s\S]*navigator\.clipboard\.writeText[\s\S]*label="Share Battle"[\s\S]*shareBattle/,
+  /window\.history\.replaceState[\s\S]*navigator\.share[\s\S]*navigator\.clipboard\.writeText[\s\S]*label="Share Setup"[\s\S]*shareBattle/,
   'Ready battle configurations must expose a copyable, history-safe seed URL.'
 );
 assert.match(
