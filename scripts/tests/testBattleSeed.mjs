@@ -9,6 +9,8 @@ import {
   encodeBattleTimelineSeed,
   encodeLegacyBattleSeed,
   encodeLegacyBattleTimelineSeed,
+  getBattleSetupRandomSeed,
+  setBattleSetupParams,
 } from '../../src/pages/PVP/Battle/utils/battle-seed.ts';
 
 const [battlePage, appPage] = await Promise.all([
@@ -125,6 +127,24 @@ assert.deepEqual(
 );
 assert.equal(decodeBattleSeed(timelineSeed), undefined, 'Simulator links must not accept a replay seed.');
 assert.equal(decodeBattleTimelineSeed(seed), undefined, 'Replay links must not accept a simulator seed.');
+
+const replaySetupParams = setBattleSetupParams(new URLSearchParams(), timelineState.battle, timelineState.randomSeed);
+assert.deepEqual(decodeBattleSeed(replaySetupParams.get('seed')), timelineState.battle);
+assert.equal(getBattleSetupRandomSeed(replaySetupParams, state), timelineState.randomSeed);
+assert.equal(getBattleSetupRandomSeed(setBattleSetupParams(replaySetupParams, state), state), timelineState.randomSeed);
+const editedSetup = { ...state, league: 2500, leagueId: 'DEFAULT_ULTRA' };
+assert.equal(getBattleSetupRandomSeed(replaySetupParams, editedSetup), undefined);
+setBattleSetupParams(replaySetupParams, editedSetup);
+assert.equal(replaySetupParams.has('rng'), false, 'Changing a battle setup must discard the copied random seed.');
+for (const value of ['', '-1', '1e2', '4294967296']) {
+  replaySetupParams.set('rng', value);
+  assert.equal(
+    getBattleSetupRandomSeed(replaySetupParams, editedSetup),
+    undefined,
+    `Reject an invalid random seed: ${value}`
+  );
+}
+assert.equal(getBattleSetupRandomSeed(setBattleSetupParams(replaySetupParams, editedSetup, 0), editedSetup), 0);
 const scriptedTimeline = {
   ...timelineState,
   battle: {
@@ -173,6 +193,11 @@ assert.match(
   battlePage,
   /decodedTimelineSeed\.progress \* width[\s\S]*PvP Battle Replay[\s\S]*Open in Simulator/,
   'Replay mode must restore the playhead and render a focused media-player page.'
+);
+assert.match(
+  battlePage,
+  /label="Open in Simulator"[\s\S]*setBattleSetupParams\([\s\S]*decodedTimelineSeed\.randomSeed/,
+  'Opening a replay in the simulator must carry over its random seed.'
 );
 assert.match(
   battlePage,
