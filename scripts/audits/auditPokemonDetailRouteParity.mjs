@@ -5,7 +5,12 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { buildPokemonFormCatalog, deduplicatePokemonForms } from '../../../api/src/pokemon/forms.ts';
 import { alignPokemonFormsWithDetailPresentation } from '../../../api/src/pokemon/pokedex-catalog.ts';
-import { findPokemonGoFormIdentityMatch, pokemonGoFormIdentityKey } from '../../src/utils/pokemon/pokemon-form-identity.ts';
+import { buildStatsRankingRows, findStatsRankingSelection } from '../../../api/src/routes/stats-ranking.ts';
+import {
+  findPokemonGoFormIdentityMatch,
+  findPokemonRouteForm,
+  pokemonGoFormIdentityKey,
+} from '../../src/utils/pokemon/pokemon-form-identity.ts';
 import { getPokemonGoAssetPath, selectAssetForm } from '../../src/utils/assets/pokemon-go-asset-form.ts';
 import {
   buildPokemonDetailImageCandidates,
@@ -95,6 +100,60 @@ assert.equal(
   detailForms.length,
   'The shared detail catalog must contain one row per normalized form/modifier identity'
 );
+
+const rankingData = JSON.parse(
+  await readFile(resolve(import.meta.dirname, '../../../api/data/statsRankings.json'), 'utf8')
+);
+const rankingRows = buildStatsRankingRows(pokemons, rankingData, counterOptions);
+for (const [id, requestedForm, modifier, expectedForm] of [
+  [618, 'galar', '', 'GALARIAN'],
+  [618, 'galarian', '', 'GALARIAN'],
+  [555, 'galar-standard', '', 'GALARIAN'],
+  [555, 'galar-standard', 'shadow', 'GALARIAN'],
+  [150, 'armor', '', 'ARMOR'],
+  [618, 'galar', 'shadow', 'GALARIAN'],
+  [618, 'galarian', 'purified', 'GALARIAN'],
+]) {
+  const siblings = formsById.get(id);
+  const routeForm = modifier ? `${requestedForm}-${modifier}` : requestedForm;
+  const details = findPokemonRouteForm(
+    siblings,
+    id,
+    routeForm,
+    ({ form }) => (form ?? 'NORMAL').replaceAll('_', '-').toLowerCase(),
+    modifier
+  );
+  const ranking = findStatsRankingSelection(rankingRows, {
+    id: String(id),
+    form: requestedForm,
+    ...(modifier ? { formType: modifier } : {}),
+  }).selected;
+  assert.equal(
+    details?.form,
+    modifier ? `${expectedForm}_${modifier.toUpperCase()}` : expectedForm,
+    `Details selected the wrong form for #${id}/${routeForm}`
+  );
+  assert.ok(ranking, `Ranking did not resolve #${id}/${routeForm}`);
+  assert.equal(pokemonGoFormIdentityKey(details), pokemonGoFormIdentityKey(ranking));
+  const profile = (selection) =>
+    buildPokemonDetailProfilePresentation({
+      selection,
+      canonicalForms: canonicalFormsById.get(id),
+      pokemonGoForms: siblings,
+      getCanonicalImage: (form) => form.spriteUrl,
+      getPokemonGoImage: (form) => findExactAsset(id, form.form),
+      officialImage: `official/${id}`,
+      hybridImage: `hybrid/${pokemonGoFormIdentityKey(selection)}`,
+    });
+  assert.deepEqual(profile(details).imageCandidates, profile(ranking).imageCandidates);
+  const detailsSelection = findPokemonDetailGoForm(siblings, details);
+  const rankingSelection = findPokemonDetailGoForm(siblings, ranking);
+  assert.ok(detailsSelection && rankingSelection);
+  assert.deepEqual(
+    buildPokemonDetailHeroTable(detailsSelection, true),
+    buildPokemonDetailHeroTable(rankingSelection, true)
+  );
+}
 
 const mewtwoCanonicalForms = [
   { id: 150, form_name: '', is_default: true, name: 'mewtwo' },

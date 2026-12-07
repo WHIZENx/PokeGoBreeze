@@ -66,10 +66,14 @@ export type ProcessedDataSection =
   | 'trainers'
   | 'trainerBattlePresets';
 
+const META_CACHE_MS = 60_000;
+
 const endpoint = (path: string) => `${APIUrl.POKEGO_BREEZE_API_URL}/api/v1/${path}`;
 
 class ProcessedDataService {
   private sectionRequests = new Map<ProcessedDataSection, Promise<unknown>>();
+  private metaRequest?: Promise<ProcessedDataMeta>;
+  private metaExpiresAt = 0;
   private generatedAt?: string;
   private sectionHashes?: Record<string, string>;
 
@@ -77,7 +81,26 @@ class ProcessedDataService {
     return Boolean(APIUrl.POKEGO_BREEZE_API_URL);
   }
 
-  async getMeta() {
+  getMeta() {
+    if (this.metaRequest && Date.now() < this.metaExpiresAt) {
+      return this.metaRequest;
+    }
+    this.metaExpiresAt = Number.POSITIVE_INFINITY;
+    this.metaRequest = this.fetchMeta().then(
+      (meta) => {
+        this.metaExpiresAt = Date.now() + META_CACHE_MS;
+        return meta;
+      },
+      (error: unknown) => {
+        this.metaRequest = undefined;
+        this.metaExpiresAt = 0;
+        throw error;
+      }
+    );
+    return this.metaRequest;
+  }
+
+  private async fetchMeta() {
     const meta = (await APIService.getFetchUrl<ProcessedDataMeta>(endpoint('meta'))).data;
     if (meta.schemaVersion !== PROCESSED_DATA_SCHEMA_VERSION) {
       throw new UnsupportedProcessedDataSchemaError(meta.schemaVersion);

@@ -214,16 +214,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
 
-      - name: Install mongosh
-        run: npm install -g mongosh
-
-      - name: Run Edge Config & version update
-        run: |
-          chmod +x ./deploy.sh
-          ./deploy.sh
+      - name: Update Edge Config version
+        id: version
+        run: bash ./deploy.sh
         env:
           REACT_APP_EDGE_TOKEN: ${{ secrets.REACT_APP_EDGE_TOKEN }}
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
@@ -245,6 +240,7 @@ jobs:
             printf '### Vercel Web\n- Release tag: `%s`\n- Web commit: `%s`\n- Deployment: %s\n' \
               "$RELEASE_TAG" "$RELEASE_COMMIT" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
             vercel alias set "$DEPLOYMENT_URL" poke-go-breeze.vercel.app --token="$CLI_TOKEN"
+            curl --fail --silent --show-error --max-time 20 --retry 5 --retry-all-errors https://poke-go-breeze.vercel.app/ --output /dev/null
           else
             vercel pull --yes --environment=preview --git-branch="$DEPLOY_TARGET" --token="$CLI_TOKEN"
             DEPLOYMENT_URL=$(vercel deploy --force \
@@ -255,12 +251,45 @@ jobs:
               --token="$CLI_TOKEN")
             ALIAS="poke-go-breeze-${DEPLOY_TARGET}.vercel.app"
             vercel alias set "$DEPLOYMENT_URL" "$ALIAS" --token="$CLI_TOKEN"
+            curl --fail --silent --show-error --max-time 20 --retry 5 --retry-all-errors "https://$ALIAS/" --output /dev/null
             if [[ "$DEPLOY_TARGET" == stage ]]; then
-              curl --fail --silent --show-error --retry 5 --retry-all-errors "https://$ALIAS/" --output /dev/null
               printf '### Vercel stage\n- Release: `%s`\n- Web commit: `%s`\n- Deployment: %s\n' \
                 "$RELEASE_TAG" "$RELEASE_COMMIT" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
+
+      - name: Check whether MongoDB version logging is configured
+        id: mongo
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          if [[ -n "$MONGODB_URI" ]]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install MongoDB Shell for version logging
+        if: steps.mongo.outputs.configured == 'true'
+        id: mongosh
+        continue-on-error: true
+        run: |
+          version=2.14.2
+          archive="$RUNNER_TEMP/mongosh-$version-linux-x64.tgz"
+          checksum=1523e16da7c6902333b681bf65d83bbef59bff558c46ac5636371d13beb4de53
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/mongodb-js/mongosh/releases/download/v$version/mongosh-$version-linux-x64.tgz" \
+            --output "$archive"
+          printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/mongosh"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/mongosh" --strip-components=1
+          "$RUNNER_TEMP/mongosh/bin/mongosh" --version
+          echo "$RUNNER_TEMP/mongosh/bin" >> "$GITHUB_PATH"
+
+      - name: Log verified Web deployment to MongoDB
+        if: steps.mongosh.outcome == 'success'
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          DEPLOYMENT_VERSION: ${{ steps.version.outputs.version }}
+        run: bash ./deploy.sh --log-deployment "$DEPLOYMENT_VERSION"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Firebase Hosting: build and deploy the selected commit
