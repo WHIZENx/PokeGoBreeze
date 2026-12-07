@@ -23,11 +23,6 @@ export const pushBoundingById = (arr: (DOMRect | undefined)[], id: number | stri
   arr.push(document.getElementById(id.toString())?.getBoundingClientRect());
 };
 
-export const pushOffsetById = (arr: number[], id: number | string) => {
-  const el = document.getElementById(id.toString());
-  arr.push(el ? el.offsetLeft : 0);
-};
-
 /**
  * Detects which elements are overlapped by a given position as it moves from left to right.
  * Specifically designed for timeline interactions where we need to know which element's left edge
@@ -62,13 +57,12 @@ export const getOverlappingElements = (pos = 0, selectors = '[id]') => {
 };
 
 /**
- * Efficiently finds the number of elements in an array of DOM rectangles that have
- * their left positions less than or equal to the specified position.
+ * Counts sorted timeline anchors at or before the playhead position.
  * Uses binary search algorithm for O(log n) performance.
  *
- * @param arr - Array of DOM rectangles (or undefined values) to check against
- * @param pos - The horizontal position (in pixels) to compare against. Defaults to 0
- * @returns The number of elements with left position ≤ specified position, or -1 if array is invalid
+ * @param offsets - Timeline anchor centers in CSS pixels
+ * @param pos - The horizontal playhead position in CSS pixels
+ * @returns The number of crossed anchors, or -1 when the timeline is empty
  */
 export const overlappingPosFromOffsets = (offsets: number[], pos: number) => {
   if (!isNotEmpty(offsets)) {

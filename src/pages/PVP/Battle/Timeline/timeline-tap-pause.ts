@@ -38,7 +38,7 @@ export const getTimelineTapPauseGroups = (timeline: ITimeline[], opponentTimelin
   return groups;
 };
 
-export const getTimelineTapPauseWidth = (timeline: ITimeline[], group: TimelineTapPauseGroup, gap = 0) =>
-  timeline
+export const getTimelineTapPauseWidth = (columnWidths: number[], group: TimelineTapPauseGroup, gap = 0) =>
+  columnWidths
     .slice(group.start, group.end + 1)
-    .reduce((width, entry) => width + (Number(entry.size) || 0), gap * (group.end - group.start));
+    .reduce((width, columnWidth) => width + columnWidth, gap * (group.end - group.start));

@@ -29,6 +29,7 @@ import {
 import { getPokemonBattleLeagueIcon, getPokemonBattleLeagueName } from '../../../utils/helpers/compute';
 import { calculateCP, calculateStatsByTag, getBaseStatsByIVandLevel } from '../../../utils/battle/calculate';
 import TypeBadge from '../../../components/Sprites/TypeBadge/TypeBadge';
+import IconType from '../../../components/Sprites/Icon/Type/Type';
 import Timeline from './Timeline/Timeline';
 import TimelineFit from './Timeline/TimelineFit';
 import TimelineVertical from './Timeline/TimelineVertical';
@@ -111,7 +112,8 @@ import Error from '../../Error/Error';
 import Tooltips from '../../../components/Commons/Tooltips/Tooltips';
 import { useTitle } from '../../../utils/hooks/useTitle';
 import { TitleSEOProps } from '../../../utils/models/hook.model';
-import { getBattleHp, getRandomNumber, overlappingPosFromOffsets, pushOffsetById } from '../utils/battle.utils';
+import { getBattleHp, getRandomNumber, overlappingPosFromOffsets } from '../utils/battle.utils';
+import { getTimelineTurnOffsets } from './Timeline/timeline-position';
 import {
   battleDelay,
   combatMaxEnergy,
@@ -486,27 +488,27 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   const shareBattle = async () => {
     const state = buildBattleSeed();
     if (!state) {
-      showSnackbar('Select every Pokémon and move before sharing this battle.', 'warning');
+      showSnackbar('Select every Pokémon and move before sharing the setup.', 'warning');
       return;
     }
     try {
       const url = putSeedInAddress(state);
       if (isMobile && navigator.share) {
         await navigator.share({
-          title: 'PokéGO Breeze PvP Battle',
+          title: 'PokéGO Breeze PvP Battle Setup',
           text: 'Open this shared Pokémon GO PvP battle setup.',
           url,
         });
-        showSnackbar('Battle link shared.', 'success');
+        showSnackbar('Battle setup shared.', 'success');
         return;
       }
       await navigator.clipboard.writeText(url);
-      showSnackbar('Battle link copied. It includes both teams, options, and strategies.', 'success');
+      showSnackbar('Setup link copied. It includes both teams, options, and strategies.', 'success');
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         return;
       }
-      showSnackbar('Unable to copy the battle link. Copy the URL from the address bar instead.', 'warning');
+      showSnackbar('Unable to share the setup link. Copy the URL from the address bar instead.', 'warning');
     }
   };
 
@@ -552,7 +554,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
   const shareTimeline = async () => {
     const replay = getTimelineReplayLink();
     if (!replay) {
-      showSnackbar('Run the Battle Simulator before sharing its timeline.', 'warning');
+      showSnackbar('Run the Battle Simulator before sharing a replay.', 'warning');
       return;
     }
     stopTimeline();
@@ -564,7 +566,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
           text: 'Watch this shared Pokémon GO PvP battle timeline.',
           url: await pending,
         });
-        showSnackbar('Timeline replay shared.', 'success');
+        showSnackbar('Replay shared.', 'success');
         return;
       }
       if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
@@ -573,26 +575,12 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       } else {
         await navigator.clipboard.writeText(await pending);
       }
-      showSnackbar('Timeline replay link copied at the current playhead position.', 'success');
+      showSnackbar('Replay link copied at the current playhead position.', 'success');
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         return;
       }
-      showSnackbar('Unable to share the replay link. Try Share Timeline again.', 'warning');
-    }
-  };
-
-  const copyFullReplayLink = async () => {
-    const replay = getTimelineReplayLink();
-    if (!replay) {
-      return;
-    }
-    stopTimeline();
-    try {
-      await navigator.clipboard.writeText(replay.url);
-      showSnackbar('Full replay link copied.', 'success');
-    } catch {
-      showSnackbar('Unable to copy the full replay link.', 'warning');
+      showSnackbar('Unable to share the replay link. Try Share Replay again.', 'warning');
     }
   };
 
@@ -739,12 +727,15 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       setLeadExpanded({ player: false, opponent: false });
       setPokemonCurrBenchExpanded(playerBenchExpanded.map(() => false));
       setPokemonObjBenchExpanded(opponentBenchExpanded.map(() => false));
-      const warningMessages = [...new Set((response.data.meta.warnings ?? []).map((warning) => warning.message))];
-      if (warningMessages.length) {
-        showSnackbar(warningMessages.join(' '), 'warning');
-      } else {
-        showSnackbar('Battle simulated.', 'success');
+      const warningCodes = new Set(response.data.meta.warnings?.map(({ code }) => code));
+      const summary = ['Battle simulated.'];
+      if (warningCodes.delete('duplicate_pvp_species')) {
+        summary.push('A team has duplicate species.');
       }
+      if (warningCodes.size) {
+        summary.push('Some selections are not listed as available in the Game Master.');
+      }
+      showSnackbar(summary.join(' '), summary.length > 1 ? 'info' : 'success');
       focusBattleTimeline();
     } catch (error) {
       if (signal.aborted) {
@@ -1042,25 +1033,19 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       if (timelineType === TimelineType.Fit) {
         const oldWidth = xFit.current;
         const newWidth = toNumber(timelineFit.current?.clientWidth);
-        // offsetLeft values change proportionally with container width in Fit mode — re-collect
-        arrStore.current = [];
-        for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-          pushOffsetById(arrStore.current, i);
-        }
+        const atEnd = arrStore.current.length > 0 && lastTimelineIndex.current === arrStore.current.length - 1;
+        arrStore.current = getTimelineTurnOffsets(timelineFit.current);
         if (elem) {
           const oldX = getTranslation(elem);
-          const newX = oldWidth > 0 ? (oldX / oldWidth) * newWidth : 0;
+          const scaledX = oldWidth > 0 ? (oldX / oldWidth) * newWidth : 0;
+          const end = arrStore.current.at(-1) ?? 0;
+          const newX = atEnd ? end : Math.min(scaledX, end);
           elem.style.transform = `translate(${newX}px, -50%)`;
           checkOverlap(arrStore.current, newX);
         }
         xFit.current = newWidth;
       } else {
-        // Normal mode: offsetLeft values are stable regardless of window width
-        if (!isNotEmpty(arrBound.current)) {
-          for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-            pushOffsetById(arrBound.current, i);
-          }
-        }
+        arrBound.current = getTimelineTurnOffsets(timelineNormal.current);
         if (elem) {
           checkOverlap(arrBound.current, getTranslation(elem));
         }
@@ -1445,44 +1430,29 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     }
   };
 
+  const getActiveTimelineOffsets = () => {
+    if (timelineType === TimelineType.Normal) {
+      if (!arrBound.current.length) {
+        arrBound.current = getTimelineTurnOffsets(timelineNormal.current);
+      }
+      return arrBound.current;
+    }
+    const width = toNumber(timelineFit.current?.clientWidth);
+    if (xFit.current !== width || !arrStore.current.length) {
+      xFit.current = width;
+      arrStore.current = getTimelineTurnOffsets(timelineFit.current);
+    }
+    return arrStore.current;
+  };
+
   const onPlayLineMove = (e: TimelineEvent<HTMLDivElement>) => {
     interruptTimelinePlayback();
     const elem = playLine.current;
     const rect = e.currentTarget.getBoundingClientRect();
-    const maxPosition = Math.max(0, toNumber(timelineNormal.current?.clientWidth) - 2);
-    const x = Math.min(maxPosition, Math.max(0, (e.clientX ?? e.changedTouches?.[0].clientX ?? 0) - rect.left));
-    if (
-      !isNotEmpty(arrBound.current) &&
-      isNotEmpty(pokemonCurr.timeline) &&
-      arrBound.current.length < pokemonCurr.timeline.length
-    ) {
-      for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-        pushOffsetById(arrBound.current, i);
-      }
-    }
+    const offsets = getActiveTimelineOffsets();
+    const x = Math.min(offsets.at(-1) ?? 0, Math.max(0, (e.clientX ?? e.changedTouches?.[0].clientX ?? 0) - rect.left));
     if (elem) {
-      scheduleTimelineScrub(elem, x, arrBound.current);
-    }
-  };
-
-  const onPlayLineFitMove = (e: TimelineEvent<HTMLDivElement>) => {
-    interruptTimelinePlayback();
-    const elem = playLine.current;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const maxPosition = toNumber(timelineFit.current?.clientWidth);
-    const x = Math.min(maxPosition, Math.max(0, (e.clientX ?? e.changedTouches?.[0].clientX ?? 0) - rect.left));
-    if (
-      (xFit.current !== e.currentTarget.clientWidth || !isNotEmpty(arrStore.current)) &&
-      isNotEmpty(pokemonCurr.timeline)
-    ) {
-      xFit.current = e.currentTarget.clientWidth;
-      arrStore.current = [];
-      for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-        pushOffsetById(arrStore.current, i);
-      }
-    }
-    if (elem) {
-      scheduleTimelineScrub(elem, x, arrStore.current);
+      scheduleTimelineScrub(elem, x, offsets);
     }
   };
 
@@ -1507,39 +1477,19 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
       stopTimeline();
       return;
     }
+    const elem = playLine.current;
+    const offsets = getActiveTimelineOffsets();
+    const end = offsets.at(-1) ?? 0;
+    if (!elem || end <= 0) {
+      stopTimeline();
+      return;
+    }
+    const xCurrent = lastTimelineIndex.current === offsets.length - 1 ? 0 : Math.min(getTranslation(elem), end);
     lastSoundIndex.current = -1;
     lastTimelineIndex.current = -1;
-    const range = pokemonCurr.timeline.length;
-    const elem = playLine.current;
-    let xCurrent = 0;
-    if (elem) {
-      if (timelineType === TimelineType.Normal) {
-        xCurrent = elem.style.transform
-          ? getTranslation(elem) >= toNumber(timelineNormal.current?.clientWidth) - 2
-            ? 0
-            : getTranslation(elem)
-          : 0;
-        timelineNormalContainer.current?.scrollTo({
-          left: Math.max(0, xCurrent - timelineNormalContainer.current?.clientWidth / 2),
-        });
-        if (!isNotEmpty(arrBound.current)) {
-          for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-            pushOffsetById(arrBound.current, i);
-          }
-        }
-        checkOverlap(arrBound.current, xCurrent);
-      } else {
-        const clientWidth = toNumber(timelineFit.current?.clientWidth);
-        xCurrent = elem.style.transform ? (getTranslation(elem) >= clientWidth - 1 ? 0 : getTranslation(elem)) : 0;
-        xFit.current = clientWidth;
-        if (!isNotEmpty(arrStore.current)) {
-          for (let i = 0; i < range; i++) {
-            pushOffsetById(arrStore.current, i);
-          }
-        }
-        checkOverlap(arrStore.current, xCurrent);
-      }
-    }
+    const normalContainer = timelineType === TimelineType.Normal ? timelineNormalContainer.current : undefined;
+    normalContainer?.scrollTo({ left: Math.max(0, xCurrent - normalContainer.clientWidth / 2) });
+    checkOverlap(offsets, xCurrent);
     if (!start.current) {
       start.current = performance.now();
     }
@@ -1551,46 +1501,18 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         stopTimeline();
         return;
       }
-      const offsets = timelineType === TimelineType.Normal ? arrBound.current : arrStore.current;
       const elapsed = Math.max(0, timestamp - start.current);
       const durationFactor = Math.min(1, (elapsed * duration) / (500 * Math.max(1, offsets.length)));
-      if (timelineType === TimelineType.Normal) {
-        const clientWidth = toNumber(timelineNormal.current?.clientWidth);
-        const clientWidthContainer = toNumber(timelineNormalContainer.current?.clientWidth);
-        const width = Math.min(clientWidth - 2, xCurrent + durationFactor * (clientWidth - 2));
-        if (width >= clientWidth - 2) {
-          if (elem) {
-            elem.style.transform = `translate(${clientWidth - 2}px, -50%)`;
-          }
-          return stopTimeline();
-        }
-        if (elem) {
-          elem.style.transform = `translate(${width}px, -50%)`;
-          checkOverlap(arrBound.current, width, true);
-        }
-        if (Math.min(width, clientWidthContainer / 2) === clientWidthContainer / 2) {
-          timelineNormalContainer.current?.scrollTo({
-            left: width - timelineNormalContainer.current?.clientWidth / 2,
-          });
-        }
-        if (width < clientWidth) {
-          timelinePlay.current = requestAnimationFrame(animate);
-        }
+      const position = Math.min(end, xCurrent + durationFactor * end);
+      elem.style.transform = `translate(${position}px, -50%)`;
+      checkOverlap(offsets, position, true, position === end);
+      if (normalContainer && position >= normalContainer.clientWidth / 2) {
+        normalContainer.scrollTo({ left: position - normalContainer.clientWidth / 2 });
+      }
+      if (position === end) {
+        stopTimeline();
       } else {
-        const clientWidth = toNumber(timelineFit.current?.clientWidth);
-        const width = Math.min(clientWidth, xCurrent + durationFactor * clientWidth);
-        if (elem) {
-          elem.style.transform = `translate(${width}px, -50%)`;
-          checkOverlap(arrStore.current, width, true);
-        }
-        if (width < clientWidth) {
-          timelinePlay.current = requestAnimationFrame(animate);
-        } else {
-          if (elem) {
-            elem.style.transform = `translate(${timelineFit.current?.clientWidth}px, -50%)`;
-          }
-          return stopTimeline();
-        }
+        timelinePlay.current = requestAnimationFrame(animate);
       }
     });
   };
@@ -1750,45 +1672,27 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
 
   const onChangeTimeline = (type: TimelineType) => {
     stopTimeline();
-    let elem = playLine.current;
-    let xCurrent = 0,
-      transform;
-    if (elem) {
-      xCurrent = toNumber(elem.style.transform.replace('translate(', '').replace('px, -50%)', ''));
-    }
-    const prevWidth = toNumber(
-      timelineType === TimelineType.Normal ? timelineNormal.current?.clientWidth : timelineFit.current?.clientWidth
-    );
+    const scrub = pendingTimelineScrub.current ?? latestTimelineScrubState.current;
+    const turn = scrub ? overlappingPosFromOffsets(scrub.offsets, scrub.position) - 1 : lastTimelineIndex.current;
+    cancelTimelineScrub();
     setOptions({ ...options, timelineType: type });
     setTimeout(() => {
-      elem = playLine.current;
-      const currentWidth = toNumber(
-        type === TimelineType.Normal ? timelineNormal.current?.clientWidth : timelineFit.current?.clientWidth
-      );
-      transform = (xCurrent / prevWidth) * currentWidth;
-      if (type === TimelineType.Normal) {
-        if (!isNotEmpty(arrBound.current) && isNotEmpty(pokemonCurr.timeline)) {
-          for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-            pushOffsetById(arrBound.current, i);
-          }
-        }
-        if (elem) {
-          elem.style.transform = `translate(${transform}px, -50%)`;
-          checkOverlap(arrBound.current, transform, false, true);
-        }
-        timelineNormalContainer.current?.scrollTo({
-          left: Math.min(transform, transform - timelineNormalContainer.current?.clientWidth / 2),
-        });
+      const isNormal = type === TimelineType.Normal;
+      const newOffsets = getTimelineTurnOffsets(isNormal ? timelineNormal.current : timelineFit.current);
+      if (isNormal) {
+        arrBound.current = newOffsets;
       } else {
-        if (!isNotEmpty(arrStore.current) && isNotEmpty(pokemonCurr.timeline)) {
-          for (let i = 0; i < pokemonCurr.timeline.length; i++) {
-            pushOffsetById(arrStore.current, i);
-          }
-        }
-        if (elem) {
-          elem.style.transform = `translate(${transform}px, -50%)`;
-          checkOverlap(arrStore.current, transform, false, true);
-        }
+        arrStore.current = newOffsets;
+        xFit.current = toNumber(timelineFit.current?.clientWidth);
+      }
+      const position = turn >= 0 ? (newOffsets[turn] ?? 0) : 0;
+      if (playLine.current) {
+        playLine.current.style.transform = `translate(${position}px, -50%)`;
+        checkOverlap(newOffsets, position, false, true);
+      }
+      const normalContainer = timelineNormalContainer.current;
+      if (isNormal && normalContainer) {
+        normalContainer.scrollTo({ left: Math.max(0, position - normalContainer.clientWidth / 2) });
       }
       focusBattleTimeline();
     }, 100);
@@ -1812,12 +1716,8 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
         const width = isNormal
           ? Math.max(0, toNumber(timelineNormal.current?.clientWidth) - 2)
           : toNumber(timelineFit.current?.clientWidth);
-        const position = Math.min(width, Math.max(0, decodedTimelineSeed.progress * width));
-        const offsets = isNormal ? arrBound.current : arrStore.current;
-        offsets.length = 0;
-        for (let index = 0; index < pokemonCurr.timeline.length; index++) {
-          pushOffsetById(offsets, index);
-        }
+        const offsets = getActiveTimelineOffsets();
+        const position = Math.min(offsets.at(-1) ?? 0, Math.max(0, decodedTimelineSeed.progress * width));
         if (playLine.current) {
           playLine.current.style.transform = `translate(${position}px, -50%)`;
         }
@@ -2508,6 +2408,12 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
     const isActive = isTimelineTeamMemberActive(isOpponent, slot - 1);
     const hpRatio = maxHp > 0 ? hp / maxHp : 0;
     const hpColor = hpRatio > 0.5 ? 'tw-bg-success' : hpRatio > 0.25 ? 'tw-bg-yellow-400' : 'tw-bg-error';
+    const types = pokemon.pokemonData?.pokemon?.types ?? [];
+    const moves = [
+      pokemon.fMove,
+      pokemon.disableCMovePri ? undefined : pokemon.cMovePri,
+      pokemon.disableCMoveSec ? undefined : pokemon.cMoveSec,
+    ];
     return (
       <div
         aria-current={isActive ? 'true' : undefined}
@@ -2541,12 +2447,45 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               {pokemon.pokemonData
                 ? formatPokemonDisplayName(pokemon.pokemonData.name)
                 : `${sideLabel} Pokémon ${slot}`}
+              {types.length > 0 && (
+                <>
+                  {' '}
+                  <span className="tw-ms-1 tw-inline-flex tw-items-center tw-gap-1.5 tw-align-middle">
+                    {types.map((type) => (
+                      <IconType
+                        key={type}
+                        type={type}
+                        alt={`${splitAndCapitalize(type, '_', ' ')} type`}
+                        className="tw-h-4 tw-w-4"
+                      />
+                    ))}
+                  </span>
+                </>
+              )}
             </b>
             {pokemon.pokemonData && (
-              <span className="tw-block tw-break-words tw-text-xs tw-leading-small tw-text-foreground-secondary">
-                CP {Math.floor(toNumber(pokemon.pokemonData.currentStats?.CP))} ·{' '}
-                {splitAndCapitalize(pokemon.fMove?.name, '_', ' ')} ·{' '}
-                {splitAndCapitalize(pokemon.cMovePri?.name, '_', ' ')}
+              <span className="tw-mt-1.5 tw-flex tw-flex-wrap tw-items-center tw-gap-1.5 tw-text-xs tw-leading-small tw-text-foreground-secondary">
+                <span className="tw-whitespace-nowrap">
+                  CP {Math.floor(toNumber(pokemon.pokemonData.currentStats?.CP))}
+                </span>
+                {moves.map(
+                  (move, index) =>
+                    move?.name && (
+                      <span
+                        className="tw-inline-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-rounded-full tw-border tw-border-solid tw-border-divider tw-px-2 tw-py-0.5"
+                        key={index}
+                      >
+                        {move.type && (
+                          <IconType
+                            type={move.type}
+                            alt={`${splitAndCapitalize(move.type, '_', ' ')} type`}
+                            className="tw-h-3 tw-w-3 tw-shrink-0"
+                          />
+                        )}
+                        <span className="tw-min-w-0 tw-break-words">{splitAndCapitalize(move.name, '_', ' ')}</span>
+                      </span>
+                    )
+                )}
               </span>
             )}
           </span>
@@ -3112,7 +3051,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                   className="tw-h-12.5"
                   color="success"
                   startIcon={<FileDownloadIcon />}
-                  label="Export Battle"
+                  label="Download Report"
                   onClick={() => void exportBattle()}
                 />
               </>
@@ -3133,7 +3072,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
               className="tw-h-12.5"
               variant="outlined"
               startIcon={<ShareIcon />}
-              label="Share Battle"
+              label="Share Setup"
               disabled={
                 ![pokemonCurr, ...pokemonCurrBench].every(isBattlePokemonReady) ||
                 ![pokemonObj, ...pokemonObjBench].every(isBattlePokemonReady)
@@ -3434,7 +3373,7 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                           pokemonObj,
                           timelineFit as React.LegacyRef<HTMLDivElement>,
                           playLine as React.LegacyRef<HTMLDivElement>,
-                          onPlayLineFitMove,
+                          onPlayLineMove,
                           showTap,
                           [pokemonCurr, ...pokemonCurrBench],
                           [pokemonObj, ...pokemonObjBench]
@@ -3544,14 +3483,8 @@ const Battle = ({ replayMode = false, replaySeed }: BattleProps) => {
                       <ButtonMui
                         variant="outlined"
                         startIcon={<OndemandVideoIcon />}
-                        label="Share Timeline"
+                        label="Share Replay"
                         onClick={() => void shareTimeline()}
-                      />
-                      <ButtonMui
-                        variant="outlined"
-                        startIcon={<ContentCopyIcon />}
-                        label="Copy Full Replay Link"
-                        onClick={() => void copyFullReplayLink()}
                       />
                     </div>
                   </div>

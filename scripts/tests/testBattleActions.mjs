@@ -46,7 +46,7 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /const offsets = timelineType === TimelineType\.Normal \? arrBound\.current : arrStore\.current;[\s\S]*const durationFactor = Math\.min\(1, \(elapsed \* duration\) \/ \(500 \* Math\.max\(1, offsets\.length\)\)\)/,
+  /const offsets = getActiveTimelineOffsets\(\);[\s\S]*const durationFactor = Math\.min\(1, \(elapsed \* duration\) \/ \(500 \* Math\.max\(1, offsets\.length\)\)\)/,
   'Both Timeline modes must apply the speed before capping progress so x0.5 can reach the end.'
 );
 assert.match(
@@ -61,9 +61,7 @@ assert.match(
 );
 assert.match(battlePage, /if \(signal\.aborted \|\| unlocks\.get\(item\) !== attempt\)/);
 assert.match(battlePage, /onMouseEnter=\{interruptTimelinePlayback\}/);
-for (const handler of ['onPlayLineMove', 'onPlayLineFitMove']) {
-  assert.match(battlePage, new RegExp(`${handler} = [^\n]+ => \\{\\s*interruptTimelinePlayback\\(\\);`));
-}
+assert.match(battlePage, /onPlayLineMove = [^\n]+ => \{\s*interruptTimelinePlayback\(\);/);
 assert.match(battlePage, /window\.removeEventListener\('pagehide', onPageHide\);[\s\S]*cancelTimelinePlayback\(\);/);
 
 assert.match(
@@ -199,8 +197,8 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /label="Export Battle"[\s\S]*onClick=\{\(\) => void exportBattle\(\)\}/,
-  'Export Battle must generate the battle report.'
+  /label="Download Report"[\s\S]*onClick=\{\(\) => void exportBattle\(\)\}/,
+  'Download Report must generate the battle report.'
 );
 const replayLinkBuilder = battlePage.slice(
   battlePage.indexOf('const getTimelineReplayLink ='),
@@ -208,10 +206,6 @@ const replayLinkBuilder = battlePage.slice(
 );
 const shareTimeline = battlePage.slice(
   battlePage.indexOf('const getShareTimelineUrl ='),
-  battlePage.indexOf('const copyFullReplayLink =')
-);
-const copyFullReplay = battlePage.slice(
-  battlePage.indexOf('const copyFullReplayLink ='),
   battlePage.indexOf('const hydrateSeedPokemon =')
 );
 const exportBattle = battlePage.slice(
@@ -232,15 +226,10 @@ assert.doesNotMatch(
 assert.match(
   shareTimeline,
   /APIService\.createReplayLink\(seed\)[\s\S]*new URL\(`\/r\/\$\{data\.data\.id\}`[\s\S]*\.catch\([\s\S]*return url;[\s\S]*const replay = getTimelineReplayLink\(\);[\s\S]*getShareTimelineUrl\(replay\)/,
-  'Share Timeline must request a short replay link and fall back to the same seed URL on failure.'
+  'Share Replay must request a short replay link and fall back to the same seed URL on failure.'
 );
-assert.match(
-  copyFullReplay,
-  /const replay = getTimelineReplayLink\(\);[\s\S]*navigator\.clipboard\.writeText\(replay\.url\)/,
-  'Copy Full Replay Link must copy the seed URL directly.'
-);
-assert.doesNotMatch(copyFullReplay, /createReplayLink|getShareTimelineUrl/);
-assert.match(battlePage, /label="Copy Full Replay Link"\s*onClick=\{\(\) => void copyFullReplayLink\(\)\}/);
+assert.equal(battlePage.match(/label="Share Replay"/g)?.length, 1, 'The timeline must have one replay sharing action.');
+assert.doesNotMatch(battlePage, /label="Copy Full Replay Link"|const copyFullReplayLink =/);
 assert.match(
   battlePage,
   /if \(signal\.aborted\) \{\s*return;\s*\}\s*setBattleReplay\(battle \? \{ battle, randomSeed \} : undefined\)/,
@@ -285,6 +274,11 @@ assert.match(
   battlePage,
   /const onChangeTimeline[\s\S]*setOptions\(\{ \.\.\.options, timelineType: type \}\)[\s\S]*setTimeout[\s\S]*focusBattleTimeline\(\);[\s\S]*}, 100\)/,
   'Switching between Fit and Normal Timeline must focus the newly rendered timeline automatically.'
+);
+assert.match(
+  battlePage,
+  /const onChangeTimeline[\s\S]*const turn = scrub \? overlappingPosFromOffsets\(scrub\.offsets, scrub\.position\) - 1 : lastTimelineIndex\.current;[\s\S]*newOffsets\[turn\][\s\S]*checkOverlap\(newOffsets, position, false, true\)/,
+  'Switching layouts must retain the same turn and HP, even when the playhead has a fractional position.'
 );
 assert.match(
   battlePage,
@@ -346,11 +340,13 @@ assert.match(
   /leagueId: selectedLeagueId,[\s\S]*playerStrategy,[\s\S]*opponentStrategy,/,
   'Battle requests must include league identity and both server-side strategy definitions.'
 );
-assert.match(
-  battlePage,
-  /response\.data\.meta\.warnings[\s\S]*warning\.message[\s\S]*showSnackbar\(warningMessages\.join\(' '\), 'warning'\)/,
-  'Unavailable simulator selections must complete the battle and surface API reasons as warning snackbars.'
-);
+const simulationNotice = battlePage.match(/const warningCodes = [\s\S]+?(?=\s+focusBattleTimeline\(\);)/)?.[0] ?? '';
+assert.match(simulationNotice, /meta\.warnings\?\.map\(\(\{ code \}\) => code\)/);
+assert.match(simulationNotice, /\['Battle simulated\.'\]/);
+assert.match(simulationNotice, /warningCodes\.delete\('duplicate_pvp_species'\)[\s\S]*duplicate species/);
+assert.match(simulationNotice, /if \(warningCodes\.size\)[\s\S]*available in the Game Master/);
+assert.match(simulationNotice, /showSnackbar\(summary\.join\(' '\), summary\.length > 1 \? 'info' : 'success'\)/);
+assert.doesNotMatch(simulationNotice, /\.message/, 'Use one brief notice instead of repeating raw API warnings.');
 assert.match(
   battlePage,
   /timelineType === TimelineType\.Fit \? 'tw-mt-4' : ''[\s\S]*label="Show Tap Move"/,
@@ -363,7 +359,7 @@ assert.match(
 );
 assert.match(
   battlePage,
-  /scheduleTimelineScrub\(elem, x, arrBound\.current\)[\s\S]*scheduleTimelineScrub\(elem, x, arrStore\.current\)[\s\S]*const updateTimeline = \(index: number, sound = false, immediate = false\)[\s\S]*if \(immediate\)[\s\S]*updateCurrentTimelineState\(\)[\s\S]*startTransition\(updateCurrentTimelineState\)/,
+  /scheduleTimelineScrub\(elem, x, offsets\)[\s\S]*const updateTimeline = \(index: number, sound = false, immediate = false\)[\s\S]*if \(immediate\)[\s\S]*updateCurrentTimelineState\(\)[\s\S]*startTransition\(updateCurrentTimelineState\)/,
   'Mouse and touch scrubbing must update HP immediately while animated playback keeps non-blocking transitions.'
 );
 assert.match(
@@ -372,12 +368,24 @@ assert.match(
   'Timeline scrubbing must keep the play line at animation-frame speed while throttling full battle-state renders and settling on the exact final state.'
 );
 for (const timelineSource of [timeline, timelineFit]) {
+  assert.match(timelineSource, /getTimelineColumnWidths\(pokemonCurr\.timeline, pokemonObj\.timeline\)/);
+  assert.match(
+    timelineSource,
+    /data-timeline-turn-anchor=/,
+    'Every turn needs a centered anchor independent of the action shown.'
+  );
+  assert.match(timelineSource, /onTouchMove=\{\(e\) => move/);
   assert.doesNotMatch(
     timelineSource,
     /onMouseOver=/,
     'Timeline scrubbing must not duplicate bubbling mouse-move work with mouseover handlers.'
   );
 }
+assert.match(
+  battlePage,
+  /const end = offsets\.at\(-1\) \?\? 0;[\s\S]*Math\.min\(end, xCurrent \+ durationFactor \* end\);[\s\S]*checkOverlap\(offsets, position, true, position === end\);[\s\S]*if \(position === end\) \{\s*stopTimeline\(\)/,
+  'Playback must apply the final HP and stop at the final turn center in both modes.'
+);
 assert.match(
   pvpStyles,
   /\.play-line \{[\s\S]*tw-will-change-transform/,
