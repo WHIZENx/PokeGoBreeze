@@ -397,6 +397,26 @@ export const decodeBattleSeed = (seed: string): BattleSeedState | undefined => {
   }
 };
 
+export const setBattleSetupParams = (params: URLSearchParams, battle: BattleSeedState, randomSeed?: number) => {
+  const seed = encodeBattleSeed(battle);
+  if (randomSeed !== undefined) {
+    params.set('rng', String(randomSeed));
+  } else if (params.get('seed') !== seed) {
+    params.delete('rng');
+  }
+  params.set('seed', seed);
+  return params;
+};
+
+export const getBattleSetupRandomSeed = (params: URLSearchParams, battle: BattleSeedState) => {
+  const value = params.get('rng');
+  if (!value || !/^\d{1,10}$/.test(value) || params.get('seed') !== encodeBattleSeed(battle)) {
+    return undefined;
+  }
+  const seed = Number(value);
+  return seed <= 0xffffffff ? seed : undefined;
+};
+
 const compactTimeline = (state: BattleTimelineSeedState, version: number, battle: string | CompactSeed) => [
   version,
   battle,
