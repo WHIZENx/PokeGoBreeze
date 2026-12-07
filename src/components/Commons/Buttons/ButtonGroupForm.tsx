@@ -4,7 +4,7 @@ import { Skeleton } from '@mui/material';
 import { IButtonGroupFormComponent } from '../models/component.model';
 import { combineClasses, toNumber } from '../../../utils/extensions/extension';
 import { formNormal } from '../../../utils/helpers/options-context.helpers';
-import { capitalize, splitAndCapitalize } from '../../../utils/helpers/utils';
+import { formatPokemonFormDisplayName } from '../../../utils/pokemon/pokemon-display-name';
 import PokemonIconType from '../../Sprites/PokemonIconType/PokemonIconType';
 import PokemonTableIcon from '../../Sprites/PokemonTableIcon/PokemonTableIcon';
 import ButtonMui from './ButtonMui';
@@ -114,11 +114,7 @@ const ButtonGroupForm = (props: IButtonGroupFormComponent) => {
                           </PokemonIconType>
                         </div>
                       </div>
-                      <p>
-                        {!value.form.formName
-                          ? capitalize(formNormal())
-                          : splitAndCapitalize(value.form.formName, '-', ' ')}
-                      </p>
+                      <p>{formatPokemonFormDisplayName(value.form.formName || formNormal())}</p>
                       <div className="tw-flex tw-justify-center">
                         {toNumber(value.form.id) > 0 && value.form.id === props.defaultId && (
                           <LabelBadge>Default</LabelBadge>

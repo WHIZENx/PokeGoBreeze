@@ -2,6 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import { createLatestRequest } from '../../src/utils/hooks/useLatestRequest.ts';
 import { getApiError, getApiErrorMessage } from '../../src/services/api/api-error.ts';
 
@@ -62,6 +64,61 @@ assert.equal(
   'The data source took too long to respond. Try again shortly.'
 );
 assert.equal(getApiErrorMessage(new Error('Private trace'), 'Unable to load Pokémon.'), 'Unable to load Pokémon.');
+
+const processedDataSource = await readFile(
+  new URL('../../src/services/data/processed-data.service.ts', import.meta.url),
+  'utf8'
+);
+const processedDataExports = {};
+let metadataRequests = 0;
+let sectionRequests = 0;
+let metadataTime = 0;
+let snapshot = 'first';
+let failMetadata = false;
+runInNewContext(
+  ts.transpileModule(processedDataSource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText,
+  {
+    exports: processedDataExports,
+    Date: { now: () => metadataTime },
+    require: (specifier) => {
+      if (specifier === '../api/constants') {
+        return { APIUrl: { POKEGO_BREEZE_API_URL: 'https://example.test' } };
+      }
+      assert.equal(specifier, '../api/api.service');
+      return {
+        default: {
+          getFetchUrl: async (url) => {
+            if (url.endsWith('/meta')) {
+              metadataRequests++;
+              if (failMetadata) throw new Error('metadata request failed');
+              return { data: { schemaVersion: 6, generatedAt: snapshot } };
+            }
+            sectionRequests++;
+            return { data: { data: snapshot } };
+          },
+        },
+      };
+    },
+  }
+);
+const processedData = processedDataExports.default;
+const bootstrapMeta = processedData.getMeta();
+assert.equal(processedData.getMeta(), bootstrapMeta, 'In-flight metadata requests share one fetch');
+await bootstrapMeta;
+await processedData.getMeta();
+assert.equal(metadataRequests, 1, 'Route startup reuses bootstrap metadata');
+assert.equal(await processedData.getSection('options'), 'first');
+metadataTime = 60_001;
+snapshot = 'second';
+failMetadata = true;
+await assert.rejects(processedData.getMeta(), /metadata request failed/);
+failMetadata = false;
+await processedData.getMeta();
+assert.equal(metadataRequests, 3, 'Expired and failed metadata can be refreshed');
+assert.equal(await processedData.getSection('options'), 'second');
+assert.equal(sectionRequests, 2, 'A new snapshot invalidates the section cache');
 
 const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
 const appStyles = await readFile(new URL('../../src/index.scss', import.meta.url), 'utf8');

@@ -449,7 +449,7 @@ const readPage = () =>
       };
     });
     const moves = (selector) => [...document.querySelectorAll(selector + ' tr')]
-      .map((row) => [...row.querySelectorAll('a span.tw-mr-1')]
+      .map((row) => [...row.querySelectorAll('a .move-link-text')]
         .map((span) => span.textContent?.trim() ?? '')
       .find(Boolean) ?? '')
       .filter(Boolean);
@@ -1524,6 +1524,13 @@ const main = async () => {
       if (!searchPage && !page.title.includes(`#${id}`))
         addIssue(issues, id, 'title_id_mismatch', { actual: page.title });
       if (/\b(undefined|NaN)\b/.test(page.bodyText)) addIssue(issues, id, 'invalid_text_rendered');
+      if (id === 618) {
+        const actual = page.buttons.map(({ label }) => label.replace(/ GO Form$/, ''));
+        const expected = ['Galarian', 'Galarian Shadow', 'Galarian Purified'];
+        if (expected.some((label) => !actual.includes(label))) {
+          addIssue(issues, id, 'galarian_form_labels_mismatch', { expected, actual });
+        }
+      }
       if (Number.isInteger(clickEvolutionId)) {
         const clicked = await evaluate(`(() => {
           const node = document.querySelector(

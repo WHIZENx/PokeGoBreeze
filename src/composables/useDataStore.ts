@@ -178,11 +178,9 @@ export const useDataStore = () => {
     appliedProcessedSectionsRef.current.set(section, data);
   };
 
-  const loadProcessedSections = async (sections: ProcessedDataSection[], refreshRevision = true) => {
+  const loadProcessedSections = async (sections: ProcessedDataSection[]) => {
     const uniqueSections = [...new Set(sections)];
-    if (refreshRevision) {
-      await ProcessedDataService.getMeta();
-    }
+    await ProcessedDataService.getMeta();
     const values = await Promise.all(uniqueSections.map((section) => ProcessedDataService.getSection(section)));
     uniqueSections.forEach((section, index) => applyProcessedSection(section, values[index]));
   };
@@ -194,7 +192,7 @@ export const useDataStore = () => {
 
     const meta = await ProcessedDataService.getMeta();
     setProgress(20);
-    await loadProcessedSections(['options', 'candy'], false);
+    await loadProcessedSections(['options', 'candy']);
     setProgress(70);
     dispatch(TimestampActions.SetSnapshotGeneratedAt.create(meta.generatedAt));
     dispatch(TimestampActions.SetTimestampGameMaster.create(meta.source.gameMaster));
