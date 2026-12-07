@@ -222,6 +222,33 @@ export const pokemonGoFormIdentityKey = (pokemon: PokemonGoFormIdentity) => {
   return `${pokemon.num}:${pokemonType}:${identity}`;
 };
 
+export const findPokemonRouteForm = <T>(
+  forms: T[],
+  speciesId: number,
+  requestedForm: string,
+  getRouteForm: (form: T) => string | undefined,
+  modifier?: string
+) => {
+  const exact = requestedForm.toUpperCase();
+  const suffix = modifier ? `-${modifier.toUpperCase()}` : '';
+  const normalizeRouteForm = (form: string) => {
+    const normalized = form.toUpperCase().replaceAll('_', '-');
+    const hasModifier = suffix && normalized.endsWith(suffix);
+    const base = hasModifier ? normalized.slice(0, -suffix.length) : normalized;
+    return normalizePokemonFormIdentity(speciesId, base) + (hasModifier ? suffix : '');
+  };
+  const identity = normalizeRouteForm(requestedForm);
+  return (
+    forms.find((form) => getRouteForm(form)?.toUpperCase() === exact) ??
+    (identity && requestedForm
+      ? forms.find((form) => {
+          const routeForm = getRouteForm(form);
+          return routeForm && normalizeRouteForm(routeForm) === identity;
+        })
+      : undefined)
+  );
+};
+
 export const findPokemonGoFormIdentityMatch = <T extends PokemonGoFormIdentity>(
   pokemons: readonly T[] | undefined,
   selection: PokemonGoFormIdentity

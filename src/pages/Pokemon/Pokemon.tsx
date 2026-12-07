@@ -44,14 +44,12 @@ import type { IEvolutionChain } from '../../core/models/evolution-chain.model';
 import type { EvolutionChainLayout } from '../../components/Info/Evolution/Evolution';
 import { PokemonTypeCost } from '../../core/models/evolution.model';
 import {
-  convertPokemonImageName,
   convertSexName,
   generatePokemonGoShadowForms,
   getKeyWithData,
   getPokemonFormWithNoneSpecialForm,
   getPreferredPokemonFormSprite,
   getPokemonType,
-  splitAndCapitalize,
 } from '../../utils/helpers/utils';
 import PokemonAssetComponent from '../../components/Info/Assets/PokemonModel';
 import AlertReleased from './components/AlertReleased';
@@ -81,12 +79,12 @@ import {
   findPokemonDetailBodyByForm,
   hasPokemonGoBattleModifierCatalog,
   normalizePokemonFormIdentity,
+  findPokemonRouteForm,
   pokemonGoFormIdentityKey,
 } from '../../utils/pokemon/pokemon-form-identity';
 import { useNavigateToTop } from '../../components/Link/LinkToTop';
 import { SearchingActions } from '../../store/actions';
-import { useTitle } from '../../utils/hooks/useTitle';
-import { TitleSEOProps } from '../../utils/models/hook.model';
+import { updatePageMetadata } from '../../utils/hooks/useTitle';
 import { formStandard } from '../../utils/helpers/options-context.helpers';
 import useIcon from '../../composables/useIcon';
 import useRouter from '../../composables/useRouter';
@@ -548,7 +546,7 @@ const PokemonDetails = (
         .replaceAll('_', '-')
         .toLowerCase();
       const formTypeParams = requestedSearchParams.get(Params.FormType)?.toLowerCase();
-      if (!isNullOrUndefined(formTypeParams)) {
+      if (formTypeParams && !isEqual(formParams, formTypeParams, EqualMode.IgnoreCaseSensitive)) {
         formParams += isNotEmpty(formParams) && isNotEmpty(formTypeParams) ? `-${formTypeParams}` : formTypeParams;
       }
       const defaultForm = flatForms.filter((item) => item.form.isDefault);
@@ -557,10 +555,13 @@ const PokemonDetails = (
           isEqual(item.form.formName, searchingMainForm?.form?.formName, EqualMode.IgnoreCaseSensitive)
         );
       } else if (isNotEmpty(formParams)) {
-        const defaultFormSearch = flatForms.find((item) => {
-          const result = convertPokemonForm(item.form.formName, formTypeParams, item.form.pokemonType);
-          return isEqual(result, formParams, EqualMode.IgnoreCaseSensitive);
-        });
+        const defaultFormSearch = findPokemonRouteForm(
+          flatForms,
+          specie.id,
+          formParams,
+          (item) => convertPokemonForm(item.form.formName, formTypeParams, item.form.pokemonType),
+          formTypeParams
+        );
         if (defaultFormSearch) {
           currentForm = defaultFormSearch;
         } else {
@@ -731,27 +732,17 @@ const PokemonDetails = (
     }
   };
 
-  const [titleProps, setTitleProps] = useState<TitleSEOProps>({
-    title: 'PokéGO Breeze - Pokémon',
-    description:
-      'Comprehensive Pokémon database with detailed stats, forms, evolution chains, move costs, and shadow/purified information for Pokémon GO players',
-    keywords: [
-      'pokemon',
-      'Pokémon',
-      'PokéGO Breeze',
-      'pokemon stats',
-      'pokemon forms',
-      'shadow pokemon',
-      'purified pokemon',
-      'third move cost',
-      'evolution chain',
-      'pokemon go database',
-      'pokemon details',
-      'pokemon types',
-    ],
-  });
-
-  useTitle(titleProps);
+  const hasSelectedForm = Boolean(
+    data && searchingMainForm && toNumber(searchingMainDetails?.id) === toNumber(data.id)
+  );
+  const isStandalone = Boolean(params.id);
+  const requestedForm = searchParams.get(Params.Form)?.replaceAll('_', '-');
+  const useSelectedName =
+    (routerAction === Action.Pop && searchingMainData && !isStandalone) ||
+    searchingMainForm?.form?.isDefault ||
+    requestedForm ||
+    toNumber(searchingMainForm?.form?.id) < 0;
+  const selectedName = useSelectedName ? (searchingMainForm?.form?.name ?? data?.name) : data?.name;
 
   useLayoutEffect(() => {
     const pokemons = getFilteredPokemons();
@@ -802,10 +793,35 @@ const PokemonDetails = (
     }
   }, [params.id, props.searchOption?.id, getFilteredPokemons, navigatePokemon]);
 
+  const buildDetailProfileImage = (
+    selection: Parameters<typeof buildPokemonDetailProfileImagePresentation>[0]['selection']
+  ) =>
+    buildPokemonDetailProfileImagePresentation({
+      canonicalForms: canonicalFormBundle?.id === selection.num ? canonicalFormBundle.forms : undefined,
+      pokemonGoForms,
+      selection,
+    });
+
   const checkReleased = (id: number, form: Partial<IPokemonFormModify> | undefined, releasedAlertFormName?: string) => {
     const selection = resolvePokemonSelection(id, form, data?.genderRate);
     if (!form || !selection) {
       return false;
+    }
+    if (params.id) {
+      const profileTitleName = formatPokemonDisplayName(selection.details.fullName || form.form?.name);
+      const detailTitle = `${profileTitleName} (#${id})`;
+      const profile = buildDetailProfileImage({
+        num: id,
+        form: form.pokemonGoForm ?? selection.details.form ?? form.form?.formName ?? 'NORMAL',
+        fullName: selection.details.fullName,
+        pokemonType: form.form?.pokemonType,
+      });
+      updatePageMetadata({
+        title: `${detailTitle} - Stats, Moves & PVP | PokéGO Breeze`,
+        description: `Complete Pokémon GO stats, movesets, and PVP analysis for ${detailTitle}. View IV ranges, evolution chain, shadow/purified forms, and battle league rankings.`,
+        keywords: ['Pokémon GO', profileTitleName, `#${id}`, 'PokéGO Breeze'],
+        image: profile.imageCandidates[0],
+      });
     }
     dispatch(
       SearchingActions.SetMainPokemonSelection.create({
@@ -823,48 +839,14 @@ const PokemonDetails = (
 
   useEffect(() => {
     const id = toNumber(data?.id);
-    if (searchingMainForm && searchingMainForm.defaultId === id && id > 0 && data) {
-      const formParams = searchParams.get(Params.Form)?.replaceAll('_', '-');
-      const nameInfo =
-        routerAction === Action.Pop && searchingMainData && !params.id
-          ? searchingMainForm?.form?.name
-          : searchingMainForm.form?.isDefault
-            ? searchingMainForm.form.name
-            : formParams || toNumber(searchingMainForm.form?.id) < 0
-              ? searchingMainForm.form?.name
-              : data.name;
-      setFormName(convertSexName(nameInfo));
-      const originForm = splitAndCapitalize(searchingMainForm.form?.formName, '-', '-');
-      if (params.id) {
-        const pokemonName = formatPokemonDisplayName(nameInfo);
-        setTitleProps({
-          title: `${pokemonName} (#${data.id}) - Stats, Moves & PVP | PokéGO Breeze`,
-          description: `Complete Pokémon GO stats, movesets, and PVP analysis for ${pokemonName} (#${data.id}). View IV ranges, evolution chain, shadow/purified forms, and battle league rankings.`,
-          keywords: [
-            'Pokémon GO',
-            pokemonName,
-            `#${data.id}`,
-            `${pokemonName} stats`,
-            `${pokemonName} moves`,
-            `${pokemonName} PVP`,
-            'PokéGO Breeze',
-          ],
-          image: APIService.getPokeFullSprite(
-            dataStorePokemon?.current?.id,
-            convertPokemonImageName(
-              searchingMainForm && originForm && searchingMainForm.defaultId === searchingMainForm.form?.id
-                ? ''
-                : originForm || searchParams.get(Params.Form)?.replaceAll('_', '-')
-            )
-          ),
-        });
-      }
+    if (hasSelectedForm && id > 0) {
+      setFormName(convertSexName(selectedName));
       // Form changes are published by the route effect or the embedded
       // selection callback. This observer only derives presentation state.
     } else {
       clearData();
     }
-  }, [data, props.searchOption?.id, params.id, searchingMainForm]);
+  }, [hasSelectedForm, selectedName, data, props.searchOption?.id, params.id]);
 
   useEffect(() => {
     const id = getPokemonIdByParam();
@@ -885,13 +867,18 @@ const PokemonDetails = (
         }
       }
       const flatForms = formList.flatMap((item) => item);
-      let currentForm = flatForms.find((item) => {
-        if (formType && isEqual(form, formType, EqualMode.IgnoreCaseSensitive)) {
-          return isEqual(getKeyWithData(PokemonType, item.form.pokemonType), formType, EqualMode.IgnoreCaseSensitive);
-        }
-        const result = convertPokemonForm(item.form.formName, formType, item.form.pokemonType);
-        return isEqual(result, form, EqualMode.IgnoreCaseSensitive);
-      });
+      let currentForm =
+        formType && isEqual(form, formType, EqualMode.IgnoreCaseSensitive)
+          ? flatForms.find((item) =>
+              isEqual(getKeyWithData(PokemonType, item.form.pokemonType), formType, EqualMode.IgnoreCaseSensitive)
+            )
+          : findPokemonRouteForm(
+              flatForms,
+              id,
+              form,
+              (item) => convertPokemonForm(item.form.formName, formType, item.form.pokemonType),
+              formType
+            );
       if (!currentForm && !isNotEmpty(form) && !isNotEmpty(formType)) {
         currentForm = findCanonicalSpeciesDefaultForm(flatForms, id);
       }
@@ -957,20 +944,15 @@ const PokemonDetails = (
   const isRequestedMainImageFormPending = hasRequestedMainImageForm && !isMainImageReady;
   const officialMainImage = currentPokemonId ? APIService.getPokeOfficialArtwork(currentPokemonId) : undefined;
   const mainProfile = isMainProfileReady
-    ? buildPokemonDetailProfileImagePresentation({
-        canonicalForms:
-          canonicalFormBundle && canonicalFormBundle.id === currentPokemonId ? canonicalFormBundle.forms : undefined,
-        pokemonGoForms,
-        selection: {
-          num: currentPokemonId ?? 0,
-          form:
-            searchingMainForm?.pokemonGoForm ??
-            searchingMainDetails?.form ??
-            searchingMainForm?.form?.formName ??
-            'NORMAL',
-          fullName: searchingMainDetails?.fullName,
-          pokemonType: searchingMainForm?.form?.pokemonType,
-        },
+    ? buildDetailProfileImage({
+        num: currentPokemonId ?? 0,
+        form:
+          searchingMainForm?.pokemonGoForm ??
+          searchingMainDetails?.form ??
+          searchingMainForm?.form?.formName ??
+          'NORMAL',
+        fullName: searchingMainDetails?.fullName,
+        pokemonType: searchingMainForm?.form?.pokemonType,
       })
     : undefined;
   const cachedMainNavigationImage =

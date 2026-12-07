@@ -2,10 +2,26 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   formatPokemonDisplayName,
+  formatPokemonFormDisplayName,
   formatPokemonSpeciesDisplayName,
   getPokemonDetailTableName,
   matchesPokemonDisplayName,
 } from '../../src/utils/pokemon/pokemon-display-name.ts';
+
+for (const [form, label] of [
+  ['galar', 'Galarian'],
+  ['GALARIAN', 'Galarian'],
+  ['galar-shadow', 'Galarian Shadow'],
+  ['GALARIAN_SHADOW', 'Galarian Shadow'],
+  ['galar-purified', 'Galarian Purified'],
+  ['GALARIAN_PURIFIED', 'Galarian Purified'],
+  ['galar-zen-shadow', 'Galarian Zen Shadow'],
+  ['normal', 'Normal'],
+  ['shadow', 'Shadow'],
+  ['alola', 'Alola'],
+]) {
+  assert.equal(formatPokemonFormDisplayName(form), label);
+}
 
 for (const [input, expected] of [
   ['Furfrou-natural', 'Furfrou Natural'],
@@ -139,7 +155,8 @@ for (const expression of legacyPokemonTableExpressions) {
 }
 
 for (const [path, expression] of [
-  ['src/pages/Pokemon/Pokemon.tsx', 'formatPokemonDisplayName(nameInfo)'],
+  ['src/pages/Pokemon/Pokemon.tsx', 'formatPokemonDisplayName(selection.details.fullName || form.form?.name)'],
+  ['src/components/Commons/Buttons/ButtonGroupForm.tsx', 'formatPokemonFormDisplayName(value.form.formName'],
   ['src/pages/Pokemon/components/SearchBar.tsx', 'formatPokemonDisplayName(props.data.next.name)'],
   ['src/pages/Pokemon/components/SearchBarMain.tsx', 'formatPokemonDisplayName(props.data.prev.name)'],
   ['src/components/Find/FormSelect.tsx', 'formatPokemonDisplayName(currentForm ? convertSexName'],

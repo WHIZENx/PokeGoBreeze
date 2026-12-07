@@ -46,12 +46,17 @@ const speciesNames: Record<string, string> = {
   ironcrown: 'Iron Crown',
 };
 const words: Record<string, string> = { gmax: 'Gigantamax', phd: 'PhD', x: 'X', y: 'Y' };
-const titleCase = (value: string) =>
+const titleCase = (value: string, displayWords = words) =>
   value
     .split(/[-\s]+/)
     .filter(Boolean)
-    .map((word) => words[word] ?? word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => displayWords[word] ?? word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+
+const formDisplayWords = { galar: 'Galarian' };
+
+export const formatPokemonFormDisplayName = (form?: string | null) =>
+  titleCase((form ?? '').trim().toLowerCase().replaceAll('_', '-'), formDisplayWords);
 
 export const formatPokemonDisplayName = (name?: string | null): string => {
   if (!name) {
