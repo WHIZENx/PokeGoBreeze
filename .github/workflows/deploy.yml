@@ -59,6 +59,7 @@ jobs:
       - name: Resolve deployment commit
         id: ref
         env:
+          GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ inputs.release_tag }}
           EXPECTED_COMMIT: ${{ inputs.release_commit }}
           STAGE_BRANCH: ${{ inputs.stage_branch }}
@@ -122,6 +123,7 @@ jobs:
               echo "::error::The production tag must point to a commit on main"
               exit 1
             fi
+            python3 .github/scripts/stage-release.py verify-production "$TAG"
             TARGET=main
           fi
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select and record a stage deployment using release branches and GitHub Deployments."""
+"""Select and record Stage releases and enforce the Production version limit."""
 
 import json
 import os
@@ -133,7 +133,27 @@ def record(branch, commit, version):
     print(f"Verified stage version {version} at {commit}, deployment {deployment['id']}")
 
 
+def verify_production(tag):
+    version = parse_version(tag.removeprefix("prod-"))
+    if not tag.startswith("prod-") or version is None:
+        raise ValueError("Expected prod-X.Y.Z")
+
+    recorded = history()
+    for stage in sorted(recorded, reverse=True):
+        if is_success(recorded[stage]):
+            if version >= stage:
+                stage_name = ".".join(map(str, stage))
+                raise ValueError(f"{tag} must be lower than verified Stage version {stage_name}")
+            return
+    raise ValueError("Verify a Stage release before deploying to Production")
+
+
 def main():
+    if sys.argv[1:2] == ["verify-production"]:
+        _, tag = sys.argv[1:]
+        verify_production(tag)
+        return
+
     operation, branch, commit = sys.argv[1:]
     version = branch.removeprefix("release/")
     requested = parse_version(version)
