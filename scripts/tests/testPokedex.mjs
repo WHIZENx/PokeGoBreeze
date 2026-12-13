@@ -97,7 +97,7 @@ assert.match(pokedexSource, /isLoadingMore\s*&&\s*showPaginationProgress[\s\S]*?
 assert.match(pokedexSource, /canLoadMore = !isLoading && !loadError/, 'pause automatic pagination on request failure');
 assert.match(
   pokedexSource,
-  /const retryLoad = \(\) => \{[^}]*setRetryAttempt\(\(current\) => current \+ 1\);\s*\};/,
+  /const retryLoad = useCallback\(\(\) => \{[^}]*setRetryAttempt\(\(current\) => current \+ 1\);\s*\}, \[\]\);/,
   'retry must repeat the current page request'
 );
 assert.match(pokemonSearchSource, /getOptionId=\{\(pokemon\) => pokemonSearchOptionId\(pokemon\.num\)\}/);

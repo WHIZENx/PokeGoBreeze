@@ -9,6 +9,7 @@ import type { IPokemonData } from '../../core/models/pokemon.model';
 import { toNumber } from '../../utils/extensions/extension';
 import { Params } from '../../utils/configs/constants';
 import { defaultPokedexQuery } from '../../utils/pokedex/pokedex-query';
+import { retryTransientRead } from './page-load-recovery';
 import {
   defaultDamageConst,
   defaultDamageMultiply,
@@ -84,7 +85,12 @@ export async function prepareRouteDetails(
   }
   if (location.pathname === '/') {
     const url = APIService.getPokedex(defaultPokedexQuery);
-    return { pokedex: await prepareDetail(url, APIService.fetchPokedexPage(url, signal)) };
+    return {
+      pokedex: await prepareDetail(
+        url,
+        retryTransientRead(() => APIService.fetchPokedexPage(url, signal), signal)
+      ),
+    };
   }
   const pokemon = matchPath('/pokemon/:id', location.pathname);
   if (pokemon?.params.id) {

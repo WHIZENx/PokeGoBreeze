@@ -1,19 +1,20 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { MoveSetComponent } from '../models/component.model';
 
-import CircleIcon from '@mui/icons-material/Circle';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
-import BakeryDiningIcon from '@mui/icons-material/BakeryDining';
-import EnergySavingsLeafIcon from '@mui/icons-material/EnergySavingsLeaf';
-import StairsIcon from '@mui/icons-material/Stairs';
+import RepeatIcon from '@mui/icons-material/Repeat';
+import BatteryFullOutlinedIcon from '@mui/icons-material/BatteryFullOutlined';
+import ThumbDownAltOutlinedIcon from '@mui/icons-material/ThumbDownAltOutlined';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import BoltIcon from '@mui/icons-material/Bolt';
-import BrokenImageIcon from '@mui/icons-material/BrokenImage';
+import SportsMmaIcon from '@mui/icons-material/SportsMma';
 import SpokeIcon from '@mui/icons-material/Spoke';
 import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
 import PersonIcon from '@mui/icons-material/Person';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import type { SvgIconComponent } from '@mui/icons-material';
 
 import { combineClasses, isInclude, isNotEmpty, toNumber } from '../../../utils/extensions/extension';
 import { getMoveType, replaceTempMovePvpName, splitAndCapitalize } from '../../../utils/helpers/utils';
@@ -26,40 +27,60 @@ import IconType from '../../../components/Sprites/Icon/Type/Type';
 import useCombats from '../../../composables/useCombats';
 import Tooltips from '../../../components/Commons/Tooltips/Tooltips';
 
+type IconArchetype = Exclude<ArcheType, ArcheType.DebuffSpamBait>;
+
+const archetypeIcons: Record<IconArchetype, { Icon: SvgIconComponent; className?: string } | null> = {
+  [ArcheType.General]: { Icon: RadioButtonUncheckedIcon },
+  [ArcheType.Nuke]: { Icon: RocketLaunchIcon },
+  [ArcheType.SpamBait]: { Icon: RepeatIcon, className: 'tw-text-archetype-spam-bait' },
+  [ArcheType.HighEnergy]: { Icon: BatteryFullOutlinedIcon, className: 'tw-text-archetype-high-energy' },
+  [ArcheType.LowQuality]: { Icon: ThumbDownAltOutlinedIcon },
+  [ArcheType.Debuff]: { Icon: ArrowDownwardIcon, className: 'tw-text-archetype-debuff' },
+  [ArcheType.Boost]: { Icon: ArrowUpwardIcon, className: 'tw-text-archetype-boost' },
+  [ArcheType.FastCharge]: { Icon: BoltIcon, className: 'tw-text-archetype-fast-charge' },
+  [ArcheType.HeavyDamage]: { Icon: SportsMmaIcon, className: 'tw-text-archetype-heavy-damage' },
+  [ArcheType.Multipurpose]: { Icon: SpokeIcon, className: 'tw-text-archetype-multipurpose' },
+  [ArcheType.SelfDebuff]: null,
+};
+
+const legendArchetypes = Object.keys(archetypeIcons) as IconArchetype[];
+
+function MoveArchetypeIcon({ archetype }: { archetype: IconArchetype }) {
+  const icon = archetypeIcons[archetype];
+  return (
+    <span className="filter-shadow tw-inline-flex tw-shrink-0 tw-items-center tw-align-middle">
+      {icon ? (
+        <icon.Icon className={icon.className} />
+      ) : (
+        <>
+          <PersonIcon fontSize="small" />
+          <KeyboardDoubleArrowDownIcon fontSize="small" className="-tw-ml-1 tw-text-archetype-debuff" />
+        </>
+      )}
+    </span>
+  );
+}
+
 const MoveSet = (props: MoveSetComponent) => {
   const { findMoveByName } = useCombats();
   const [fastMoves, setFastMoves] = useState<IMoveSet[]>();
   const [chargedMoves, setChargedMoves] = useState<IMoveSet[]>();
 
-  const findArchetype = (archetype: ArcheType) => {
-    return Object.values(ArcheType).map((value, index) => (
-      <Fragment key={index}>
-        {isInclude(archetype, value) && !(isInclude(archetype, ArcheType.SelfDebuff) && value === ArcheType.Debuff) && (
-          <div className="filter-shadow" title={value} key={index}>
-            {value === ArcheType.General && <CircleIcon />}
-            {value === ArcheType.Nuke && <RocketLaunchIcon className="tw-text-archetype-nuke" />}
-            {value === ArcheType.SpamBait && <BakeryDiningIcon className="tw-text-archetype-spam-bait" />}
-            {value === ArcheType.HighEnergy && <EnergySavingsLeafIcon className="tw-text-archetype-high-energy" />}
-            {value === ArcheType.LowQuality && <StairsIcon className="tw-text-lightgray" />}
-            {value === ArcheType.Debuff && <ArrowDownwardIcon className="tw-text-archetype-debuff" />}
-            {value === ArcheType.Boost && <ArrowUpwardIcon className="tw-text-archetype-boost" />}
-            {value === ArcheType.FastCharge && <BoltIcon className="tw-text-archetype-fast-charge" />}
-            {value === ArcheType.HeavyDamage && <BrokenImageIcon className="tw-text-archetype-heavy-damage" />}
-            {value === ArcheType.Multipurpose && <SpokeIcon className="tw-text-archetype-multipurpose" />}
-            {value === ArcheType.SelfDebuff && (
-              <div className="tw-relative">
-                <PersonIcon className="tw-text-black" />
-                <KeyboardDoubleArrowDownIcon
-                  fontSize="small"
-                  className="tw-absolute tw-bottom-0 tw-left-1/2 tw-text-accent-red"
-                />
-              </div>
-            )}
-          </div>
-        )}
-      </Fragment>
-    ));
-  };
+  const findArchetype = (archetype: ArcheType) =>
+    Object.values(ArcheType).map((value) => {
+      if (
+        value === ArcheType.DebuffSpamBait ||
+        !isInclude(archetype, value) ||
+        (value === ArcheType.Debuff && isInclude(archetype, ArcheType.SelfDebuff))
+      ) {
+        return null;
+      }
+      return (
+        <span key={value} title={value}>
+          <MoveArchetypeIcon archetype={value} />
+        </span>
+      );
+    });
 
   const moveOverlay = () => (
     <Tooltips
@@ -75,53 +96,21 @@ const MoveSet = (props: MoveSetComponent) => {
                 offset: [0, -8],
               },
             },
+            {
+              name: 'preventOverflow',
+              options: { altAxis: true },
+            },
           ],
         },
       }}
       title={
-        <div className="popover-info">
+        <div className="popover-info tw-max-h-overlay tw-overflow-y-auto">
           <span className="info-evo">
-            <span className="tw-block caption">
-              - <CircleIcon className="filter-shadow tw-text-white" /> {ArcheType.General}
-            </span>
-            <span className="tw-block caption">
-              - <RocketLaunchIcon className="filter-shadow tw-text-archetype-nuke" /> {ArcheType.Nuke}
-            </span>
-            <span className="tw-block caption">
-              - <BakeryDiningIcon className="filter-shadow tw-text-archetype-spam-bait" /> {ArcheType.SpamBait}
-            </span>
-            <span className="tw-block caption">
-              - <EnergySavingsLeafIcon className="filter-shadow tw-text-archetype-high-energy" /> {ArcheType.HighEnergy}
-            </span>
-            <span className="tw-block caption">
-              - <StairsIcon className="filter-shadow tw-text-lightgray" /> {ArcheType.LowQuality}
-            </span>
-            <span className="tw-block caption">
-              - <ArrowDownwardIcon className="filter-shadow tw-text-archetype-debuff" /> {ArcheType.Debuff}
-            </span>
-            <span className="tw-block caption">
-              - <ArrowUpwardIcon className="filter-shadow tw-text-archetype-boost" /> {ArcheType.Boost}
-            </span>
-            <span className="tw-block caption">
-              - <BoltIcon className="filter-shadow tw-text-archetype-fast-charge" /> {ArcheType.FastCharge}
-            </span>
-            <span className="tw-block caption">
-              - <BrokenImageIcon className="filter-shadow tw-text-archetype-heavy-damage" /> {ArcheType.HeavyDamage}
-            </span>
-            <span className="tw-block caption">
-              - <SpokeIcon className="filter-shadow tw-text-archetype-multipurpose" /> {ArcheType.Multipurpose}
-            </span>
-            <span className="tw-block caption">
-              {'- '}
-              <span className="tw-relative filter-shadow tw-mr-1">
-                <PersonIcon className="tw-text-black" />
-                <KeyboardDoubleArrowDownIcon
-                  fontSize="small"
-                  className="tw-absolute tw-bottom-0 tw-left-1/2 tw-text-accent-red"
-                />
+            {legendArchetypes.map((archetype) => (
+              <span className="caption tw-flex tw-items-center tw-gap-1.5" key={archetype}>
+                - <MoveArchetypeIcon archetype={archetype} /> {archetype}
               </span>
-              {` ${ArcheType.SelfDebuff}`}
-            </span>
+            ))}
           </span>
         </div>
       }

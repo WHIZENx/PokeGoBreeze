@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 import defaultTheme from 'tailwindcss/defaultTheme';
+import colors from 'tailwindcss/colors';
 import plugin from 'tailwindcss/plugin';
 
 const formWidth = '350px';
@@ -87,13 +88,12 @@ module.exports = {
           crimson: 'crimson',
         },
         archetype: {
-          nuke: 'gray',
           'spam-bait': 'pink',
           'high-energy': 'orange',
           debuff: 'lightcoral',
           boost: 'lightgreen',
           'fast-charge': '#f8d030',
-          'heavy-damage': 'brown',
+          'heavy-damage': colors.red[500],
           multipurpose: 'lightskyblue',
         },
         combat: {

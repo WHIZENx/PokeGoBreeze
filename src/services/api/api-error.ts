@@ -29,6 +29,20 @@ export function getApiError(error: unknown) {
   };
 }
 
+export function isTransientApiError(error: unknown): boolean {
+  const { status, networkCode } = getApiError(error);
+  return (
+    networkCode === 'ERR_NETWORK' ||
+    networkCode === 'ETIMEDOUT' ||
+    networkCode === 'ECONNABORTED' ||
+    status === 408 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504
+  );
+}
+
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   const { status, message, networkCode } = getApiError(error);
   if (message) {

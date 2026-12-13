@@ -414,6 +414,8 @@ Displays the application error page for unmatched URLs. Runtime errors are handl
   indicators. A direct entry shows the static header until React can display
   the themed header. One progress indicator stays visible through startup and
   uses the same dimensions, colors, and motion as the MUI navigation bar.
+  Startup and Pokédex requests can retry after reconnecting or returning to
+  the tab. A missing page asset can trigger one reload to recover the route.
 - **Supported browsers**: Follow the repository's declared Browserslist targets.
 
 ## Getting Started
