@@ -254,21 +254,21 @@ const Search = () => {
 
   const moveList = (result: ReturnType<typeof useMoveResults>, type: SelectType, name: string, category: TypeMove) => {
     return (
-      <div className="xl:tw-flex-1 table-movesets-col !tw-p-0">
+      <div className="xl:tw-flex-1 table-movesets-col tw-min-w-0 !tw-p-0">
         <table className="table-info table-movesets">
           <thead />
           <tbody>
             <tr className="tw-text-center">
               <td className="table-sub-header" colSpan={3}>
-                <div className="row !tw-m-0">
-                  <div className="!tw-w-1/3 tw-flex-none tw-flex tw-justify-center tw-items-center !tw-p-0">{`${getKeyWithData(
+                <div className="tw-grid tw-grid-cols-5 tw-items-center tw-gap-2 sm:tw-grid-cols-3 xl:tw-grid-cols-5">
+                  <div className="tw-col-span-full sm:tw-col-span-1 xl:tw-col-span-full">{`${getKeyWithData(
                     TypeMove,
                     category
                   )} Moves List`}</div>
-                  <div className="!tw-w-1/3 tw-flex-none tw-flex tw-justify-center tw-items-center !tw-p-0">
+                  <div className="tw-col-span-2 tw-min-w-0 sm:tw-col-span-1 xl:tw-col-span-2">
                     <SelectMui
-                      formClassName="tw-mt-2"
-                      formSx={{ m: 1, minWidth: 150 }}
+                      fullWidth
+                      inputProps={{ 'aria-label': 'Type' }}
                       onChangeSelect={(value) => setMoveByType(category, toNumber(value))}
                       value={type}
                       inputLabel="Type"
@@ -289,9 +289,12 @@ const Search = () => {
                       ]}
                     />
                   </div>
-                  <div className="!tw-w-1/3 tw-flex-none tw-flex tw-justify-center tw-items-center !tw-p-0">
+                  <div className="tw-col-span-3 tw-min-w-0 sm:tw-col-span-1 xl:tw-col-span-3">
                     <InputMui
+                      fullWidth
+                      className="tw-min-w-0"
                       placeholder="Enter Name or ID"
+                      inputProps={{ 'aria-label': 'Enter Name or ID' }}
                       defaultValue={name}
                       onChange={(value) => setMoveNameByType(category, value)}
                     />

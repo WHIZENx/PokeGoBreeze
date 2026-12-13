@@ -114,7 +114,8 @@ const persistConfig = {
   storage: localForage,
   transforms: [sensitiveDataTransform],
   whitelist: ['store', 'stats', 'timestamp'],
-  timeout: 0,
+  // Start with the default state if browser storage stalls. The API can repopulate this cache.
+  timeout: 5_000,
 };
 
 const persistedReducer = persistReducer(persistConfig, combineReducers(rootReducer));

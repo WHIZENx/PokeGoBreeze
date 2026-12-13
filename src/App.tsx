@@ -1,5 +1,14 @@
-import { getApiErrorMessage } from './services/api/api-error';
-import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { getApiErrorMessage, isTransientApiError } from './services/api/api-error';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { matchRoutes, Route, Routes, useLocation, useNavigationType, type Location } from 'react-router-dom';
 
@@ -12,7 +21,6 @@ import Box from '@mui/material/Box';
 import { getDesignThemes } from './utils/models/overrides/themes.model';
 import { TypeTheme } from './enums/type.enum';
 import { LocalStorageConfig } from './store/constants/local-storage';
-import { debounce } from 'lodash';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import { clearLocalStorageExcept } from './utils/configs/local-storage.config';
 import { getStyleList } from './utils/helpers/utils';
@@ -28,14 +36,23 @@ import { createProgressHelpers, finishStartupProgress } from './utils/helpers/pr
 import { useDispatch } from 'react-redux';
 import useDataStore from './composables/useDataStore';
 import { getProcessedDataSectionsForRoute } from './utils/configs/processed-data-routes.config';
-import type { ProcessedDataSection } from './services/data/processed-data.service';
+import { UnsupportedProcessedDataSchemaError, type ProcessedDataSection } from './services/data/processed-data.service';
 import { flushPendingNavigationScroll } from './components/Link/LinkToTop';
 import { prepareRouteDetails, resolvePokemonRouteId, type RouteDetails } from './services/routing/detail-route.service';
 import { appRoutes, type RenderPage } from './app-routes';
+import { isPageAssetLoadError, reloadForPageAsset, retryTransientRead } from './services/routing/page-load-recovery';
+import useRetryOnResume from './utils/hooks/useRetryOnResume';
 
 const ColorModeContext = createContext({
   toggleColorMode: () => true,
 });
+
+interface LoadFailure {
+  scope: string;
+  message: string;
+  retryOnResume?: boolean;
+  reload?: boolean;
+}
 
 function RouteReady({ location, resetScroll }: { location: Location; resetScroll: boolean }) {
   const dispatch = useDispatch();
@@ -51,13 +68,13 @@ function RouteReady({ location, resetScroll }: { location: Location; resetScroll
 }
 
 function App() {
-  const { loadTimestamp, timestampGameMaster } = useTimestamp();
+  const { timestampGameMaster } = useTimestamp();
   const { startProgress } = useSpinner();
   const { setDevice } = useDevice();
   const navigationType = useNavigationType();
   const location = useLocation();
   const { pathname } = location;
-  const { loadProcessedSections, pokemonsData } = useDataStore();
+  const { loadProcessedData, loadProcessedSections, pokemonsData } = useDataStore();
 
   const colorMode = useContext(ColorModeContext);
 
@@ -72,14 +89,38 @@ function App() {
     details: RouteDetails;
     resetScroll: boolean;
   }>();
-  const routeDataRequestRef = useRef(0);
   const dispatch = useDispatch();
-  const { errorProgress } = createProgressHelpers(dispatch);
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [loadFailure, setLoadFailure] = useState<LoadFailure>();
 
   const [currentVersion, setCurrentVersion] = useState<string>();
   const styleSheet = useRef(getStyleList());
   const routeDataKey = useMemo(() => getProcessedDataSectionsForRoute(pathname).join('|'), [pathname]);
   const previousPath = displayRoute?.location.pathname;
+  const sectionScope = `sections:${routeDataKey}`;
+  const pageScope = `page:${location.key}`;
+  const activeFailure =
+    loadFailure && ['bootstrap', sectionScope, pageScope].includes(loadFailure.scope) ? loadFailure : undefined;
+
+  const showLoadFailure = (failure: LoadFailure) => {
+    finishStartupProgress();
+    createProgressHelpers(dispatch).hideProgress();
+    setLoadFailure(failure);
+  };
+
+  const retryLoad = useCallback(() => {
+    setLoadFailure(undefined);
+    createProgressHelpers(dispatch).startProgress();
+    setRetryAttempt((attempt) => attempt + 1);
+  }, [dispatch]);
+  const retryOnResume = useCallback(() => {
+    if (activeFailure?.reload) {
+      reloadForPageAsset();
+    } else {
+      retryLoad();
+    }
+  }, [activeFailure, retryLoad]);
+  useRetryOnResume(activeFailure?.retryOnResume ? retryOnResume : undefined);
 
   useOptionsObserver();
 
@@ -88,7 +129,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = window.setTimeout(() => {
       clearLocalStorageExcept();
       window.scrollTo({
         top: 0,
@@ -96,6 +137,7 @@ function App() {
         behavior: 'instant',
       });
     }, 400);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -104,26 +146,55 @@ function App() {
     }
   }, [timestampGameMaster]);
 
-  // Run once on mount. [isLoaded] would abort the signal on every re-render caused by setIsLoaded(true).
   useEffect(() => {
-    const controller = new AbortController();
     const currentVersion = process.env.REACT_APP_VERSION;
     setCurrentVersion(currentVersion);
-    startProgress();
     setStateVersion(currentVersion || '');
-    loadData(controller.signal)
-      .then((loaded) => {
-        if (!controller.signal.aborted && loaded) {
-          setIsBootstrapLoaded(true);
-        }
-      })
-      .catch((e: unknown) => {
-        if ((e as DOMException)?.name !== 'AbortError') {
-          errorProgress({ message: getApiErrorMessage(e, 'Unable to load the app data.'), isError: true });
-        }
-      });
-    return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (isBootstrapLoaded) {
+      return;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    startProgress();
+    const timer = window.setTimeout(() => {
+      retryTransientRead(loadProcessedData, signal)
+        .then((loaded) => {
+          if (signal.aborted) {
+            return;
+          }
+          if (loaded) {
+            setIsBootstrapLoaded(true);
+          } else {
+            showLoadFailure({
+              scope: 'bootstrap',
+              message: 'The Pokémon data service is missing from the Web configuration.',
+              reload: true,
+            });
+          }
+        })
+        .catch((error: unknown) => {
+          if (signal.aborted) {
+            return;
+          }
+          showLoadFailure({
+            scope: 'bootstrap',
+            message:
+              error instanceof UnsupportedProcessedDataSchemaError
+                ? 'This version of the app cannot read the server data. Refresh the app and try again.'
+                : getApiErrorMessage(error, 'Unable to load Pokémon data.'),
+            reload: error instanceof UnsupportedProcessedDataSchemaError,
+            retryOnResume: isTransientApiError(error),
+          });
+        });
+    }, loadDataDelay());
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isBootstrapLoaded, retryAttempt]);
 
   useEffect(() => {
     if (isBootstrapLoaded && previousPath !== undefined && pathname !== previousPath) {
@@ -135,24 +206,31 @@ function App() {
     if (!isBootstrapLoaded) {
       return;
     }
-    const requestId = ++routeDataRequestRef.current;
     const routeDataSections = routeDataKey.split('|').filter(Boolean) as ProcessedDataSection[];
     if (routeDataSections.length === 0) {
       setLoadedRouteDataKey(routeDataKey);
       return;
     }
-    loadProcessedSections(routeDataSections)
+    const controller = new AbortController();
+    retryTransientRead(() => loadProcessedSections(routeDataSections), controller.signal)
       .then(() => {
-        if (requestId === routeDataRequestRef.current) {
+        if (!controller.signal.aborted) {
+          setLoadFailure((failure) => (failure?.scope === sectionScope ? undefined : failure));
           setLoadedRouteDataKey(routeDataKey);
         }
       })
       .catch((e: unknown) => {
-        if (requestId === routeDataRequestRef.current) {
-          errorProgress({ message: getApiErrorMessage(e, 'Unable to load the data for this page.'), isError: true });
+        if (!controller.signal.aborted) {
+          showLoadFailure({
+            scope: sectionScope,
+            message: getApiErrorMessage(e, 'Unable to load the data for this page.'),
+            retryOnResume: isTransientApiError(e),
+            reload: e instanceof UnsupportedProcessedDataSchemaError,
+          });
         }
       });
-  }, [isBootstrapLoaded, routeDataKey]);
+    return () => controller.abort();
+  }, [isBootstrapLoaded, routeDataKey, retryAttempt]);
 
   useEffect(() => {
     if (!isBootstrapLoaded || displayRoute?.location === location) {
@@ -176,13 +254,23 @@ function App() {
     ])
       .then(([render, details]) => {
         if (!signal.aborted) {
+          setLoadFailure((failure) => (failure?.scope === pageScope ? undefined : failure));
           setDisplayRoute({ location, path: route.path, render, details, resetScroll: navigationType === 'POP' });
         }
       })
       .catch((error: unknown) => {
         if (!signal.aborted) {
           controller.abort();
-          errorProgress({ isError: true, message: getApiErrorMessage(error, 'Unable to open this page. Try again.') });
+          const assetError = isPageAssetLoadError(error);
+          if (assetError && reloadForPageAsset()) {
+            return;
+          }
+          showLoadFailure({
+            scope: pageScope,
+            message: getApiErrorMessage(error, 'Unable to open this page. Try again.'),
+            reload: assetError,
+            retryOnResume: assetError && (document.hidden || !navigator.onLine),
+          });
         }
       });
     return () => controller.abort();
@@ -195,39 +283,13 @@ function App() {
     pathname,
     pokemonsData,
     previousPath,
+    retryAttempt,
     routeDataKey,
   ]);
 
   useEffect(() => {
     setDevice();
   }, []);
-
-  const loadData = (signal: AbortSignal, delay = loadDataDelay()) => {
-    return new Promise<boolean>((resolve, reject) => {
-      const resolveHandler = async () => {
-        resolve(await loadTimestamp());
-      };
-
-      const debouncedResolve = debounce(resolveHandler, delay);
-
-      if (signal instanceof AbortSignal) {
-        const abortHandler = () => {
-          debouncedResolve.cancel();
-          reject(new DOMException('Aborted', 'AbortError'));
-        };
-
-        signal.addEventListener('abort', abortHandler, { once: true });
-
-        const originalCancel = debouncedResolve.cancel;
-        debouncedResolve.cancel = () => {
-          signal.removeEventListener('abort', abortHandler);
-          originalCancel.call(debouncedResolve);
-        };
-      }
-
-      debouncedResolve();
-    });
-  };
 
   return (
     <Box className="app-theme-root tw-min-h-full" sx={{ backgroundColor: 'background.default' }}>
@@ -247,7 +309,10 @@ function App() {
           <RouteReady location={displayRoute.location} resetScroll={displayRoute.resetScroll} />
         </>
       )}
-      <Spinner />
+      <Spinner
+        loadError={activeFailure?.message}
+        onRetry={activeFailure && (activeFailure.reload ? () => window.location.reload() : retryLoad)}
+      />
     </Box>
   );
 }

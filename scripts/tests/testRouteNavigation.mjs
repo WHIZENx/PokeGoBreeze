@@ -13,7 +13,7 @@ const detailRoutesSource = await readFile(
 const indexSource = await readFile(new URL('../../src/index.tsx', import.meta.url), 'utf8');
 assert.match(
   detailRoutesSource,
-  /if \(location\.pathname === '\/'\) \{\s*const url = APIService\.getPokedex\(defaultPokedexQuery\);\s*return \{ pokedex: await prepareDetail\(url, APIService\.fetchPokedexPage\(url, signal\)\) \}/,
+  /if \(location\.pathname === '\/'\) \{\s*const url = APIService\.getPokedex\(defaultPokedexQuery\);[\s\S]*?pokedex: await prepareDetail\(\s*url,\s*retryTransientRead\(\(\) => APIService\.fetchPokedexPage\(url, signal\), signal\)\s*\)/,
   'The home route must prepare the first Pokédex result before hiding the header loading bar.'
 );
 assert.match(routesSource, /<Page styleSheet=\{styleSheet\} preparedPage=\{details\.pokedex\} \/>/);
@@ -65,7 +65,7 @@ if (!routeDataLoadEffect) {
   failures.push('route data reloads when only the location changes within the same data-backed route group');
 }
 if (
-  !/Promise\.all\(\[\s*page,\s*prepareRouteDetails\([\s\S]*?if \(!signal\.aborted\) \{\s*setDisplayRoute/.test(
+  !/Promise\.all\(\[\s*page,\s*prepareRouteDetails\([\s\S]*?if \(!signal\.aborted\) \{\s*(?:setLoadFailure\([^\n]+\);\s*)?setDisplayRoute/.test(
     appSource
   )
 ) {

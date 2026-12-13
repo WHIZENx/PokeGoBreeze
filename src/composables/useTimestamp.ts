@@ -1,5 +1,3 @@
-import { UnsupportedProcessedDataSchemaError } from '../services/data/processed-data.service';
-import { getApiErrorMessage } from '../services/api/api-error';
 import { useSelector, useDispatch } from 'react-redux';
 import { TimestampState } from '../store/models/state.model';
 import {
@@ -9,8 +7,6 @@ import {
   SetTimestampSounds,
   SetTimestampPVP,
 } from '../store/actions/timestamp.action';
-import { createProgressHelpers } from '../utils/helpers/progress-helpers';
-import { useDataStore } from '../composables/useDataStore';
 
 /**
  * Custom hook to access and update the timestamp state from Redux store
@@ -21,7 +17,6 @@ import { useDataStore } from '../composables/useDataStore';
 export const useTimestamp = () => {
   const dispatch = useDispatch();
   const timestamp = useSelector((state: TimestampState) => state.timestamp);
-  const { loadProcessedData } = useDataStore();
 
   /**
    * Update timestamp game master state in the store
@@ -63,26 +58,6 @@ export const useTimestamp = () => {
     dispatch(SetTimestampPVP.create(newTimestamp));
   };
 
-  const { errorProgress } = createProgressHelpers(dispatch);
-
-  const loadTimestamp = async () => {
-    try {
-      if (await loadProcessedData()) {
-        return true;
-      }
-      errorProgress({ isError: true, message: 'The Pokémon data service is missing from the Web configuration.' });
-    } catch (e) {
-      errorProgress({
-        isError: true,
-        message:
-          e instanceof UnsupportedProcessedDataSchemaError
-            ? 'This version of the app cannot read the server data. Refresh the app and try again.'
-            : getApiErrorMessage(e, 'Unable to load Pokémon data.'),
-      });
-    }
-    return false;
-  };
-
   const timestampPVP = timestamp.pvp;
   const timestampGameMaster = timestamp.gamemaster;
   const timestampIcon = timestamp.icon;
@@ -91,7 +66,6 @@ export const useTimestamp = () => {
 
   return {
     timestamp,
-    loadTimestamp,
     setTimestampGameMaster,
     setTimestampIcon,
     setTimestampAssets,
