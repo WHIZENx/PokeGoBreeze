@@ -37,12 +37,23 @@ export async function withChrome(run, { headed = false } = {}) {
     socket = new WebSocket(debuggerUrl);
     await once(socket, 'open');
     let id = 0;
+    let pageSessionId;
+    let fetchRequestPaused;
+    let frameNavigated;
     const pending = new Map();
-    const eventHandlers = new Map();
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (!Number.isSafeInteger(message.id)) {
-        eventHandlers.get(message.method)?.(message.params);
+        if (pageSessionId && message.sessionId === pageSessionId) {
+          switch (message.method) {
+            case 'Fetch.requestPaused':
+              fetchRequestPaused?.(message.params);
+              break;
+            case 'Page.frameNavigated':
+              frameNavigated?.(message.params);
+              break;
+          }
+        }
         return;
       }
       const request = pending.get(message.id);
@@ -61,6 +72,7 @@ export async function withChrome(run, { headed = false } = {}) {
     };
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+    pageSessionId = sessionId;
     const sendToPage = (method, params) => send(method, params, sessionId);
     const evaluate = async (expression) => {
       const result = await sendToPage('Runtime.evaluate', { expression, returnByValue: true });
@@ -107,8 +119,18 @@ export async function withChrome(run, { headed = false } = {}) {
       }
       throw new Error('Timed out finding a stable click target: ' + expression);
     };
-    const onEvent = (method, handler) => eventHandlers.set(method, handler);
-    await run({ sendToPage, evaluate, waitFor, click, onEvent });
+    await run({
+      sendToPage,
+      evaluate,
+      waitFor,
+      click,
+      onFetchRequestPaused(handler) {
+        fetchRequestPaused = handler;
+      },
+      onFrameNavigated(handler) {
+        frameNavigated = handler;
+      },
+    });
   } finally {
     socket?.close();
     if (chrome.exitCode === null && chrome.signalCode === null && chrome.pid) {

@@ -8,7 +8,7 @@ const moveSearchReady = "!!document.querySelector('.table-movesets .rdt_TableRow
 const loadError = "!!document.querySelector('.MuiBackdrop-root [role=alert]')";
 const pokedexError = "!!document.querySelector('.MuiAlert-root[role=alert]')";
 
-await withChrome(async ({ sendToPage, evaluate, waitFor, click, onEvent }) => {
+await withChrome(async ({ sendToPage, evaluate, waitFor, click, onFetchRequestPaused, onFrameNavigated }) => {
   await sendToPage('Page.enable');
   await sendToPage('Network.enable');
   await sendToPage('Network.setCacheDisabled', { cacheDisabled: true });
@@ -30,7 +30,7 @@ await withChrome(async ({ sendToPage, evaluate, waitFor, click, onEvent }) => {
   let failuresRemaining = 0;
   let failPath = '';
   let failedRequests = 0;
-  onEvent('Fetch.requestPaused', async ({ request, requestId }) => {
+  onFetchRequestPaused(async ({ request, requestId }) => {
     if (failuresRemaining > 0 && new URL(request.url).pathname.match(failPath)) {
       failuresRemaining--;
       failedRequests++;
@@ -99,7 +99,7 @@ await withChrome(async ({ sendToPage, evaluate, waitFor, click, onEvent }) => {
   })()`);
   assert.equal(await evaluate(pageCount), openPage, 'A healthy tab should not reload on resume');
   failNext(/\/static\/js\/SearchMoves\./, Number.POSITIVE_INFINITY);
-  onEvent('Page.frameNavigated', ({ frame }) => {
+  onFrameNavigated(({ frame }) => {
     if (!frame.parentId && new URL(frame.url).pathname === '/search-moves') {
       failuresRemaining = 0;
     }
@@ -121,7 +121,7 @@ await withChrome(async ({ sendToPage, evaluate, waitFor, click, onEvent }) => {
   await evaluate("sessionStorage.removeItem('pokego-page-asset-reload')");
   const beforePersistentFailure = await evaluate(pageCount);
   failNext(/\/static\/js\/SearchMoves\./, Number.POSITIVE_INFINITY);
-  onEvent('Page.frameNavigated', () => {});
+  onFrameNavigated(undefined);
   await navigate('/search-moves');
   await waitFor(loadError);
   assert.equal(await evaluate(pageCount), beforePersistentFailure + 2);
