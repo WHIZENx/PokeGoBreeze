@@ -298,6 +298,8 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────────────
   deploy-firebase:
     needs: [resolve, deploy-vercel]
+    # Develop skips the upstream release-only verification job.
+    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.deploy-vercel.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
