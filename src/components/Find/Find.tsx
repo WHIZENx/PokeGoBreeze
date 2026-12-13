@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import FormSelect, { PokemonSelectorDetails } from './FormSelect';
 
+import type { IPokemonName } from '../../core/models/pokemon.model';
 import { IPokemonSearching } from '../../core/models/pokemon-searching.model';
 
 import { IFindComponent } from '../models/component.model';
@@ -46,6 +47,19 @@ const Find = (props: IFindComponent) => {
     const eligibleIds = new Set(getFilteredPokemons(props.pokemonFilter).map((pokemon) => pokemon.num));
     return pokemonNames.filter((pokemon) => eligibleIds.has(pokemon.id));
   }, [getFilteredPokemons, pokemonNames, props.pokemonFilter]);
+  const navigation = useMemo(() => {
+    const neighbors = getPokemonNavigation(id);
+    const currentIndex = props.pokemonFilter ? pokemonList.findIndex((pokemon) => pokemon.id === id) : -1;
+    if (currentIndex < 0) {
+      return neighbors;
+    }
+
+    return {
+      ...neighbors,
+      prev: pokemonList[(currentIndex - 1 + pokemonList.length) % pokemonList.length],
+      next: pokemonList[(currentIndex + 1) % pokemonList.length],
+    };
+  }, [getPokemonNavigation, id, pokemonList, props.pokemonFilter]);
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const debouncedFilter = useMemo(() => debounce(setDebouncedSearchTerm, 150), []);
@@ -140,14 +154,7 @@ const Find = (props: IFindComponent) => {
     }
   };
 
-  const modifyId = (modify: number) => {
-    const navigation = getPokemonNavigation(id);
-    const currentIndex = pokemonList.findIndex((pokemon) => pokemon.id === id);
-    const filteredTarget =
-      props.pokemonFilter && currentIndex >= 0
-        ? pokemonList[(currentIndex + modify + pokemonList.length) % pokemonList.length]
-        : undefined;
-    const targetPokemon = filteredTarget ?? (modify < 0 ? navigation.prev : navigation.next);
+  const navigateToNeighbor = (targetPokemon: IPokemonName | undefined) => {
     if (targetPokemon) {
       setId(targetPokemon.id);
       setActivePokemonId(targetPokemon.id);
@@ -318,8 +325,9 @@ const Find = (props: IFindComponent) => {
             name={currentPokemonName}
             onHandleSetStats={handleSetStats}
             onClearStats={props.clearStats}
-            onSetPrev={() => modifyId(-1)}
-            onSetNext={() => modifyId(1)}
+            navigation={navigation}
+            onSetPrev={() => navigateToNeighbor(navigation.prev)}
+            onSetNext={() => navigateToNeighbor(navigation.next)}
             isObjective={props.isObjective}
             excludedPokemonTypes={props.excludedPokemonTypes}
             includePokemonGoBattleModifiers={props.includePokemonGoBattleModifiers}
