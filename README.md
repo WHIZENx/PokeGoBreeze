@@ -341,8 +341,7 @@ are cancelled.
 With local Web and API running, `npm run audit:find-pagination` checks the
 three tables in a temporary headless Google Chrome profile. It verifies page
 navigation, page size, sort reset, full-result summaries, and submitted inputs.
-Use a Web runtime config with working calculator and form settings for this
-audit. The placeholder options in `config.example.json` can leave Find tables empty.
+The defaults in `config.example.json` support this audit.
 Set `CHROME_PATH` when Chrome is installed outside the default macOS path.
 `WEB_BASE_URL` overrides `http://localhost:9000`.
 
@@ -414,6 +413,8 @@ Displays the application error page for unmatched URLs. Runtime errors are handl
   indicators. A direct entry shows the static header until React can display
   the themed header. One progress indicator stays visible through startup and
   uses the same dimensions, colors, and motion as the MUI navigation bar.
+  Startup and Pokédex requests can retry after reconnecting or returning to
+  the tab. A missing page asset can trigger one reload to recover the route.
 - **Supported browsers**: Follow the repository's declared Browserslist targets.
 
 ## Getting Started
@@ -447,8 +448,8 @@ npm ci
    blocks `npm.ps1`, run the same npm commands in Windows Command Prompt
    (`cmd.exe`).
 
-   The example config starts the app and supports browsing API-backed data.
-   Some tools need values for level limits, IV limits, or table page sizes.
+   The example config includes the defaults used by API-backed pages and
+   calculators. Copy it as-is to start local development.
    Set `REACT_APP_DATA_API_URL` in `.env` to a compatible API base URL, such as
    `https://pokego-breeze-api.vercel.app` for a standalone checkout. Leave
    `REACT_APP_VERSION` empty to use the version from `config.json`.

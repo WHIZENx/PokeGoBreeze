@@ -21,6 +21,14 @@ Extend the suite for the affected behavior when adding a regression.
 Use the named package commands in `package.json` where available. Run the Raid
 Battle layout audit directly with `node scripts/audits/auditRaidBattleLayout.mjs`
 while Web and API are running. Add `--headed` to watch the Chrome interaction.
+Run `node scripts/audits/auditMobileTables.mjs` for table layout and interactions
+at 320, 375, and 430 px. Start the Web server with populated runtime options
+so the calculation and detail tables can request data. Set `WEB_BASE_URL`
+to test a different Web server, use `--theme=dark` for Dark mode, or use
+`--route=/search-moves` to rerun a specific route.
+Run `node scripts/audits/auditPageLoadRecovery.mjs` with a built Web preview
+and its API running. Set `WEB_BASE_URL` if the Web preview uses another port.
+The audit injects browser storage, API, and missing asset failures in Chrome.
 Run `npm run audit:typography -- --interactive` for a visible Chrome pass over
 all registered routes at desktop and mobile widths in both Light and Dark themes.
 Audit output is disposable and should use `artifacts/` or `/private/tmp`.

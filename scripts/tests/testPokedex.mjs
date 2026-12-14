@@ -97,7 +97,7 @@ assert.match(pokedexSource, /isLoadingMore\s*&&\s*showPaginationProgress[\s\S]*?
 assert.match(pokedexSource, /canLoadMore = !isLoading && !loadError/, 'pause automatic pagination on request failure');
 assert.match(
   pokedexSource,
-  /const retryLoad = \(\) => \{[^}]*setRetryAttempt\(\(current\) => current \+ 1\);\s*\};/,
+  /const retryLoad = useCallback\(\(\) => \{[^}]*setRetryAttempt\(\(current\) => current \+ 1\);\s*\}, \[\]\);/,
   'retry must repeat the current page request'
 );
 assert.match(pokemonSearchSource, /getOptionId=\{\(pokemon\) => pokemonSearchOptionId\(pokemon\.num\)\}/);
@@ -130,10 +130,25 @@ assert.match(
 );
 assert.match(formSelectSource, /<PokemonSelectorDetails\s+previous=/);
 assert.match(formSelectSource, /tw-h-pokemon-profile tw-w-pokemon-profile tw-min-w-0/);
-assert.equal(
-  formSelectSource.match(/className="tw-max-w-full tw-object-contain"\s+height=\{64\}/g)?.length,
-  2,
-  'Both navigation thumbnails must fit their shrinking columns in the shared Pokémon selector.'
+assert.match(
+  formSelectSource,
+  /className="tw-aspect-square tw-w-full tw-object-contain"/,
+  'The shared navigation thumbnail must fit its shrinking column.'
+);
+assert.match(
+  formSelectSource,
+  /<button\s+type="button"\s+aria-label=/,
+  'Pokémon navigation must support keyboard activation.'
+);
+assert.match(
+  formSelectSource,
+  /isPrevious \? NavigateBeforeIcon : NavigateNextIcon/,
+  'Both directions must use the shared navigation icon set.'
+);
+assert.match(
+  toolPokemonSearchSource,
+  /navigation=\{navigation\}\s+onSetPrev=\{\(\) => navigateToNeighbor\(navigation.prev\)\}\s+onSetNext=\{\(\) => navigateToNeighbor\(navigation.next\)\}/,
+  'Navigation previews and click targets must use the same neighbors.'
 );
 assert.match(formSelectSource, /loading=\{<FormOptionSkeletonRow \/>\}/, 'reserve a row of form cards while loading');
 assert.doesNotMatch(toolPokemonSearchSource, /tw-h-results-panel|<LoadGroup/);

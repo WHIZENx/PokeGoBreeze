@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { createLatestRequest } from '../../src/utils/hooks/useLatestRequest.ts';
-import { getApiError, getApiErrorMessage } from '../../src/services/api/api-error.ts';
+import { getApiError, getApiErrorMessage, isTransientApiError } from '../../src/services/api/api-error.ts';
 
 const results = createLatestRequest();
 const independentResults = createLatestRequest();
@@ -64,6 +64,15 @@ assert.equal(
   'The data source took too long to respond. Try again shortly.'
 );
 assert.equal(getApiErrorMessage(new Error('Private trace'), 'Unable to load Pokémon.'), 'Unable to load Pokémon.');
+for (const status of [408, 500, 502, 503, 504]) {
+  assert(isTransientApiError(requestError(status, {})), `HTTP ${status} should retry a failed read`);
+}
+for (const status of [400, 401, 403, 404, 422, 429]) {
+  assert(!isTransientApiError(requestError(status, {})), `HTTP ${status} should not trigger an automatic retry`);
+}
+assert(isTransientApiError({ isAxiosError: true, code: 'ERR_NETWORK' }));
+assert(isTransientApiError({ isAxiosError: true, code: 'ETIMEDOUT' }));
+assert(!isTransientApiError({ isAxiosError: true, code: 'ERR_CANCELED' }));
 
 const processedDataSource = await readFile(
   new URL('../../src/services/data/processed-data.service.ts', import.meta.url),

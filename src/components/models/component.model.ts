@@ -8,6 +8,7 @@ import {
   IPokemonDataStats,
   IPokemonGenderRatio,
   PokemonRaidModel,
+  OptionsPokemon,
 } from '../../core/models/pokemon.model';
 import {
   IStatsPokemon,
@@ -137,13 +138,14 @@ export interface IFindComponent {
 }
 
 export interface IFormSelectComponent {
+  navigation: OptionsPokemon;
   isRaid?: boolean;
   tier?: number;
   id?: number;
   onClearStats?: (reset?: boolean) => void;
   setTier?: React.Dispatch<React.SetStateAction<number>>;
-  onSetPrev?: () => void;
-  onSetNext?: () => void;
+  onSetPrev: () => void;
+  onSetNext: () => void;
   name: string | undefined;
   setName?: React.Dispatch<React.SetStateAction<string>>;
   isHide?: boolean;

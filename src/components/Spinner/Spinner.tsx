@@ -5,35 +5,42 @@ import { clearLocalStorageExcept } from '../../utils/configs/local-storage.confi
 import useSpinner from '../../composables/useSpinner';
 import BackdropMui from '../Commons/Backdrops/BackdropMui';
 
-const Spinner = () => {
+const Spinner = ({ loadError, onRetry }: { loadError?: string; onRetry?: () => void }) => {
   const { spinnerIsLoading, spinnerIsError, spinnerMessage } = useSpinner();
+  const isError = Boolean(loadError) || spinnerIsError;
+  const message = loadError ?? spinnerMessage;
 
   return (
-    <BackdropMui open={spinnerIsLoading} ariaHidden={!spinnerIsError}>
+    <BackdropMui open={spinnerIsLoading || Boolean(loadError)} ariaHidden={!isError}>
       <div className="tw-flex tw-flex-col tw-items-center tw-justify-center">
-        <img className={spinnerIsError ? '' : 'loading'} width={64} height={64} alt="Pokémon Image" src={loading} />
+        <img className={isError ? '' : 'loading'} width={64} height={64} alt="Pokémon Image" src={loading} />
         <span className="caption tw-text-center !tw-text-white text-shadow-black !tw-text-lg">
           <b>
-            {spinnerIsError ? (
+            {isError ? (
               <Fragment>
                 Oops
                 <br />
-                {spinnerMessage ? (
+                {message ? (
                   <span className="tw-text-error" role="alert">
-                    {spinnerMessage}
+                    {message}
                   </span>
                 ) : (
                   'Something went wrong. Try again.'
                 )}
-                <p
-                  className="reload-text"
+                <button
+                  type="button"
+                  className="reload-text tw-block tw-w-full"
                   onClick={() => {
-                    clearLocalStorageExcept();
-                    window.location.reload();
+                    if (onRetry) {
+                      onRetry();
+                    } else {
+                      clearLocalStorageExcept();
+                      window.location.reload();
+                    }
                   }}
                 >
                   Retry Again
-                </p>
+                </button>
               </Fragment>
             ) : (
               <Fragment>

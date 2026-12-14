@@ -1,6 +1,6 @@
 import LabelBadge from '../../components/Commons/Badges/LabelBadge';
-import { getApiErrorMessage } from '../../services/api/api-error';
-import React, { useState, useRef, useEffect } from 'react';
+import { getApiErrorMessage, isTransientApiError } from '../../services/api/api-error';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 import './Pokedex.scss';
 import CardPokemonInfo from '../../components/Card/CardPokemonInfo';
@@ -12,6 +12,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { IPokemonHomeModel, PokemonHomeModel } from '../../core/models/pokemon-home.model';
 import type { PokedexApiResponse } from '../../core/models/API/pokedex.model';
 import type { PreparedDetail } from '../../services/routing/detail-route.service';
+import { retryTransientRead } from '../../services/routing/page-load-recovery';
 import { useTitle } from '../../utils/hooks/useTitle';
 import { PokemonClass, PokemonType } from '../../enums/type.enum';
 import { combineClasses, isEqual, isIncludeList } from '../../utils/extensions/extension';
@@ -24,6 +25,7 @@ import ToggleType from '../../components/Commons/Buttons/ToggleType';
 import FormControlMui from '../../components/Commons/Forms/FormControlMui';
 import TableLoadingProgress from '../../components/Commons/Tables/TableLoadingProgress';
 import useSkipStalePageRequest from '../../utils/hooks/useSkipStalePageRequest';
+import useRetryOnResume from '../../utils/hooks/useRetryOnResume';
 import { defaultPokedexQuery, serializePokedexSelection } from '../../utils/pokedex/pokedex-query';
 
 const generationOptions = Object.values(genList).map((_, index) => index);
@@ -99,7 +101,10 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
   const [isLoading, setIsLoading] = useState(!props.preparedPage);
   const [loadError, setLoadError] = useState(() =>
     props.preparedPage && 'error' in props.preparedPage
-      ? getApiErrorMessage(props.preparedPage.error, 'Unable to load the Pokédex.')
+      ? {
+          message: getApiErrorMessage(props.preparedPage.error, 'Unable to load the Pokédex.'),
+          retryOnResume: isTransientApiError(props.preparedPage.error),
+        }
       : undefined
   );
   const [page, setPage] = useState(1);
@@ -221,7 +226,7 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
     const controller = new AbortController();
     setIsLoading(true);
     setLoadError(undefined);
-    APIService.fetchPokedexPage(url, controller.signal)
+    retryTransientRead(() => APIService.fetchPokedexPage(url, controller.signal), controller.signal)
       .then((data) => {
         if (controller.signal.aborted || requestId !== latestRequestRef.current) {
           return;
@@ -232,9 +237,13 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
       })
       .catch((error) => {
         if (!controller.signal.aborted && requestId === latestRequestRef.current && !APIService.isCancel(error)) {
-          setLoadError(
-            getApiErrorMessage(error, page === 1 ? 'Unable to load the Pokédex.' : 'Unable to load more Pokémon.')
-          );
+          setLoadError({
+            message: getApiErrorMessage(
+              error,
+              page === 1 ? 'Unable to load the Pokédex.' : 'Unable to load more Pokémon.'
+            ),
+            retryOnResume: isTransientApiError(error),
+          });
         }
       })
       .finally(() => {
@@ -292,15 +301,16 @@ const Pokedex = (props: IStyleSheetData & { preparedPage?: PreparedDetail<Pokede
     return () => observer.disconnect();
   }, [canLoadMore, page]);
 
-  const retryLoad = () => {
+  const retryLoad = useCallback(() => {
     setIsLoading(true);
     setLoadError(undefined);
     setRetryAttempt((current) => current + 1);
-  };
+  }, []);
+  useRetryOnResume(loadError?.retryOnResume ? retryLoad : undefined);
 
   const loadErrorAlert = loadError && (
     <Alert severity="error" action={<ButtonMui variant="text" size="small" onClick={retryLoad} label="Retry" />}>
-      {loadError}
+      {loadError.message}
     </Alert>
   );
 
