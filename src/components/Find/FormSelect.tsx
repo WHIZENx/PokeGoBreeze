@@ -24,9 +24,11 @@ import {
   TypeRadioGroup,
 } from '../../utils/helpers/utils';
 import TypeInfo from '../Sprites/Type/Type';
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { FormControlLabel, Radio, Skeleton } from '@mui/material';
 import { useDispatch } from 'react-redux';
-import { PokemonSpecie } from '../../core/models/pokemon.model';
+import { PokemonSpecie, type IPokemonName } from '../../core/models/pokemon.model';
 import {
   Form,
   IPokemonFormModify,
@@ -54,6 +56,7 @@ import {
   usePreloadedImage,
 } from '../../utils/hooks/usePreloadedImage';
 import { deduplicatePokemonFormSelections, pokemonGoFormIdentityKey } from '../../utils/pokemon/pokemon-form-identity';
+import { useImageSourceSequence } from '../../utils/hooks/useImageSourceSequence';
 import { isCanonicalSpeciesDefaultForm } from '../../utils/pokemon/pokemon-detail-form';
 import { buildPokemonDetailProfileImagePresentation } from '../../utils/pokemon/pokemon-detail-profile-images';
 
@@ -84,7 +87,7 @@ export const PokemonSelectorDetails = ({
 }: PokemonSelectorDetailsProps) => (
   <div className="tw-mx-auto tw-w-form tw-max-w-full">
     <div className="tw-flex tw-items-start tw-justify-center">
-      <div className="tw-h-16 tw-w-16 tw-min-w-0">{previous}</div>
+      <div className="tw-h-16 tw-w-16 tw-min-w-14">{previous}</div>
       <span
         aria-busy={isProfileLoading}
         className={combineClasses(
@@ -103,7 +106,7 @@ export const PokemonSelectorDetails = ({
           />
         )}
       </span>
-      <div className="tw-h-16 tw-w-16 tw-min-w-0">{next}</div>
+      <div className="tw-h-16 tw-w-16 tw-min-w-14">{next}</div>
     </div>
     <div className="tw-mt-2 tw-h-16">
       {types ?? (
@@ -136,6 +139,50 @@ export const PokemonSelectorDetails = ({
     />
   </div>
 );
+
+function PokemonNeighborButton({
+  pokemon: { id, name },
+  direction,
+  onClick,
+}: {
+  pokemon: IPokemonName;
+  direction: 'previous' | 'next';
+  onClick: () => void;
+}) {
+  const isPrevious = direction === 'previous';
+  const DirectionIcon = isPrevious ? NavigateBeforeIcon : NavigateNextIcon;
+  const { source, advanceSource } = useImageSourceSequence([
+    APIService.getPokeOfficialArtwork(id),
+    APIService.getPokeFullSprite(id),
+  ]);
+
+  return (
+    <button
+      type="button"
+      aria-label={`${isPrevious ? 'Previous' : 'Next'} Pokémon · #${id} ${formatPokemonDisplayName(name)}`}
+      className="tw-group tw-flex tw-w-full tw-flex-col tw-items-center tw-gap-1 tw-rounded-control tw-border-0 tw-bg-transparent tw-p-0 tw-text-foreground-primary focus-visible:tw-outline focus-visible:tw-outline-2 focus-visible:tw-outline-primary"
+      onClick={onClick}
+    >
+      <img
+        key={source}
+        className="tw-aspect-square tw-w-full tw-object-contain"
+        alt=""
+        src={source}
+        onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
+        onError={advanceSource}
+      />
+      <span
+        className={combineClasses(
+          'tw-inline-flex tw-h-6 tw-w-14 tw-items-center tw-justify-center tw-gap-0.5 tw-whitespace-nowrap tw-rounded-full tw-text-caption tw-font-medium tw-tabular-nums tw-ring-1 tw-ring-inset tw-ring-divider group-hover:tw-bg-surface-selected group-active:tw-bg-surface-selected',
+          isPrevious ? '' : 'tw-flex-row-reverse'
+        )}
+      >
+        <DirectionIcon fontSize="inherit" className="!tw-size-3.5 tw-shrink-0 sm:!tw-size-4" />
+        <span>#{id}</span>
+      </span>
+    </button>
+  );
+}
 
 const pokemonGoAssetSprites = (asset: PokemonGoFormCatalogEntry['asset']) => {
   const sprites = new PokemonSprite();
@@ -188,8 +235,7 @@ const FormSelect = (props: IFormSelectComponent) => {
   const { searchingToolCurrentData, searchingToolObjectData } = useSearch();
   const savedSelection = props.isObjective ? searchingToolObjectData : searchingToolCurrentData;
   const requestedPokemonId = toNumber(props.id);
-  const { generatePokemonGoForms, getPokemonDetails, getPokemonNavigation, findPokemonById, retrieveMoves } =
-    usePokemon();
+  const { generatePokemonGoForms, getPokemonDetails, findPokemonById, retrieveMoves } = usePokemon();
 
   const [typePoke, setTypePoke] = useState(props.isRaid ? TypeRaid.Boss : TypeRaid.Pokemon);
   const [isRaid, setIsRaid] = useState(props.isRaid);
@@ -314,10 +360,7 @@ const FormSelect = (props: IFormSelectComponent) => {
     const cached = recentToolPokemonBundles.get(requestedPokemonId);
     return cached ? mapBundle(cached) : undefined;
   });
-  const dataStorePokemon = useMemo(
-    () => getPokemonNavigation(requestedPokemonId),
-    [getPokemonNavigation, requestedPokemonId]
-  );
+  const dataStorePokemon = props.navigation;
   const selected = selector?.profileBundle.id === requestedPokemonId ? selector : undefined;
   const { currentForm, profileBundle } = selected ?? {};
   const currentTypeCount = currentForm?.form.types?.length;
@@ -506,51 +549,13 @@ const FormSelect = (props: IFormSelectComponent) => {
     <Fragment>
       <PokemonSelectorDetails
         previous={
-          dataStorePokemon?.prev && (
-            <div className="tw-cursor-pointer" onClick={() => props.onSetPrev?.()}>
-              <div>
-                <img
-                  className="tw-max-w-full tw-object-contain"
-                  height={64}
-                  alt="Image Pokemon"
-                  src={APIService.getPokeOfficialArtwork(dataStorePokemon.prev.id)}
-                  onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.prev?.id);
-                  }}
-                />
-              </div>
-              <span>
-                <b>
-                  <span className="text-navigator">{'<'}</span> <span>#{dataStorePokemon.prev.id}</span>
-                </b>
-              </span>
-            </div>
+          dataStorePokemon.prev && (
+            <PokemonNeighborButton pokemon={dataStorePokemon.prev} direction="previous" onClick={props.onSetPrev} />
           )
         }
         next={
-          dataStorePokemon?.next && (
-            <div className="tw-cursor-pointer" onClick={() => props.onSetNext?.()}>
-              <div>
-                <img
-                  className="tw-max-w-full tw-object-contain"
-                  height={64}
-                  alt="Image Pokemon"
-                  src={APIService.getPokeOfficialArtwork(dataStorePokemon.next.id)}
-                  onLoad={(event) => markImageAsPreloaded(event.currentTarget.currentSrc || event.currentTarget.src)}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = APIService.getPokeFullSprite(dataStorePokemon.next?.id);
-                  }}
-                />
-              </div>
-              <span>
-                <b>
-                  <span>#{dataStorePokemon.next.id}</span> <span className="text-navigator">{'>'}</span>
-                </b>
-              </span>
-            </div>
+          dataStorePokemon.next && (
+            <PokemonNeighborButton pokemon={dataStorePokemon.next} direction="next" onClick={props.onSetNext} />
           )
         }
         profile={
