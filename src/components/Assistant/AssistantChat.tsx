@@ -155,7 +155,7 @@ export default function AssistantChat({ close, compact = false }: { close?: () =
       </form>
       {assistantUrl && (
         <Typography variant="caption" color="text.secondary" className={compact ? '!tw-px-3 !tw-pb-2' : undefined}>
-          If enabled, Google Gemini may process short, unresolved questions. Avoid sharing personal information.
+          If enabled, Groq or Google Gemini may process short, unresolved questions. Avoid sharing personal information.
         </Typography>
       )}
     </div>

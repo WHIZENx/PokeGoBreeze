@@ -60,8 +60,8 @@ export a JSON conversation file. Chat history lasts until the page reloads
 or the tab closes. Select a question in **Session history** to jump to it.
 The full chat can restore a hidden launcher. Search by
 English Pokémon name, Pokédex number, move name, or app tool. Answers are
-assembled from the app’s data and menu information. On sites with Gemini
-fallback enabled, a short unresolved question can be processed by Google.
+assembled from the app’s data and menu information. On sites with model
+fallback enabled, Groq or Google Gemini can process short, unresolved questions.
 Keep personal information out of chat prompts.
 
 For local development, set `REACT_APP_AGENT_API_URL` to a compatible public
