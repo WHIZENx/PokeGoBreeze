@@ -28,6 +28,7 @@ and shared calculations.
 - 🎨 Light and dark themes
 - ⚡ On-demand loading and caching
 - 📱 Responsive desktop and mobile layouts
+- 🤖 AI Assistance for Pokémon data and app navigation on enabled sites
 
 ## Architecture & Tech Stack
 
@@ -52,6 +53,22 @@ In the workspace, Web reads the root `.env`, then its own `.env`,
 `.env.local`, and Vite mode files. Process variables take precedence. The
 workspace API defaults to `http://localhost:3001`. In a standalone checkout,
 set `REACT_APP_DATA_API_URL` in `.env` to a compatible API base URL.
+
+On an AI Assistance-enabled site, open the bottom-right launcher or choose
+**AI Assistance** in the menu. The full chat at `/ai-assistance` can import and
+export a JSON conversation file. Chat history lasts until the page reloads
+or the tab closes. Select a question in **Session history** to jump to it.
+The full chat can restore a hidden launcher. Search by
+English Pokémon name, Pokédex number, move name, or app tool. Answers are
+assembled from the app’s data and menu information. On sites with Gemini
+fallback enabled, a short unresolved question can be processed by Google.
+Keep personal information out of chat prompts.
+
+For local development, set `REACT_APP_AGENT_API_URL` to a compatible public
+Agent origin that allows your Web origin. Web only needs the service URL.
+With Web running, run `node scripts/audits/auditAssistant.mjs` to check the
+desktop and mobile flows using Chrome and a mocked chat response. Set
+`WEB_BASE_URL` or `AGENT_BASE_URL` when using non-default local ports.
 
 Dependency versions come from `package-lock.json`.
 

@@ -199,6 +199,7 @@ jobs:
       RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
       REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
       REACT_APP_DEPLOYMENT_MODE: ${{ needs.resolve.outputs.target == 'main' && 'production' || needs.resolve.outputs.target == 'stage' && 'staging' || 'development' }}
+      REACT_APP_AGENT_API_URL: ${{ vars.REACT_APP_AGENT_API_URL }}
       REACT_APP_DATA_API_URL: ${{ needs.resolve.outputs.target == 'main' && 'https://pokego-breeze-api.vercel.app' || needs.resolve.outputs.target == 'stage' && 'https://pokego-breeze-api-stage.vercel.app' || 'https://pokego-breeze-api-develop.vercel.app' }}
     steps:
       - uses: actions/checkout@v5
@@ -236,6 +237,7 @@ jobs:
           if [[ "$DEPLOY_TARGET" == "main" ]]; then
             vercel pull --yes --environment=production --token="$CLI_TOKEN"
             DEPLOYMENT_URL=$(vercel deploy --prod --skip-domain --force \
+              --build-env REACT_APP_AGENT_API_URL="$REACT_APP_AGENT_API_URL" \
               --meta githubDeployment=1 --meta "githubCommitRef=$DEPLOY_TARGET" \
               --meta "releaseTag=$RELEASE_TAG" --meta "releaseCommit=$RELEASE_COMMIT" \
               --token="$CLI_TOKEN")
@@ -249,6 +251,7 @@ jobs:
               --local-config=vercel.preview.json \
               --meta githubDeployment=1 --meta "githubCommitRef=$DEPLOY_TARGET" \
               --build-env REACT_APP_DEPLOYMENT_MODE="$REACT_APP_DEPLOYMENT_MODE" \
+              --build-env REACT_APP_AGENT_API_URL="$REACT_APP_AGENT_API_URL" \
               --build-env REACT_APP_DATA_API_URL="$REACT_APP_DATA_API_URL" \
               --token="$CLI_TOKEN")
             ALIAS="poke-go-breeze-${DEPLOY_TARGET}.vercel.app"
@@ -312,6 +315,7 @@ jobs:
       REACT_APP_EDGE_ID: ${{ secrets.REACT_APP_EDGE_ID }}
       REACT_APP_EDGE_READ_TOKEN: ${{ secrets.REACT_APP_EDGE_READ_TOKEN }}
       REACT_APP_DEPLOYMENT_MODE: ${{ needs.resolve.outputs.target == 'main' && 'production' || needs.resolve.outputs.target == 'stage' && 'staging' || 'development' }}
+      REACT_APP_AGENT_API_URL: ${{ vars.REACT_APP_AGENT_API_URL }}
       REACT_APP_DATA_API_URL: ${{ needs.resolve.outputs.target == 'main' && 'https://pokego-breeze-api.vercel.app' || needs.resolve.outputs.target == 'stage' && 'https://pokego-breeze-api-stage.vercel.app' || 'https://pokego-breeze-api-develop.vercel.app' }}
     steps:
       - uses: actions/checkout@v5

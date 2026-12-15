@@ -5,7 +5,12 @@ import stylelint from 'vite-plugin-stylelint';
 import { resolve } from 'path';
 import { readWorkspaceEnv } from './scripts/local-env.cjs';
 
-const browserEnvKeys = ['REACT_APP_DATA_API_URL', 'REACT_APP_DEPLOYMENT_MODE', 'REACT_APP_VERSION'];
+const browserEnvKeys = [
+  'REACT_APP_AGENT_API_URL',
+  'REACT_APP_DATA_API_URL',
+  'REACT_APP_DEPLOYMENT_MODE',
+  'REACT_APP_VERSION',
+];
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {

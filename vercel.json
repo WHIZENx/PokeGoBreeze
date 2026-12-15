@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/ai-assistance",
+      "destination": "/"
+    },
+    {
       "source": "/pokemon/:id",
       "destination": "/"
     },

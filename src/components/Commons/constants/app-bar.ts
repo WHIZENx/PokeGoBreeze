@@ -1,3 +1,4 @@
+import { assistantPath, assistantUrl } from '../../Assistant/config';
 import { IAppMenuItem } from '../models/menu.model';
 
 export const POKEDEX = 'pokedex';
@@ -84,4 +85,5 @@ export const pages: IAppMenuItem<string>[] = [
   { label: 'Stats Sheets', value: STATS_SHEETS, subMenus: subMenuStatsSheets },
   { label: 'PVP', value: PVP, subMenus: subMenuPvp },
   { label: 'Stickers', value: STICKERS, path: '/stickers' },
+  ...(assistantUrl ? [{ label: 'AI Assistance', value: 'ai-assistance', path: assistantPath }] : []),
 ];

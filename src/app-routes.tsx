@@ -1,5 +1,6 @@
 import React, { type ComponentType, type ReactElement } from 'react';
 import type { Location } from 'react-router-dom';
+import { assistantPath } from './components/Assistant/config';
 import type { RouteDetails } from './services/routing/detail-route.service';
 import type { IStyleData } from './utils/models/util.model';
 
@@ -105,6 +106,7 @@ export const appRoutes = [
   ),
   staticPage('/battle-leagues', () => import('./pages/PVP/Leagues/Leagues')),
   staticPage('/trainer', () => import('./pages/Trainer/TrainerLab')),
+  staticPage(assistantPath, () => import('./components/Assistant/AssistantPage')),
   staticPage('/stickers', () => import('./pages/Sticker/Sticker')),
   staticPage('*', () => import('./pages/Error/Error')),
 ];

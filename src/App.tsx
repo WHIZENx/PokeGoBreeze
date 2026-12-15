@@ -14,6 +14,8 @@ import { matchRoutes, Route, Routes, useLocation, useNavigationType, type Locati
 
 import './App.scss';
 
+import AssistantLauncher from './components/Assistant/AssistantLauncher';
+import AssistantProvider from './components/Assistant/AssistantProvider';
 import Spinner from './components/Spinner/Spinner';
 import { useLocalStorage } from 'usehooks-ts';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
@@ -309,6 +311,7 @@ function App() {
           <RouteReady location={displayRoute.location} resetScroll={displayRoute.resetScroll} />
         </>
       )}
+      <AssistantLauncher pathname={pathname} />
       <Spinner
         loadError={activeFailure?.message}
         onRetry={activeFailure && (activeFailure.reload ? () => window.location.reload() : retryLoad)}
@@ -369,7 +372,9 @@ export default function Main() {
         <ErrorBoundary resetKey={locationKey}>
           <OptionsContext.Provider value={defaultOptions}>
             <SnackbarProvider>
-              <App />
+              <AssistantProvider>
+                <App />
+              </AssistantProvider>
             </SnackbarProvider>
           </OptionsContext.Provider>
         </ErrorBoundary>
